@@ -14,12 +14,17 @@ const byId = (id: string) => content.monsters.find((m) => m.id === id)!;
 const power = (move: string) => content.rules.powerTiers[content.moves.find((m) => m.id === move)!.power];
 
 describe('swapWeakest', () => {
-  const tiers: Record<string, number> = { a: 50, b: 30, c: 65, d: 30 };
+  const tiers: Record<string, number> = { a: 50, b: 30, c: 65, d: 30, sleep: 0, heal: 0 };
   const p = (m: string) => tiers[m] ?? 0;
 
-  it('swaps the weakest move; on a tie, the later one', () => {
+  it('swaps the weakest attack; on a tie, the later one', () => {
     expect(swapWeakest(['a', 'b', 'c'], 'claw', p)).toEqual(['a', 'claw', 'c']);
     expect(swapWeakest(['a', 'b', 'c', 'd'], 'claw', p)).toEqual(['a', 'b', 'c', 'claw']);
+  });
+
+  it('keeps moves that are not attacks (no power), and adds the claw when there is no attack', () => {
+    expect(swapWeakest(['a', 'sleep', 'c', 'heal'], 'claw', p)).toEqual(['claw', 'sleep', 'c', 'heal']);
+    expect(swapWeakest(['heal'], 'claw', p)).toEqual(['heal', 'claw']);
   });
 
   it('keeps every move when it already knows the new one', () => {
@@ -41,10 +46,15 @@ describe('cyborgs in the real data', () => {
     for (const c of cyborgs) {
       const m = byId(c.cyborgOf!);
       expect(c.moves, c.id).toContain('metal-claw');
-      expect(c.moves.length).toBe(m.moves.length);
+      const attacks = m.moves.map(power).filter((x) => x > 0);
       const gone = m.moves.filter((mv) => !c.moves.includes(mv));
+      if (attacks.length === 0) {
+        expect(c.moves, c.id).toEqual([...m.moves, 'metal-claw']);
+        continue;
+      }
+      expect(c.moves.length).toBe(m.moves.length);
       expect(gone, c.id).toHaveLength(1);
-      expect(power(gone[0]!), c.id).toBe(Math.min(...m.moves.map(power)));
+      expect(power(gone[0]!), c.id).toBe(Math.min(...attacks));
     }
   });
 

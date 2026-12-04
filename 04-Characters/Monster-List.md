@@ -79,7 +79,7 @@ One file per monster in `Monsters/` (copy `_Monster-Template.md`). Goal: 2–3 w
 - **Desert:** Anti-Ant → Queen Ant, Stingtail → Dunestinger, Camelump → Triplump
 - **Snowy:** Yeti → Abominable Snowman, Pengwiggle → Emperwaddle, Frostpaw → Glacitail
 - **Volcano:** Blobbin → Slimy, Cinderscale → Moltenmaw, Ashflap → Smokewing
-- **Factory (Round 92):** **Cyborg <name>** for every monster above (Avatar aside), made by the game (`src/data/cyborgs.ts`), not listed in `monsters.json`. Same ability, stats, size, spawn weight and evolving level as the original; cyborgs evolve into cyborgs; the weakest move (lowest power, the later one on a tie) becomes **Metal Claw**. Not needed for the Avatar gate.
+- **Factory (Round 92):** **Cyborg <name>** for every monster above (Avatar aside), made by the game (`src/data/cyborgs.ts`), not listed in `monsters.json`. Same ability, stats, size, spawn weight and evolving level as the original; cyborgs evolve into cyborgs; the weakest attack (lowest power among damaging moves, the later one on a tie; moves with no power like Sleep stay) becomes **Metal Claw**; a monster with no attack learns it as an extra move. Not needed for the Avatar gate.
 
 ## Evolution rule (designer, Round 22)
 Most monster families have **2 forms**: base, then one evolution (final). The designer will say which families get a **3rd form**. Default: assume 2 forms unless told otherwise.

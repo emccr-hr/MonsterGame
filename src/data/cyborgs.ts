@@ -10,16 +10,19 @@ export const CYBORG_PREFIX = 'cyborg-';
 export const cyborgId = (id: string): string => `${CYBORG_PREFIX}${id}`;
 
 /**
- * The moves with the weakest one swapped for `newMove`. Weakest = lowest power tier (rules.json); on
- * a tie the later move goes, so a monster keeps its first, signature moves. A monster that already
- * knows `newMove` keeps all its moves.
+ * The moves with the weakest *attack* swapped for `newMove` ("same attacks, except one will be Metal
+ * Claw"). Weakest = lowest power tier (rules.json) among moves that do damage; on a tie the later one
+ * goes, so a monster keeps its first, signature moves. Moves with no power (Sleep, heals, Shell) are
+ * not attacks and stay. A monster with no attack at all learns `newMove` as an extra move (if it has
+ * room for 4). A monster that already knows `newMove` keeps all its moves.
  */
-export function swapWeakest(moves: readonly string[], newMove: string, powerOf: (move: string) => number): string[] {
-  if (moves.includes(newMove) || moves.length === 0) return [...moves];
-  let weakest = 0;
+export function swapWeakest(moves: readonly string[], newMove: string, powerOf: (move: string) => number, maxMoves = 4): string[] {
+  if (moves.includes(newMove)) return [...moves];
+  let weakest = -1;
   moves.forEach((m, i) => {
-    if (powerOf(m) <= powerOf(moves[weakest]!)) weakest = i;
+    if (powerOf(m) > 0 && (weakest < 0 || powerOf(m) <= powerOf(moves[weakest]!))) weakest = i;
   });
+  if (weakest < 0) return moves.length < maxMoves ? [...moves, newMove] : moves.map((m, i) => (i === moves.length - 1 ? newMove : m));
   return moves.map((m, i) => (i === weakest ? newMove : m));
 }
 
