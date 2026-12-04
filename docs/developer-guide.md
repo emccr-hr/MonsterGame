@@ -183,6 +183,8 @@ No code change needed (ADR 0003). Schemas: `src/data/schema.ts`; cross-checks: `
 - **The designer's drawings:** `06-Art-and-Audio/Designer-Drawings-How-To.md`.
 
 ## Visible wild monsters (designer, Round 62)
+
+- **Rare spawn alerts (Round 96):** `src/logic/rareSpawn.ts` (`isRareSpawn`: the first form of an `extra` family, i.e. the dragon eggs and their cyborgs; Big Monsters aren't announced; `directionWords`, `rareSpawnBanner`). `WildWalkers` adds a bouncing gold star and calls `onRare`; `MapScene.announceRare` shows the banner (`rareBanner` in the test hook) and plays the `rare` sound.
 - On biome maps, 5 wild monsters wander on encounter ground (`WildWalkers` in `src/ui/wildWalkers.ts`; rules and numbers in `src/logic/wildWalkers.ts`). Walking into one sends `WILD_ENCOUNTER` with its `spawn`, and `startWildEncounter(..., seen)` battles exactly that monster. A new one appears a few seconds later.
 - Big Monsters are 1.5x bigger on the map, with no star (his choice). Map size: `mapSpriteSize` (`clamp(26·√N, 22, 64)` px).
 - Some hidden surprises stay: `SURPRISE_ENCOUNTER_RATE` (4% a step after 5 safe steps) replaces the old rate on maps with walkers.

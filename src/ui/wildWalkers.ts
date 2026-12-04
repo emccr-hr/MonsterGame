@@ -6,6 +6,7 @@ import type * as Phaser from 'phaser';
 import { content } from '../data';
 import type { Rng } from '../logic/rng';
 import { species } from '../logic/monster';
+import { isRareSpawn } from '../logic/rareSpawn';
 import { mapSpriteSize, sameTile, spawnWalker, walkersFor, wanderStep, WALKERS, type Tile, type Walker } from '../logic/wildWalkers';
 import { drawMonster } from './monsterArt';
 
@@ -24,6 +25,8 @@ export interface WildWalkersOptions {
   playerTiles: () => Tile[];
   teamLevels: () => number[];
   rng: Rng;
+  /** A dragon egg just appeared (Round 96): the map announces it. */
+  onRare?: (w: Walker) => void;
 }
 
 export class WildWalkers {
@@ -79,6 +82,13 @@ export class WildWalkers {
     sprite.setPosition(at.x, at.y).setAlpha(0);
     this.scene.tweens.add({ targets: sprite, alpha: 1, duration: 400 });
     this.shown.push(shown);
+    if (isRareSpawn(content, w.spawn)) {
+      // A gold star bounces over a dragon egg (Round 96), so you can find it after the banner.
+      const star = this.scene.add.star(0, -px / 2 - 14, 5, 6, 13, 0xffd166).setStrokeStyle(2, 0x7a5c00);
+      sprite.add(star);
+      this.scene.tweens.add({ targets: star, y: star.y - 8, duration: 420, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      this.opts.onRare?.(w);
+    }
     this.scheduleStep(shown);
   }
 

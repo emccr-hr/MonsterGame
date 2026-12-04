@@ -232,6 +232,14 @@
       ]
     },
     {
+      "id": "rare-spawns",
+      "question": "What does the big gold banner mean?",
+      "answer": "A dragon egg just appeared! They are super rare. The banner says which way to go, and a gold star bounces over it. Hurry before it wanders off!",
+      "covers": [
+        "rule:rare-spawns"
+      ]
+    },
+    {
       "id": "growing",
       "question": "How do monsters grow?",
       "answer": "Win battles to get XP and level up. Each monster grows into a new form at its own level. When one is ready, it evolves on its own, with bright lights!",

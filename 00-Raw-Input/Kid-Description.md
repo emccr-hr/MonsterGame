@@ -546,3 +546,11 @@ His answers to two follow-up questions:
 > Gear town is fine for now. Catching a cyborg does win a small prize. Dragon names are fine. Let's come back to abilities
 
 *(note: answers to Open-Questions 41–43. "A small prize" built as 10 extra Magic Gems for each cyborg caught; dragon abilities stay open for later.)*
+
+## 2026-12-04 — Round 96 (announce rare monsters)
+
+> Can you make it so that whenever a one in 100% chance monster spawns, it announces it at the top of the screen in big bold letters and where it spawned?
+
+> I don't mean whenever a big one spawns, I mean whenever a dragon egg spawns. Can you change it up, please?
+
+*(note: "one in 100% chance" = a dragon egg (about 1 in 100); he corrected it: Big Monsters are not announced. "Where it spawned" read as the place and which way it is from you.)*
