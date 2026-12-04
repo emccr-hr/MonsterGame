@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { resolveTurn, type BattleState } from '../../../src/logic/battle';
-import { avatarLevel, finishBattle, startAvatarBattle, startWildEncounter } from '../../../src/logic/encounter';
+import { avatarLevel, cyborgPrize, finishBattle, startAvatarBattle, startWildEncounter } from '../../../src/logic/encounter';
 import { addCaught, newGame, type GameState } from '../../../src/logic/game';
 import { maxHp } from '../../../src/logic/monster';
 import { createRng } from '../../../src/logic/rng';
@@ -151,5 +151,22 @@ describe('Avatar', () => {
     const { state, rewards } = finishBattle(content, s, won, createRng(1));
     expect(state.avatarBeaten).toBe(true);
     expect(rewards.gems).toBe(0);
+  });
+});
+
+describe('cyborg prize (Round 95)', () => {
+  it('catching a cyborg gives extra Magic Gems on top of the catch gems', () => {
+    const s = withTeam(['moltenmaw'], 20);
+    const { state, battle } = startWildEncounter(content, s, 'factory', createRng(5), { species: 'cyborg-bushtail', level: 12, big: false });
+    const done = play(battle, { kind: 'cage' }, 0);
+    expect(done.outcome).toBe('caught');
+    const { state: after, rewards } = finishBattle(content, state, done, createRng(2));
+    expect(rewards.cyborgPrize).toBe(10);
+    expect(after.gems).toBe(s.gems + rewards.gems + 10);
+  });
+
+  it('a regular monster wins no cyborg prize', () => {
+    expect(cyborgPrize(content, 'bushtail')).toBe(0);
+    expect(cyborgPrize(content, 'cyborg-bushtail')).toBe(10);
   });
 });

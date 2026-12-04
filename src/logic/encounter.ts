@@ -38,6 +38,13 @@ export function startAvatarBattle(content: Content, state: GameState): BattleSta
   return startBattle('boss', state.team, createMonster(content, boss.id, avatarLevel(state), false, 0), state.bag);
 }
 
+/** Extra gems for catching this species: its biome's cyborg prize if it's a cyborg, else 0. */
+export function cyborgPrize(content: Content, species: string): number {
+  const m = content.monsters.find((x) => x.id === species);
+  if (!m?.cyborgOf) return 0;
+  return content.biomes.find((b) => b.id === m.biome)?.cyborgs?.catchGems ?? 0;
+}
+
 export interface BattleRewards {
   xp: number;
   gems: number;
@@ -47,6 +54,8 @@ export interface BattleRewards {
   evolutions: Record<number, string>;
   caught: MonsterInstance | null;
   caughtToTeam: boolean;
+  /** Extra Magic Gems for catching a cyborg (designer, Round 95), on top of `gems`. */
+  cyborgPrize: number;
 }
 
 /**
@@ -55,7 +64,7 @@ export interface BattleRewards {
  */
 export function finishBattle(content: Content, state: GameState, battle: BattleState, rng: Rng): { state: GameState; rewards: BattleRewards } {
   if (!battle.outcome) throw new Error('The battle is not over yet.');
-  const rewards: BattleRewards = { xp: 0, gems: 0, levelUps: {}, evolutions: {}, caught: null, caughtToTeam: false };
+  const rewards: BattleRewards = { xp: 0, gems: 0, levelUps: {}, evolutions: {}, caught: null, caughtToTeam: false, cyborgPrize: 0 };
 
   // Copy HP and Burned back from the battle (statuses that only last a battle are dropped).
   let next: GameState = { ...state, bag: { ...battle.bag } };
@@ -93,6 +102,9 @@ export function finishBattle(content: Content, state: GameState, battle: BattleS
       next = added.state;
       rewards.caught = added.monster;
       rewards.caughtToTeam = added.toTeam;
+      // Catching a cyborg wins a small prize (designer, Round 95): extra gems, from its biome's data.
+      rewards.cyborgPrize = cyborgPrize(content, enemy.species);
+      next = addGems(next, rewards.cyborgPrize);
       break;
     }
     case 'lost':

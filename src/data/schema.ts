@@ -144,7 +144,7 @@ export const biome = z.object({
   element,
   look: z.string().min(1),
   /** The Factory (Round 92): a cyborg of every monster lives here, with its weakest move swapped for this one. */
-  cyborgs: z.object({ move: id }).optional(),
+  cyborgs: z.object({ move: id, catchGems: z.number().int().nonnegative().default(0) }).optional(),
 });
 
 export const itemEffect = z.discriminatedUnion('kind', [

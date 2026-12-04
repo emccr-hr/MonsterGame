@@ -35,7 +35,8 @@
     "element": "metal",
     "look": "Pipes, gears, smokestacks and conveyor belts.",
     "cyborgs": {
-      "move": "metal-claw"
+      "move": "metal-claw",
+      "catchGems": 10
     }
   }
 ]

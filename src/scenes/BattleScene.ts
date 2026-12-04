@@ -418,6 +418,7 @@ export class BattleScene extends Phaser.Scene {
     if (rewards.caught) {
       const name = species(content, rewards.caught.species).name;
       lines.push({ text: rewards.caughtToTeam ? `${name} joined your team!` : `${name} went to your backpack.` });
+      if (rewards.cyborgPrize > 0) lines.push({ text: `Cyborg prize! +${rewards.cyborgPrize} Magic Gems!` });
     }
     if ((ended.outcome === 'won' || ended.outcome === 'caught') && ended.kind === 'wild') {
       // A catch pays like a win (Round 77). The very first catch has no team yet, so it's gems only.

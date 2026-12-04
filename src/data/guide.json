@@ -315,7 +315,7 @@
     {
       "id": "cyborgs",
       "question": "What is a cyborg?",
-      "answer": "A cyborg is a monster that is half metal. Every monster has one! They live in the Factory and in the grass by the arena. A cyborg has the same moves, but its weakest move is Metal Claw. You don't need cyborgs to open the arena.",
+      "answer": "A cyborg is a monster that is half metal. Every monster has one! They live in the Factory and in the grass by the arena. Its weakest move is Metal Claw. You don't need cyborgs for the arena, but catching one wins 10 extra Magic Gems!",
       "covers": [
         "rule:cyborgs",
         "rule:metal-claw"
