@@ -10,7 +10,8 @@ and `09-Production/Development-Plan.md`. Whoever orchestrates keeps this file cu
 - His exact words: `00-Raw-Input/Kid-Description.md` (61 rounds; voice-typing slips are noted under each round).
 - Repo: https://github.com/emccr-hr/MonsterGame (public, `main`). It may later move to another account the owner controls.
 
-## State (2026-11-24)
+## State (2026-12-04)
+- **Rounds 92–95 (PRs #60–#64):** **evolving on its own** (`MapScene.evolveIfReady` checks every 0.5 s; team and backpack; new Evolve cutscene). **The Factory** (6th biome, `cyborgs` on the biome: a `cyborg-<id>` of every monster is derived in `validateContent`, weakest move → Metal Claw; town **Gear Town**; conveyor belt tiles in Ansonville lead to its gate; cyborgs and the `extra` dragons don't count for the gate, `countsForGate`). **Dragons** in every place (egg → hatchling 5 → dragon 30, very rare, Dragon Heal). Catching a cyborg pays +10 gems (`cyborgPrize`). 173 monsters, the gate needs 34. Playwright Chromium 1255 is installed on the laptop.
 - **Riding and the pen (PR #58, Rounds 88–89):** `src/logic/riding.ts` (`startRide`, `stopRide`, `stepMs`, `canCrossWater`; `state.riding` is a uid) and `src/logic/pen.ts` (`putInPen`, `takeFromPen`, `penTick`; `state.pen`), numbers in `rules.ride` and `rules.pen`. MapScene draws the rider and the pen monsters (`GameMap.pen`, tile `P` = `pen`); `PenScene` is the pen screen; `src/state/penClock.ts` ticks once a real minute. **Saves are version 2** (MIGRATIONS[1] adds `riding: null, pen: []`).
 - **Biome towns merged (PR #56, Round 90; Round 91 renamed Water City to Aquatown).**
 - **Rounds 85–89 (PR #55):** Earth Snail → World Snail; **Shell** is a new move rule (`shell` effect, `shelled` on the combatant in `src/logic/battle.ts`: the next attack on it does nothing, then it opens); Damp Moss = never Burned. 69 monsters, 34 wild for the Avatar gate. Beach lounge decor. **Recorded, not built:** riding (Round 88: starred Big monsters only, from the Team screen, faster; Big Beach monsters can swim) and a monster pen in Ansonville (Round 89: 5 monsters, XP over real time while the game is open, about battle speed). Their choices are in Kid-Description.md and Decisions-Log.md.
@@ -45,6 +46,7 @@ and `09-Production/Development-Plan.md`. Whoever orchestrates keeps this file cu
 - Skills: `design-buddy` (talking with the designer), `gameplay-expert` (rules and Papai's answers).
 
 ## Next
+0. **Play-test the Factory, cyborgs, the conveyor belt, dragons and the evolve cutscene** with the designer. Ask him about dragon abilities (Open-Questions 43).
 0. **Play-test with the designer:** the snails and Shell, the biome towns, riding and the pen (Rounds 85–91).
 1. **Play-test M5/M6 with the designer** (catch, battle, evolve, shop, map part, Ask Papai) and capture his reactions as a new raw-input round (`00-Raw-Input/`, append only). Ask him (design-buddy) whether evolving should ask "Grow now?" and about Papai's personality (Open-Questions 38).
 2. **Endgame follow-ups (M6b is built):** owner picks the names for the credits (`src/data/ending.json`, Open-Questions 40); ask the designer whether Avatar rematches are OK and whether beating it should give a prize (Open-Questions 39); play-test the endgame with him.
