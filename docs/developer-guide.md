@@ -113,8 +113,10 @@ No code change needed (ADR 0003). Schemas: `src/data/schema.ts`; cross-checks: `
   ignore the first 150 ms after a screen opens, because the key that opened the screen is otherwise
   handled again by the new screen in the same frame. The map does the same after it resumes.
 - Monsters are drawn by `drawMonster` in `src/ui/monsterArt.ts`, shared by every screen.
-- **Evolving:** after a won battle, every team monster at its evolve level runs the `Evolve` scene
-  (`src/scenes/EvolveScene.ts`), then the map resumes.
+- **Evolving:** every monster (team or backpack) at or past its evolve level runs the `Evolve` scene
+  (`src/scenes/EvolveScene.ts`): after a battle (BattleScene), and on the map (`MapScene.evolveIfReady`,
+  checked every half second while you walk) for monsters that grew in the pen or were caught past their
+  level (Round 93). The cutscene: "X is evolving!", light rays, sparkles, a white flash, the new form.
 - In battle, **Bag** opens a target picker: pick the item, then who gets it.
 - Dev builds only: **L** on a map levels the team up to the next evolve level and evolves it (to
   reach evolving fast in a play-test).

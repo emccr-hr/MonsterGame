@@ -510,3 +510,9 @@ His answers to two follow-up questions:
 ## 2026-11-24 — Round 91 (Water City is now Aquatown)
 
 > Can you name Water City Aquatown?
+
+## 2026-12-03 — Round 93 (evolving on its own, with a cutscene)
+
+> My monsters won't evolve, even though they're ahead of the level that it's supposed to evolve at. Can you make it so that it evolves on its own and there's like a cutscene for it where it says like, for example, my Auntie Ant wants to evolve. It'll say, Auntie Ant is evolving. But make a bunch of bright lights and then make it into a Queen Ant.
+
+*(note: "Auntie Ant" read as Anti-Ant, which grows into Queen Ant. Read as: any monster at or past its evolve level evolves by itself, not only right after a battle, and the evolve screen says "Anti-Ant is evolving!" with lots of bright lights before the new form appears.)*
