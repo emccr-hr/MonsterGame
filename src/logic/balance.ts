@@ -24,4 +24,10 @@ export const BALANCE = {
   /** Avatar's level when the arena opens: the team's best level + this, at least AVATAR_MIN_LEVEL. */
   AVATAR_LEVEL_BONUS: 5,
   AVATAR_MIN_LEVEL: 30,
+  /**
+   * The grass around Avatar's arena gives every first form the same chance (Round 71), except very
+   * rare ones (spawn weight below this, like dragon eggs, Round 93): they get weight ÷ this, so they
+   * stay about as rare there as at home.
+   */
+  MIXED_RARE_WEIGHT: 2.5,
 } as const;

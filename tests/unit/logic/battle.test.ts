@@ -572,7 +572,9 @@ describe('rules for the whole engine', () => {
 
   it('every battle ends: 300 random battles between random monsters finish in under 60 turns', () => {
     const rng = createRng(2026);
-    const wild = content.monsters.filter((m) => m.kind === 'monster');
+    // Dragon eggs (Round 93) can't attack at all, so a battle against one only ends by catching or running.
+    const canAttack = (id: string) => content.moves.some((mv) => content.monsters.find((m) => m.id === id)!.moves.includes(mv.id) && mv.power !== 'none');
+    const wild = content.monsters.filter((m) => m.kind === 'monster' && canAttack(m.id));
     let totalTurns = 0;
     for (let i = 0; i < 300; i++) {
       const level = rng.int(2, 60);

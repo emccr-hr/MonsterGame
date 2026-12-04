@@ -1,7 +1,7 @@
 // Checks all content files together: each file against its schema, then the links between files.
 // Pure (no file access) so unit tests and scripts/validate-data.mjs share it.
 import { withCyborgs } from './cyborgs.ts';
-import { contentFiles, type Content } from './schema.ts';
+import { contentFiles, countsForGate, type Content } from './schema.ts';
 
 export type RawContent = Record<keyof typeof contentFiles, unknown>;
 
@@ -141,7 +141,7 @@ export function validateContent(raw: RawContent): ValidationResult {
   return errors.length ? { errors, warnings } : { errors, warnings, content: c };
 }
 
-/** The base forms that count for the Avatar gate (Round 52): every monster that spawns in the wild. Cyborgs aren't needed (Round 92). */
+/** The base forms that count for the Avatar gate (Round 52): every monster that spawns in the wild. Cyborgs (Round 92) and dragons (Round 93) aren't needed. */
 export function gateMonsters(content: Content): string[] {
-  return content.monsters.filter((m) => m.kind === 'monster' && m.spawnWeight !== null && !m.cyborgOf).map((m) => m.id);
+  return content.monsters.filter(countsForGate).map((m) => m.id);
 }

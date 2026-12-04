@@ -526,3 +526,11 @@ His answers to two follow-up questions:
 > You do not need the cyborg versions of everything to enter. The cyborgs are not included in the counting in order to get to the Avatar's Arena.
 
 *(note: "the arena" read as the grass around Avatar's arena in Ansonville; "a little chunk of the Anson's spot" = a Factory section of Ansonville, like the other five biome sections (Round 80).)*
+
+## 2026-12-03 — Round 93 (a dragon for every biome)
+
+> I want to add a dragon for each biome. I want there to be like, in each biome, it will be like blank dragon. So like for the lava area, it'll be fire dragon. For snow area, it will be ice dragon. For sand area, it will be desert dragon. And so forth. I want the colors to be black, and whatever color your area is. I want there to be a dragon egg that looks black, and whatever that color is supposed to be. Like for lava, it's red. For ice, it's white. For green, for desert, it's yellow, and so forth. I want it to have no attacks, except it can heal everybody to max. I want it to evolve into hatchling at level 5. I want this hatchling to have wings and spikes. The spikes will look like its biome's color, and the claws will look like its biome color, and the wing part will look like the biome's color, and the eyes will look like the biome's color. Everything else will be black. I want its attack to be something breath. Like, there's Frostbeth for ice. There's water breath for beach. And so forth. Then I want there to be full-fledged dragon. I want it to be 2 times the size of hatchling. I want the hatchling's size to be 2 times the size of Dumple. I want the egg size to be the size of Dumple. I want the next attack to be bites, the next tail slash, and then keep the heal. Okay.
+
+*(note: "Frostbeth" = Frost Breath; "Dumple" = Dumble; "For green, for desert, it's yellow" read as: green for the Forest, yellow for the Desert.)*
+
+*(Round 93 answers, from his picks: the Hatchling grows into the full dragon at **level 30**; the Factory gets a **Metal Dragon** too; eggs are **very rare** (about 1 in 100 in their biome); dragons are **extra**: you don't need them to open Avatar's arena.)*

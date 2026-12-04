@@ -129,7 +129,13 @@ export const monster = z.object({
    * validateContent makes a cyborg of every monster for the biome with `cyborgs` (src/data/cyborgs.ts).
    */
   cyborgOf: id.optional(),
+  /** Extra monsters (the dragons, Round 93): a bonus to find, not needed for the Avatar gate. */
+  extra: z.boolean().optional(),
 });
+
+/** Monsters you must catch to open Avatar's arena (Round 52): wild first forms, but not cyborgs (Round 92) or extras like dragons (Round 93). */
+export const countsForGate = (m: { kind: string; spawnWeight: number | null; cyborgOf?: string; extra?: boolean }): boolean =>
+  m.kind === 'monster' && m.spawnWeight !== null && !m.cyborgOf && !m.extra;
 
 // ---- World, items, rules, guide -------------------------------------------------------------
 export const biome = z.object({
