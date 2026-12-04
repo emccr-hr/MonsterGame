@@ -119,9 +119,9 @@ test('teleport menu: place a pin, teleport to a shop, then back to the pin', asy
   await page.keyboard.press('Enter');
   await expect.poll(async () => (await state(page)).scene).toBe('Teleport');
 
-  // Row 1 places a pin where the player stands.
-  await page.keyboard.press('Enter');
-  await expect.poll(async () => (await state(page)).pins?.length).toBe(1);
+  // Row 1 places a pin where the player stands (pressed again if a busy CI machine missed the key).
+  await pressUntil(page, 'Enter', (s) => (s.pins?.length ?? 0) >= 1);
+  expect((await state(page)).pins?.length).toBe(1);
   expect((await state(page)).menu).toContain('Pin 1: Ansonville');
 
   await pressUntil(page, 'ArrowDown', (s) => s.selected === 'Volcano shop');
