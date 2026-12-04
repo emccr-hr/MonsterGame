@@ -1,17 +1,23 @@
-// Riding starred Big monsters (designer, Round 88): pick one on the Team screen and choose Ride.
+// Riding starred Big monsters (designer, Round 88) and dragons, Big or not (Round 97): pick one on the
+// Team screen and choose Ride.
 // Riding is faster than walking, and a Big monster from the swim biome (the Beach) carries you over water.
 import type { Content } from '../data/schema.ts';
 import { fail, ok, type GameState, type Result } from './game.ts';
 import { species, type MonsterInstance } from './monster.ts';
 
-/** Only starred Big monsters can be ridden (the designer's pick). */
-export const canRide = (m: Pick<MonsterInstance, 'big'>): boolean => m.big;
+/** Starred Big monsters can be ridden (Round 88), and so can dragons even when they aren't Big (`rideable`, Round 97). */
+export function canRide(content: Content, m: Pick<MonsterInstance, 'big' | 'species'>): boolean {
+  return m.big || species(content, m.species).rideable === true;
+}
 
-/** A Big monster from the swim biome can carry you across water (a cyborg too: its original's biome counts, Round 92). */
+/**
+ * A rideable monster from the swim biome can carry you across water: a Big one, or the Water Dragon (Round 97).
+ * A cyborg too: its original's biome counts (Round 92).
+ */
 export function canSwim(content: Content, m: Pick<MonsterInstance, 'big' | 'species'>): boolean {
   const s = species(content, m.species);
   const home = s.cyborgOf ? species(content, s.cyborgOf).biome : s.biome;
-  return m.big && home === content.rules.ride.swimBiome;
+  return canRide(content, m) && home === content.rules.ride.swimBiome;
 }
 
 /** The monster being ridden, or null (also null if it is no longer in the team or backpack). */
@@ -25,7 +31,7 @@ export function startRide(content: Content, state: GameState, uid: number): Resu
   const m = [...state.team, ...state.backpack].find((x) => x.uid === uid);
   if (!m) return fail('That monster is not with you.');
   const name = species(content, m.species).name;
-  if (!canRide(m)) return fail(`Only Big monsters (with a star) can be ridden. ${name} is too small!`);
+  if (!canRide(content, m)) return fail(`Only Big monsters (with a star) and dragons can be ridden. ${name} is too small!`);
   return ok({ ...state, riding: uid });
 }
 

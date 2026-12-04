@@ -17,7 +17,7 @@ describe('riding (Round 88)', () => {
   it('only starred Big monsters can be ridden', () => {
     const r = startRide(content, state(), 2);
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.reason).toMatch(/Only Big monsters/);
+    if (!r.ok) expect(r.reason).toMatch(/Only Big monsters .* and dragons/);
     const big = startRide(content, state(), 1);
     expect(big.ok && big.state.riding).toBe(1);
   });
@@ -55,6 +55,16 @@ describe('riding (Round 88)', () => {
     const off = stopRide(r.state, false);
     expect(off.ok && off.state.riding).toBe(null);
     expect(stopRide(state(), false).ok).toBe(false);
+  });
+
+  it('dragons can be ridden even when not Big (Round 97); eggs and hatchlings cannot', () => {
+    const s = { ...state(), team: [mon(content, 'fire-dragon', 30, { uid: 7 }), mon(content, 'fire-hatchling', 10, { uid: 8 })] };
+    const dragon = startRide(content, s, 7);
+    expect(dragon.ok && dragon.state.riding).toBe(7);
+    expect(startRide(content, s, 8).ok).toBe(false);
+    expect(startRide(content, { ...s, team: [mon(content, 'cyborg-ice-dragon', 30, { uid: 9 })] }, 9).ok).toBe(true);
+    expect(canSwim(content, { big: false, species: 'water-dragon' })).toBe(true);
+    expect(canSwim(content, { big: false, species: 'fire-dragon' })).toBe(false);
   });
 
   it('a ridden monster that is no longer with you does not count', () => {

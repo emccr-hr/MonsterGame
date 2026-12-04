@@ -236,8 +236,8 @@ export class TeamScene extends Phaser.Scene {
       .text(170, y, lines.join('\n'), { fontFamily: FONT, fontSize: '17px', color: COLORS.text, lineSpacing: 6, wordWrap: { width: GAME_WIDTH - 200 } })
       .setDepth(30);
     this.details = [sprite, text];
-    if (canRide(m)) {
-      // A Ride button for starred Big monsters (Round 88), for the mouse; R does the same.
+    if (canRide(content, m)) {
+      // A Ride button for starred Big monsters (Round 88) and dragons (Round 97), for the mouse; R does the same.
       const riding = getGame().riding === m.uid;
       const button = this.add
         .text(170, y + 92, riding ? '[ Get off (R) ]' : '[ Ride (R) ]', { fontFamily: FONT, fontSize: '18px', color: COLORS.selected, backgroundColor: '#00000066', padding: { x: 8, y: 4 } })

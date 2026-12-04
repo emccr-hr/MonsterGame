@@ -554,3 +554,11 @@ His answers to two follow-up questions:
 > I don't mean whenever a big one spawns, I mean whenever a dragon egg spawns. Can you change it up, please?
 
 *(note: "one in 100% chance" = a dragon egg (about 1 in 100); he corrected it: Big Monsters are not announced. "Where it spawned" read as the place and which way it is from you.)*
+
+## 2026-12-04 — Round 97 (riding dragons, and a smaller Dragon Heal)
+
+> I want to make it so that you can ride dragons even if they're not big. And it looks like you're riding them, not like you're standing on top of them. Kind of combine the pictures to make it look like you're sitting on the dragon and walking around them.
+
+> Can you make it so that the dragon's healing move only heals 20% and not the whole thing?
+
+*(note: "dragons" read as the grown dragons (level 30), not eggs or hatchlings. "Walking around them" read as riding around on them. The sitting look is for every ride, Big monsters too. Dragon Heal: 20% of each monster's HP, for the user and its awake team.)*
