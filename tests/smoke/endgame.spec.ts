@@ -66,6 +66,15 @@ async function continueGame(page: Page, save: GameState) {
   await expect.poll(async () => (await state(page)).scene).toBe('Ansonville');
 }
 
+/**
+ * Waits for a menu screen, then a beat more: menu screens ignore keys for a moment after opening (so
+ * the key that opened them doesn't also pick something), and a key pressed in that moment is lost.
+ */
+async function sceneIs(page: Page, name: string) {
+  await expect.poll(async () => (await state(page)).scene).toBe(name);
+  await page.waitForTimeout(250);
+}
+
 /** Presses `key` until `done` holds (Phaser reads keys on its next frame). */
 async function pressUntil(page: Page, key: string, done: (s: Snap) => boolean, timeout = 20_000) {
   await expect
@@ -114,10 +123,10 @@ test('the open arena gate starts the Avatar battle, then the ending, then the ga
 test('teleport menu: place a pin, teleport to a shop, then back to the pin', async ({ page }) => {
   await continueGame(page, lateGame());
   await page.keyboard.press('m');
-  await expect.poll(async () => (await state(page)).scene).toBe('Menu');
+  await sceneIs(page, 'Menu');
   await pressUntil(page, 'ArrowDown', (s) => s.selected === 'Teleport');
   await page.keyboard.press('Enter');
-  await expect.poll(async () => (await state(page)).scene).toBe('Teleport');
+  await sceneIs(page, 'Teleport');
 
   // Row 1 places a pin where the player stands (pressed again if a busy CI machine missed the key).
   await pressUntil(page, 'Enter', (s) => (s.pins?.length ?? 0) >= 1);
@@ -130,10 +139,10 @@ test('teleport menu: place a pin, teleport to a shop, then back to the pin', asy
   expect((await state(page)).message).toMatch(/Poof/);
 
   await page.keyboard.press('m');
-  await expect.poll(async () => (await state(page)).scene).toBe('Menu');
+  await sceneIs(page, 'Menu');
   await pressUntil(page, 'ArrowDown', (s) => s.selected === 'Teleport');
   await page.keyboard.press('Enter');
-  await expect.poll(async () => (await state(page)).scene).toBe('Teleport');
+  await sceneIs(page, 'Teleport');
   await pressUntil(page, 'ArrowDown', (s) => s.selected === 'Pin 1: Ansonville');
   await page.keyboard.press('Enter');
   await expect.poll(async () => (await state(page)).scene).toBe('Ansonville');
