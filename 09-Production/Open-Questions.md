@@ -59,6 +59,6 @@
 38. **Guide character** in Ansonville: name, look, personality. *(Owner, 2026-11-21: a bald man with a dark mustache who explains the game when needed and points you to quests and goals. Named **Papai**; the mockup look is approved. Still open: personality.)*
 
 ## H. The Factory (Round 92, built with defaults)
-41. **The Factory's town** is called **Gear Town** for now. What should it be called?
-42. **Cyborgs and the Avatar gate:** answered the same day: cyborgs are regular monsters, but you don't need them to open Avatar's arena. Should catching cyborgs count for something else, like a Monster Book prize?
-43. **Dragon abilities (Round 94):** built with Overgrowth (Forest), Water Storage (Water), Quick (Desert), Fur Coat (Ice), Lava Skin (Fire) and Wise (Metal). Does he want different ones? And names for the Forest, Water and Metal breaths (built: Leaf, Water, Metal Breath)?
+41. ✅ **Answered (Round 95): Gear Town is fine for now.** **The Factory's town** is called **Gear Town** for now. What should it be called?
+42. **Cyborgs and the Avatar gate:** answered the same day: cyborgs are regular monsters, but you don't need them to open Avatar's arena. Should catching cyborgs count for something else, like a Monster Book prize? ✅ **Answered (Round 95): catching a cyborg wins a small prize** (built: 10 extra Magic Gems).
+43. **Dragon abilities (Round 94):** built with Overgrowth (Forest), Water Storage (Water), Quick (Desert), Fur Coat (Ice), Lava Skin (Fire) and Wise (Metal). Does he want different ones? And names for the Forest, Water and Metal breaths (built: Leaf, Water, Metal Breath)? **Round 95: the names are fine. Abilities: still open; he wants to come back to them.**

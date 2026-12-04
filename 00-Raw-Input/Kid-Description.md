@@ -540,3 +540,9 @@ His answers to two follow-up questions:
 *(note: "Frostbeth" = Frost Breath; "Dumple" = Dumble; "For green, for desert, it's yellow" read as: green for the Forest, yellow for the Desert.)*
 
 *(Round 94 answers, from his picks: the Hatchling grows into the full dragon at **level 30**; the Factory gets a **Metal Dragon** too; eggs are **very rare** (about 1 in 100 in their biome); dragons are **extra**: you don't need them to open Avatar's arena.)*
+
+## 2026-12-03 — Round 95 (answers on the Factory and dragons)
+
+> Gear town is fine for now. Catching a cyborg does win a small prize. Dragon names are fine. Let's come back to abilities
+
+*(note: answers to Open-Questions 41–43. "A small prize" built as 10 extra Magic Gems for each cyborg caught; dragon abilities stay open for later.)*
