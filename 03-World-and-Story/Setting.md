@@ -30,10 +30,13 @@ A world split into **5 biomes** (Forest, Beach, Desert, Snowy, Volcano) around t
 | 3 | Desert | Dunes, cactus, ruins | Anti-Ant, Stingtail, Camelump | Pick one to start, or open with its map part |
 | 4 | Snowy | Snow, ice, pine trees | Yeti, Pengwiggle, Frostpaw | Pick one to start, or open with its map part |
 | 5 | Volcano | Lava, rocks, smoke | Blobbin, Cinderscale, Ashflap | Pick one to start, or open with its map part |
+| 6 | Factory (Round 92) | Steel floor, gears, smokestacks, oil pools; town: Gear Town | A **cyborg** of every monster (half metal; the weakest move becomes Metal Claw) | Open with its map part only (not a starting pick) |
 
 Names come from the designer (Round 6). There is **no fixed order**: the player picks the first biome and opens the rest with map parts (Round 61).
 
 **Rule (designer):** every monster belongs to exactly one biome. You have to visit all 5 to catch them all.
+
+**The Factory (designer, Round 92):** a sixth place whose gate is in the bottom wall of Ansonville, with a little Factory section of town around it. A **conveyor belt** runs across the middle of Ansonville below the arena and down to the gate; standing on it carries you along, and any arrow key steps off. Cyborgs are regular monsters (they also appear in the grass around Avatar's arena) but you don't need them to open the arena.
 
 ## Tone
 Fun, friendly adventure.

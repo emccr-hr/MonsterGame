@@ -4,6 +4,7 @@
 //   T  tree, cactus, rock   ~  pond, ice, lava $  shop            R  Reviver
 //   G  guide character      a  Avatar arena    A  arena gate      E  exit back to Ansonville
 //   @  where the player starts (ground)       1-9 a gate to the biome named in `gates`
+//   > < v ^  a conveyor belt that carries you that way (Round 92)
 // Every row in a map must be the same length; tests/unit/world/maps.test.ts checks that and more.
 
 export interface Palette {
@@ -27,6 +28,11 @@ export interface GameMap {
    * of the biome whose gate is nearest (`zoneAt`, `paletteAt`).
    */
   zoned?: boolean;
+  /**
+   * A zoned map's areas that stay small (Round 92: "a little chunk" for the Factory): that biome's
+   * area only reaches this many tiles from its gate; beyond that the next nearest gate's area wins.
+   */
+  zoneReach?: Readonly<Record<string, number>>;
   /** A little town at the top of a biome map (Round 90): its name, and how many rows from the top it covers. */
   town?: { name: string; rows: number };
   /** Ansonville's monster pen (Round 89): the fenced yard where pen monsters walk around. */
@@ -64,6 +70,8 @@ export interface MapDecor {
   shuttle?: readonly [number, number];
   /** Animation (Round 84): now and then leaps up out of the water somewhere in its block (a fish). */
   jump?: boolean;
+  /** Animation (Round 92): turns round and round (a gear in the Factory). */
+  spin?: boolean;
 }
 
 export const ANSONVILLE: GameMap = {
@@ -92,14 +100,17 @@ export const ANSONVILLE: GameMap = {
     '#...........,,aaaaaaa,,......P.....#',
     '#...........,,,,,,,,,,,............#',
     '#..TT.......,,,,,,,,,,,........TT..#',
-    '#..................................#',
-    '#==============.......=============#',
-    '4==...............................=5',
-    '#T....,,,,,,,..........,,,,,,,....T#',
-    '#TT...,,,,,,,..........,,,,,,,...TT#',
-    '####################################',
+    '#..>>>>>>>>>>>>>>v<<<<<<<<<<<<<<<..#',
+    '#==============..v....=============#',
+    '4==..............v................=5',
+    '#T....,,,,,,,....v.....,,,,,,,....T#',
+    '#TT...,,,,,,,...T.T....,,,,,,,...TT#',
+    '#################6##################',
   ],
-  gates: { '1': 'desert', '2': 'snowy', '3': 'volcano', '4': 'forest', '5': 'beach' },
+  // The Factory (Round 92): its gate in the bottom wall, reached by a conveyor belt across the
+  // middle of town and down; its area is a little chunk around the gate.
+  gates: { '1': 'desert', '2': 'snowy', '3': 'volcano', '4': 'forest', '5': 'beach', '6': 'factory' },
+  zoneReach: { factory: 6 },
   // The monster pen (Round 89): a fenced yard east of the arena; bump the sign (P) below it to use it.
   pen: { x: 27, y: 9, w: 6, h: 4 },
   decor: [
@@ -271,6 +282,17 @@ const VOLCANO_DECOR: readonly MapDecor[] = [
   { sprite: 'volcano-big', x: 47, y: 7, w: 3, h: 2 },
 ];
 
+/** Big factory buildings with smokestacks around the Factory map, and big gears turning in the middle (Round 92). */
+const FACTORY_DECOR: readonly MapDecor[] = [
+  { sprite: 'gear-big', x: 31, y: 6, w: 3, h: 3, scale: 1.3, spin: true },
+  { sprite: 'factory-big', x: 10, y: 15, w: 3, h: 2 },
+  { sprite: 'factory-big', x: 43, y: 15, w: 3, h: 2 },
+  { sprite: 'factory-big', x: 11, y: 2, w: 3, h: 2 },
+  { sprite: 'factory-big', x: 41, y: 2, w: 3, h: 2 },
+  { sprite: 'factory-big', x: 5, y: 7, w: 3, h: 2 },
+  { sprite: 'factory-big', x: 47, y: 7, w: 3, h: 2 },
+];
+
 /** Big palm trees on the Beach (Rounds 65 and 78), with fallen coconuts beside them (coconuts don't block). */
 const BEACH_PALMS: readonly MapDecor[] = [
   { sprite: 'palm-big', x: 11, y: 15, w: 2, h: 2 },
@@ -342,6 +364,8 @@ export const BIOME_MAPS: readonly GameMap[] = [
   biome('snowy', 'Snowy', 'Ice Town', { ground: 0xf4f8fb, path: 0xb9d4f0, encounter: 0x8fc3f2, wall: 0x2f5f9e, blocker: 0x1f7a4f, water: 0x4fb3f5 }, SNOWY_DECOR),
   // Ash, rocks, lava. Town: Lava Town.
   biome('volcano', 'Volcano', 'Lava Town', { ground: 0x5a3430, path: 0x8f4f36, encounter: 0xa8746a, wall: 0x2a1414, blocker: 0x3a2020, water: 0xff4a1a }, VOLCANO_DECOR),
+  // Steel floor, gear posts, oil pools, cyborgs (Round 92). Town: Gear Town (our name; the designer may rename it).
+  biome('factory', 'Factory', 'Gear Town', { ground: 0xb4bcc6, path: 0x8a929c, encounter: 0x6a7686, wall: 0x3a4048, blocker: 0x5c6672, water: 0x2a2630 }, FACTORY_DECOR),
 ];
 
 export const MAPS: readonly GameMap[] = [ANSONVILLE, ...BIOME_MAPS];
@@ -369,6 +393,8 @@ export function zoneAt(map: GameMap, x: number, y: number): string | null {
   let bestD = Infinity;
   for (const g of gatesOf(map)) {
     const d = (g.x - x) ** 2 + (g.y - y) ** 2;
+    const reach = map.zoneReach?.[g.biome];
+    if (reach !== undefined && d > reach * reach) continue;
     if (d < bestD) [best, bestD] = [g.biome, d];
   }
   return best;

@@ -17,6 +17,7 @@ const COLORS: Record<Element | 'none', Palette> = {
   ice: { main: 0x9fd8ff, light: 0xffffff },
   earth: { main: 0xa0703a, light: 0xd9b88a },
   nature: { main: 0x3fae4a, light: 0xb8f08a },
+  metal: { main: 0x8a96a8, light: 0xe6ecf2 },
   none: { main: 0xffd166, light: 0xffffff },
 };
 const colorsOf = (el: FxElement): Palette => COLORS[el ?? 'none'];

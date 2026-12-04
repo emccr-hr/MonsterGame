@@ -139,6 +139,11 @@ Build each move **once** and give it to any monster that knows it. Element tags:
 | Shell | | The next attack on it does nothing at all: no damage, no Burned, no weakening (new rule) | — | Earth Snail |
 | Sand Punch | 🪨 | Damage | Medium–High | World Snail |
 
+### New move (Round 92)
+| Move | Tag | Effect | Power | Known by |
+|---|---|---|---|---|
+| Metal Claw | ⚙️ metal (new tag) | Damage | Medium–High | Every cyborg: it replaces the cyborg's weakest move |
+
 ## Abilities in use
 | Ability | Effect | Monsters |
 |---|---|---|

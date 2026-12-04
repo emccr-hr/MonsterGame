@@ -36,7 +36,7 @@ describe('world state', () => {
     openBiome('snowy');
     expect(getWorld().openBiomes).toEqual(['forest', 'snowy']);
     openAllBiomes();
-    expect(getWorld().openBiomes).toHaveLength(5);
+    expect(getWorld().openBiomes).toHaveLength(6);
   });
 
   it('a new game clears the last one', () => {

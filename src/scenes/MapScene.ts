@@ -21,6 +21,7 @@ import { SURPRISE_ENCOUNTER_RATE } from '../logic/wildWalkers';
 import type { Spawn } from '../logic/spawning';
 import {
   add,
+  beltStep,
   besideTile,
   charAt,
   findAll,
@@ -51,6 +52,8 @@ interface MapSceneData {
 
 const T = TILE_SIZE;
 const MESSAGE_MS = 3000;
+/** The conveyor belt moves you a tile this fast (Round 92): a bit quicker than walking. */
+const BELT_STEP_MS = Math.round(STEP_MS * 0.75);
 
 const tipText = (id: string): string => content.guide.tips.find((t) => t.id === id)?.text ?? '';
 
@@ -178,7 +181,13 @@ export class MapScene extends Phaser.Scene {
     if (this.moving || this.paused || this.leaving) return;
     const dir = this.queued ?? this.heldDir();
     this.queued = null;
-    if (dir) this.tryStep(dir);
+    if (dir) {
+      this.tryStep(dir);
+      return;
+    }
+    // The conveyor belt carries you along while you don't press a key (Round 92).
+    const carried = beltStep(this.map, this.tile, null);
+    if (carried) this.tryStep(carried, true);
   }
 
   // ---- Input -----------------------------------------------------------------------------------
@@ -279,8 +288,9 @@ export class MapScene extends Phaser.Scene {
 
   // ---- Moving ----------------------------------------------------------------------------------
 
-  private tryStep(dir: Dir): void {
-    this.facing = dir;
+  /** One step `dir`; `carried` is the conveyor belt moving you (no walking hop, and you keep facing your way). */
+  private tryStep(dir: Dir, carried = false): void {
+    if (!carried) this.facing = dir;
     const next = add(this.tile, dir);
     const kind = kindAt(this.map, next);
     // Walking into a visible wild monster battles exactly that one (Round 62).
@@ -297,12 +307,12 @@ export class MapScene extends Phaser.Scene {
       return;
     }
     this.moving = true;
-    this.walkAnimation(dir);
+    if (!carried) this.walkAnimation(dir);
     this.tweens.add({
       targets: this.player,
       x: next.x * T + T / 2,
       y: next.y * T + T / 2,
-      duration: stepMs(content, getGame(), STEP_MS), // riding is faster (Round 88)
+      duration: carried ? BELT_STEP_MS : stepMs(content, getGame(), STEP_MS), // riding is faster (Round 88)
       onComplete: () => {
         this.tile = next;
         this.moving = false;
@@ -487,6 +497,7 @@ export class MapScene extends Phaser.Scene {
       arena: 0x6b5b95,
       arenaGate: 0x3c2f66,
       exit: p.path,
+      belt: 0x3c4148,
     };
 
     this.map.rows.forEach((row, y) => {

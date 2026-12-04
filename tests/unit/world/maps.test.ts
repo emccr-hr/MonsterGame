@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { content } from '../../../src/data';
 import { ANSONVILLE, BIOME_MAPS, MAPS, mapById, paletteAt, zoneAt } from '../../../src/data/maps';
 import {
+  add,
+  beltAt,
+  beltStep,
   besideTile,
   canReach,
   findAll,
@@ -195,7 +198,11 @@ describe("Ansonville's five areas and the frozen Dumble (Rounds 80-81)", () => {
   it('each part of Ansonville belongs to the biome whose gate is nearest', () => {
     const zones = new Set<string>();
     ANSONVILLE.rows.forEach((row, y) => [...row].forEach((_, x) => zones.add(zoneAt(ANSONVILLE, x, y) ?? 'none')));
-    expect([...zones].sort()).toEqual(['beach', 'desert', 'forest', 'snowy', 'volcano']);
+    expect([...zones].sort()).toEqual(['beach', 'desert', 'factory', 'forest', 'snowy', 'volcano']);
+    // The Factory's area is a little chunk around its gate (Round 92).
+    const factory = ANSONVILLE.rows.flatMap((row, y) => [...row].map((_, x) => zoneAt(ANSONVILLE, x, y))).filter((z) => z === 'factory');
+    expect(factory.length).toBeGreaterThan(30);
+    expect(factory.length).toBeLessThan(80);
     for (const [ch, biome] of Object.entries(ANSONVILLE.gates ?? {})) {
       const gate = findAll(ANSONVILLE, ch)[0]!;
       expect(zoneAt(ANSONVILLE, gate.x, gate.y)).toBe(biome);
@@ -232,7 +239,7 @@ describe('monkeys, a dragon and the sea (Rounds 82-84)', () => {
 });
 
 describe('biome towns (Round 90)', () => {
-  const names: Record<string, string> = { forest: 'Forest Village', beach: 'Aquatown', desert: 'Dune City', snowy: 'Ice Town', volcano: 'Lava Town' };
+  const names: Record<string, string> = { forest: 'Forest Village', beach: 'Aquatown', desert: 'Dune City', snowy: 'Ice Town', volcano: 'Lava Town', factory: 'Gear Town' };
 
   it.each(BIOME_MAPS.map((m) => m.id))('%s has its town on top, with the Shop and Reviver inside and reachable', (id) => {
     const map = mapById(id)!;
@@ -249,5 +256,29 @@ describe('biome towns (Round 90)', () => {
     const houses = (map.decor ?? []).filter((d) => d.sprite === `house-${id}`);
     expect(houses.length).toBeGreaterThanOrEqual(8);
     for (const h of houses) expect(h.y + h.h).toBeLessThanOrEqual(rows);
+  });
+});
+
+describe('the conveyor belt (Round 92)', () => {
+  it('carries you from anywhere on it to the tile beside the Factory gate', () => {
+    const gate = gateTile(ANSONVILLE, 'factory')!;
+    const belts = ANSONVILLE.rows.flatMap((row, y) => [...row].map((ch, x) => ({ x, y, ch }))).filter((t) => beltAt(ANSONVILLE, t));
+    expect(belts.length).toBeGreaterThan(20);
+    for (const start of belts) {
+      let t = { x: start.x, y: start.y };
+      for (let i = 0; i < 60; i++) {
+        const dir = beltStep(ANSONVILLE, t, null);
+        if (!dir) break;
+        t = add(t, dir);
+      }
+      expect(t, `${start.x},${start.y}`).toEqual(besideTile(ANSONVILLE, gate));
+    }
+  });
+
+  it('any key wins over the belt, and the belt never pushes into a wall', () => {
+    const t = ANSONVILLE.rows.flatMap((row, y) => [...row].map((ch, x) => ({ x, y, ch }))).find((c) => c.ch === '>')!;
+    expect(beltStep(ANSONVILLE, t, 'up')).toBeNull();
+    expect(beltStep(ANSONVILLE, t, null)).toBe('right');
+    expect(beltStep(ANSONVILLE, { x: 1, y: 1 }, null)).toBeNull();
   });
 });

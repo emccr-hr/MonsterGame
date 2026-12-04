@@ -17,9 +17,11 @@ describe('monster art', () => {
   });
 
   it('no two monsters in the same biome share a body color, or look nearly the same', () => {
-    const biomes = new Set(content.monsters.map((m) => m.biome));
+    // Cyborgs (Round 92) keep their original's colors, so they are checked through the originals.
+    const own = content.monsters.filter((m) => !m.cyborgOf);
+    const biomes = new Set(own.map((m) => m.biome));
     for (const b of biomes) {
-      const list = content.monsters.filter((m) => m.biome === b);
+      const list = own.filter((m) => m.biome === b);
       for (let i = 0; i < list.length; i++)
         for (let j = i + 1; j < list.length; j++) {
           const [a, c] = [list[i]!, list[j]!];

@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { content } from '../data';
 import { ANSONVILLE } from '../data/maps';
+import { startingBiomes } from '../logic/game';
 import { startNewGame } from '../state/world';
 import { reportState } from '../testHook';
 
@@ -17,7 +18,7 @@ export class PickBiomeScene extends Phaser.Scene {
 
   create(): void {
     const cx = GAME_WIDTH / 2;
-    const biomes = content.biomes;
+    const biomes = startingBiomes(content);
     this.selected = 0;
 
     this.add
@@ -74,14 +75,14 @@ export class PickBiomeScene extends Phaser.Scene {
   }
 
   private choose(): void {
-    const biome = content.biomes[this.selected];
+    const biome = startingBiomes(content)[this.selected];
     if (!biome) return;
     startNewGame(biome.id);
     this.scene.start(ANSONVILLE.name);
   }
 
   private refresh(): void {
-    const biomes = content.biomes;
+    const biomes = startingBiomes(content);
     this.rows.forEach((text, i) => {
       const name = biomes[i]?.name ?? '';
       text.setColor(i === this.selected ? COLORS.selected : COLORS.text);

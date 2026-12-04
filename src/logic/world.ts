@@ -84,7 +84,8 @@ export function useHealingItem(content: Content, state: GameState, itemId: strin
 
 /** Every wild monster (base form) must be caught at least once (designer, Rounds 50 and 52). */
 export function gateProgress(content: Content, state: GameState): { caught: number; needed: number; open: boolean } {
-  const wild = content.monsters.filter((m) => m.kind === 'monster' && m.spawnWeight !== null).map((m) => m.id);
+  // Cyborgs from the Factory aren't needed (designer, Round 92): they are regular monsters otherwise.
+  const wild = content.monsters.filter((m) => m.kind === 'monster' && m.spawnWeight !== null && !m.cyborgOf).map((m) => m.id);
   const caught = wild.filter((id) => state.caught.includes(id)).length;
   return { caught, needed: wild.length, open: caught === wild.length };
 }

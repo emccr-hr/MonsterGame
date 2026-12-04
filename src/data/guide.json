@@ -305,6 +305,31 @@
       ]
     },
     {
+      "id": "factory",
+      "question": "What is the Factory?",
+      "answer": "The Factory is a place full of pipes, gears and smoke. It turns monsters into cyborgs! Buy its map part at the shop, then ride the conveyor belt in the middle of Ansonville down to its gate.",
+      "covers": [
+        "rule:factory"
+      ]
+    },
+    {
+      "id": "cyborgs",
+      "question": "What is a cyborg?",
+      "answer": "A cyborg is a monster that is half metal. Every monster has one! They live in the Factory and in the grass by the arena. A cyborg has the same moves, but its weakest move is Metal Claw. You don't need cyborgs to open the arena.",
+      "covers": [
+        "rule:cyborgs",
+        "rule:metal-claw"
+      ]
+    },
+    {
+      "id": "conveyor-belt",
+      "question": "What is the moving belt in Ansonville?",
+      "answer": "That is the conveyor belt! Step on it and it carries you to the Factory gate. Press an arrow key to step off anytime.",
+      "covers": [
+        "rule:conveyor-belt"
+      ]
+    },
+    {
       "id": "sound",
       "question": "How do I turn the sound down?",
       "answer": "Press M and pick Sound. Each time you press Enter it changes: Off, Low, Medium, High. Off means no music and no sounds. Every place has its own song!",

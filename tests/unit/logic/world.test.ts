@@ -98,9 +98,9 @@ describe('buyMapPart and lockedBiomes', () => {
   });
 
   it('lists the hidden biomes', () => {
-    expect(lockedBiomes(content, fresh())).toEqual(['beach', 'desert', 'snowy', 'volcano']);
+    expect(lockedBiomes(content, fresh())).toEqual(['beach', 'desert', 'snowy', 'volcano', 'factory']);
     const s = expectOk(buyMapPart(content, fresh(), 'snowy'));
-    expect(lockedBiomes(content, s)).toEqual(['beach', 'desert', 'volcano']);
+    expect(lockedBiomes(content, s)).toEqual(['beach', 'desert', 'volcano', 'factory']);
   });
 });
 

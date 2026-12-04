@@ -57,3 +57,7 @@
 ## G. Characters to design
 37. **Player character:** what do you look like? Can players pick a look and type a name? *(Working look from the owner, 2026-11-21: a boy with shoulder-length blonde hair, light skin, blue eyes. Still open: outfit, picking a look, typing a name.)*
 38. **Guide character** in Ansonville: name, look, personality. *(Owner, 2026-11-21: a bald man with a dark mustache who explains the game when needed and points you to quests and goals. Named **Papai**; the mockup look is approved. Still open: personality.)*
+
+## H. The Factory (Round 92, built with defaults)
+41. **The Factory's town** is called **Gear Town** for now. What should it be called?
+42. **Cyborgs and the Avatar gate:** answered the same day: cyborgs are regular monsters, but you don't need them to open Avatar's arena. Should catching cyborgs count for something else, like a Monster Book prize?

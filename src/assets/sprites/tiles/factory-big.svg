@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 64" width="96" height="64">
+  <!-- A big factory building in the Factory (designer, Round 92): saw-tooth roof, two smokestacks puffing smoke, glowing windows -->
+  <g stroke-linecap="round" stroke-linejoin="round" stroke="#22262c" stroke-width="2.2">
+    <ellipse cx="48" cy="62" rx="44" ry="3" fill="#000" opacity=".25" stroke="none"/>
+    <g fill="#c8ccd2" opacity=".85" stroke="none"><circle cx="20" cy="6" r="5"/><circle cx="26" cy="3" r="4"/><circle cx="74" cy="8" r="5.5"/><circle cx="81" cy="4" r="4"/></g>
+    <rect x="15" y="10" width="10" height="26" fill="#8a4a3a"/><path d="M15 15 H25 M15 20 H25" stroke="#ffffff" stroke-width="2"/>
+    <rect x="70" y="12" width="10" height="24" fill="#8a4a3a"/><path d="M70 17 H80 M70 22 H80" stroke="#ffffff" stroke-width="2"/>
+    <path d="M4 62 V34 L20 26 V34 L36 26 V34 L52 26 V34 L68 26 V34 L84 26 V34 L92 34 V62 Z" fill="#7d8896"/>
+    <g fill="#ffd166"><rect x="12" y="40" width="10" height="8"/><rect x="30" y="40" width="10" height="8"/><rect x="56" y="40" width="10" height="8"/><rect x="74" y="40" width="10" height="8"/></g>
+    <rect x="42" y="46" width="12" height="16" fill="#3c4450"/>
+    <path d="M4 52 H40 M56 52 H92" stroke="#5c6672" stroke-width="1.4"/>
+  </g>
+</svg>

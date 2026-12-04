@@ -1024,5 +1024,13 @@
     "power": "medium-high",
     "description": "A punch made of hard-packed sand.",
     "effects": []
+  },
+  {
+    "id": "metal-claw",
+    "name": "Metal Claw",
+    "element": "metal",
+    "power": "medium-high",
+    "description": "A swipe with sharp steel claws. Every cyborg knows it.",
+    "effects": []
   }
 ]

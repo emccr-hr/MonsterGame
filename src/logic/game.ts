@@ -47,8 +47,13 @@ export const ok = <T>(state: T): Result<T> => ({ ok: true, state });
 export const fail = <T>(reason: string): Result<T> => ({ ok: false, reason });
 
 /** New game: Ansonville plus the one biome the player picked, 100 cages, 100 gems, no monsters. */
+/** The biomes you can pick at New Game: every one but the Factory, which you open with its map part later (Round 92). */
+export function startingBiomes(content: Content): Content['biomes'] {
+  return content.biomes.filter((b) => !b.cyborgs);
+}
+
 export function newGame(content: Content, firstBiome: string, rngState: number): GameState {
-  if (!content.biomes.some((b) => b.id === firstBiome)) throw new Error(`Unknown biome "${firstBiome}"`);
+  if (!startingBiomes(content).some((b) => b.id === firstBiome)) throw new Error(`Unknown biome "${firstBiome}"`);
   return {
     gems: content.rules.start.gems,
     bag: { cage: content.rules.start.cages },
