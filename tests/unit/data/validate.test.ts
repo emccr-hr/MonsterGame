@@ -33,7 +33,7 @@ describe('the real game data', () => {
     expect(c.monsters.filter((m) => m.kind === 'boss').map((m) => m.name)).toEqual(['Avatar']);
     expect(gateMonsters(c)).toHaveLength(34);
     // Spawn numbers are weights: Rounds 64, 66 and 67 added 20s to the Beach, Desert and Volcano and kept the other weights.
-    // Round 93 added a very rare dragon egg to each (about 1 in 100); the Factory has every cyborg plus the Metal Dragon Egg.
+    // Round 94 added a very rare dragon egg to each (about 1 in 100); the Factory has every cyborg plus the Metal Dragon Egg.
     const totals: Record<string, [number, number]> = { forest: [7, 151.5], beach: [8, 181.8], desert: [8, 181.8], snowy: [7, 151.5], volcano: [9, 202], factory: [41, 886.6] };
     for (const b of c.biomes) {
       const wild = c.monsters.filter((m) => m.biome === b.id && m.spawnWeight !== null);

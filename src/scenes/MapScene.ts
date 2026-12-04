@@ -54,6 +54,8 @@ const T = TILE_SIZE;
 const MESSAGE_MS = 3000;
 /** The conveyor belt moves you a tile this fast (Round 92): a bit quicker than walking. */
 const BELT_STEP_MS = Math.round(STEP_MS * 0.75);
+/** How often the map looks for monsters ready to evolve (Round 93). */
+const EVOLVE_CHECK_MS = 500;
 
 const tipText = (id: string): string => content.guide.tips.find((t) => t.id === id)?.text ?? '';
 
@@ -76,6 +78,7 @@ export class MapScene extends Phaser.Scene {
   private stepsSinceEncounter = 0;
   /** When the map last came back from a battle or menu; the key that closed it is ignored here. */
   private resumedAt = 0;
+  private nextEvolveCheck = 0;
   private rng: Rng = createRng(1);
   private arrive?: string;
   /** Centered on the player's tile (the sprite inside stands on the tile's bottom edge). */
@@ -179,6 +182,10 @@ export class MapScene extends Phaser.Scene {
   override update(): void {
     this.followPlayer();
     if (this.moving || this.paused || this.leaving) return;
+    if (this.time.now >= this.nextEvolveCheck) {
+      this.nextEvolveCheck = this.time.now + EVOLVE_CHECK_MS;
+      if (this.evolveIfReady()) return;
+    }
     const dir = this.queued ?? this.heldDir();
     this.queued = null;
     if (dir) {
@@ -235,12 +242,8 @@ export class MapScene extends Phaser.Scene {
         once(() => {
           if (this.paused || this.leaving || this.moving) return;
           setGame(debugLevelTeam(content, getGame()));
-          const ready = readyToEvolve(content, getGame()).filter((m) => getGame().team.some((t) => t.uid === m.uid));
           saveGame();
-          if (ready.length === 0) return;
-          this.paused = true;
-          this.scene.pause();
-          this.scene.run('Evolve', { uids: ready.map((m) => m.uid), map: this.scene.key } satisfies EvolveData);
+          this.evolveIfReady();
         }),
       );
     }
@@ -259,6 +262,22 @@ export class MapScene extends Phaser.Scene {
     this.hideMessage();
     this.scene.pause();
     this.scene.run(key, { map: this.scene.key } satisfies MenuData);
+  }
+
+  /**
+   * Evolving on its own (Round 93): any of your monsters at or past its evolve level grows now, with
+   * the Evolve cutscene on top of the paused map. Catches the ones a battle doesn't: monsters that grew
+   * in the pen, sit in the backpack, or were caught past their level. True if the cutscene started.
+   */
+  private evolveIfReady(): boolean {
+    const ready = readyToEvolve(content, getGame());
+    if (ready.length === 0) return false;
+    this.paused = true;
+    this.queued = null;
+    this.hideMessage();
+    this.scene.pause();
+    this.scene.run('Evolve', { uids: ready.map((m) => m.uid), map: this.scene.key } satisfies EvolveData);
+    return true;
   }
 
   private justResumed(): boolean {

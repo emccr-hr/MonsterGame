@@ -141,7 +141,7 @@ export function validateContent(raw: RawContent): ValidationResult {
   return errors.length ? { errors, warnings } : { errors, warnings, content: c };
 }
 
-/** The base forms that count for the Avatar gate (Round 52): every monster that spawns in the wild. Cyborgs (Round 92) and dragons (Round 93) aren't needed. */
+/** The base forms that count for the Avatar gate (Round 52): every monster that spawns in the wild. Cyborgs (Round 92) and dragons (Round 94) aren't needed. */
 export function gateMonsters(content: Content): string[] {
   return content.monsters.filter(countsForGate).map((m) => m.id);
 }

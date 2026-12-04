@@ -88,5 +88,5 @@ The designer wants to add **as many monsters as he wants** and still give each a
 - Up to **5** monsters (`rules.pen.size`), from the team or the backpack. The team keeps at least one monster, and you can't pen the one you ride.
 - Pen monsters walk around inside the fence. They **can't battle** until you take them out (to the team if there's room, else the backpack).
 - They gain XP over **real time while the game is open**: each minute, XP = 4 × their level (`rules.pen.xpPerMinutePerLevel`), the same as beating a wild monster of their own level. Time with the game closed doesn't count.
-- A pen monster that reaches its evolve level grows after the next battle once it's back on the team.
+- A pen monster that reaches its evolve level grows as soon as you take it out of the pen (Round 93: monsters evolve on their own).
 - Rules: `src/logic/pen.ts`; clock: `src/state/penClock.ts`.

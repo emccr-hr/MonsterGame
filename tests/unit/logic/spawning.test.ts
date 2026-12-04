@@ -7,7 +7,7 @@ const content = realContent();
 const biomes = ['forest', 'beach', 'desert', 'snowy', 'volcano'];
 
 describe('spawnTable', () => {
-  it('has 6 wild species in the Forest and Snowy, 7 in Beach and Desert, 8 in Volcano (Rounds 64-86), plus a dragon egg each (Round 93)', () => {
+  it('has 6 wild species in the Forest and Snowy, 7 in Beach and Desert, 8 in Volcano (Rounds 64-86), plus a dragon egg each (Round 94)', () => {
     for (const b of biomes) expect(spawnTable(content, b)).toHaveLength(1 + (b === 'volcano' ? 8 : ['beach', 'desert'].includes(b) ? 7 : 6));
   });
 
@@ -16,7 +16,7 @@ describe('spawnTable', () => {
     expect(forest).toEqual({ peggy: 5, bushtail: 55, hootle: 40, mosspebble: 20, leafkite: 20, 'earth-snail': 10, 'forest-dragon-egg': 1.5 });
   });
 
-  it("Avatar's arena ring (Round 71): every first form from every biome, each with the same chance, except very rare ones (Round 93)", () => {
+  it("Avatar's arena ring (Round 71): every first form from every biome, each with the same chance, except very rare ones (Round 94)", () => {
     const mixed = spawnTable(content, MIXED_POOL);
     const firsts = content.monsters.filter((m) => m.kind === 'monster' && m.spawnWeight !== null).map((m) => m.id);
     expect(mixed.map((e) => e.item).sort()).toEqual([...firsts].sort());
