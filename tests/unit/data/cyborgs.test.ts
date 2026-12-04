@@ -70,13 +70,15 @@ describe('cyborgs in the real data', () => {
 
   it("appear in the arena's grass like regular monsters, but aren't needed for the Avatar gate (Round 92)", () => {
     expect(gateMonsters(content)).toHaveLength(34);
-    expect(spawnTable(content, MIXED_POOL).filter((e) => e.item.startsWith('cyborg-'))).toHaveLength(34);
+    const firsts = originals.filter((m) => m.spawnWeight !== null).length;
+    expect(spawnTable(content, MIXED_POOL).filter((e) => e.item.startsWith('cyborg-'))).toHaveLength(firsts);
   });
 
   it('spawn in the Factory with their original weights', () => {
     const table = spawnTable(content, 'factory');
-    expect(table).toHaveLength(34);
-    expect(table.every((e) => e.item.startsWith('cyborg-'))).toBe(true);
+    const firsts = originals.filter((m) => m.spawnWeight !== null && m.biome !== 'factory');
+    expect(table.filter((e) => e.item.startsWith('cyborg-'))).toHaveLength(firsts.length + 1); // + the cyborg Metal Dragon Egg
+    for (const m of firsts) expect(table.find((e) => e.item === cyborgId(m.id))?.weight, m.id).toBe(m.spawnWeight);
   });
 
   it("can't be the first biome; a Big cyborg Beach monster still swims", () => {

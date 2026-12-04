@@ -25,18 +25,20 @@ describe('the real game data', () => {
     expect(result.content).toBeDefined();
   });
 
-  it('matches the design docs: 68 monsters + Avatar, 34 wild (Rounds 64-86), plus a cyborg of each (Round 92)', () => {
+  it('matches the design docs: 68 monsters + 18 dragons + Avatar, 34 for the gate (Rounds 64-93), plus a cyborg of each (Round 92)', () => {
     const c = result.content!;
-    expect(c.monsters.filter((m) => m.kind === 'monster' && !m.cyborgOf)).toHaveLength(68);
-    expect(c.monsters.filter((m) => m.cyborgOf)).toHaveLength(68);
+    expect(c.monsters.filter((m) => m.kind === 'monster' && !m.cyborgOf && !m.extra)).toHaveLength(68);
+    expect(c.monsters.filter((m) => m.traits.includes('dragon') && !m.cyborgOf)).toHaveLength(18);
+    expect(c.monsters.filter((m) => m.cyborgOf)).toHaveLength(86);
     expect(c.monsters.filter((m) => m.kind === 'boss').map((m) => m.name)).toEqual(['Avatar']);
     expect(gateMonsters(c)).toHaveLength(34);
     // Spawn numbers are weights: Rounds 64, 66 and 67 added 20s to the Beach, Desert and Volcano and kept the other weights.
-    const totals: Record<string, [number, number]> = { forest: [6, 150], beach: [7, 180], desert: [7, 180], snowy: [6, 150], volcano: [8, 200], factory: [34, 860] };
+    // Round 94 added a very rare dragon egg to each (about 1 in 100); the Factory has every cyborg plus the Metal Dragon Egg.
+    const totals: Record<string, [number, number]> = { forest: [7, 151.5], beach: [8, 181.8], desert: [8, 181.8], snowy: [7, 151.5], volcano: [9, 202], factory: [41, 886.6] };
     for (const b of c.biomes) {
       const wild = c.monsters.filter((m) => m.biome === b.id && m.spawnWeight !== null);
       expect(wild, b.id).toHaveLength(totals[b.id]![0]);
-      expect(wild.reduce((sum, m) => sum + m.spawnWeight!, 0), b.id).toBe(totals[b.id]![1]);
+      expect(wild.reduce((sum, m) => sum + m.spawnWeight!, 0), b.id).toBeCloseTo(totals[b.id]![1], 6);
     }
   });
 

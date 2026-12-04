@@ -1032,5 +1032,88 @@
     "power": "medium-high",
     "description": "A swipe with sharp steel claws. Every cyborg knows it.",
     "effects": []
+  },
+  {
+    "id": "dragon-heal",
+    "name": "Dragon Heal",
+    "element": null,
+    "power": "none",
+    "description": "Heals itself and every awake monster on its team all the way up.",
+    "effects": [
+      {
+        "kind": "healSelf",
+        "fraction": 1
+      },
+      {
+        "kind": "healTeam",
+        "fraction": 1
+      }
+    ]
+  },
+  {
+    "id": "tail-slash",
+    "name": "Tail Slash",
+    "element": null,
+    "power": "medium-high",
+    "description": "Slashes with its spiky tail.",
+    "effects": []
+  },
+  {
+    "id": "leaf-breath",
+    "name": "Leaf Breath",
+    "element": "nature",
+    "power": "medium-high",
+    "description": "Breathes a storm of sharp leaves.",
+    "effects": []
+  },
+  {
+    "id": "water-breath",
+    "name": "Water Breath",
+    "element": "water",
+    "power": "medium-high",
+    "description": "Breathes a blast of ocean water.",
+    "effects": []
+  },
+  {
+    "id": "sand-breath",
+    "name": "Sand Breath",
+    "element": "earth",
+    "power": "medium-high",
+    "description": "Breathes a hot, stinging sandstorm.",
+    "effects": []
+  },
+  {
+    "id": "frost-breath",
+    "name": "Frost Breath",
+    "element": "ice",
+    "power": "medium-high",
+    "description": "Breathes icy wind that can freeze.",
+    "effects": [
+      {
+        "kind": "freeze",
+        "chance": 0.2
+      }
+    ]
+  },
+  {
+    "id": "fire-breath",
+    "name": "Fire Breath",
+    "element": "fire",
+    "power": "medium-high",
+    "description": "Breathes hot fire that can burn.",
+    "effects": [
+      {
+        "kind": "burn",
+        "turns": 2
+      }
+    ]
+  },
+  {
+    "id": "metal-breath",
+    "name": "Metal Breath",
+    "element": "metal",
+    "power": "medium-high",
+    "description": "Breathes a spray of hot metal sparks.",
+    "effects": []
   }
 ]

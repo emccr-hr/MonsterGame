@@ -18,7 +18,9 @@ export const MIXED_POOL = 'ansonville';
 /** The biome's spawn table: species and weight. Weights are shared out fairly (they needn't total 100). */
 export function spawnTable(content: Content, biome: string): { item: string; weight: number }[] {
   if (biome === MIXED_POOL) {
-    return content.monsters.filter((m) => m.kind === 'monster' && m.spawnWeight !== null).map((m) => ({ item: m.id, weight: 1 }));
+    return content.monsters
+      .filter((m) => m.kind === 'monster' && m.spawnWeight !== null)
+      .map((m) => ({ item: m.id, weight: Math.min(1, m.spawnWeight! / BALANCE.MIXED_RARE_WEIGHT) }));
   }
   return content.monsters
     .filter((m) => m.kind === 'monster' && m.biome === biome && m.spawnWeight !== null)

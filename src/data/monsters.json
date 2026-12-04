@@ -2319,5 +2319,641 @@
       "defense": 84,
       "speed": 22
     }
+  },
+  {
+    "id": "forest-dragon-egg",
+    "name": "Forest Dragon Egg",
+    "kind": "monster",
+    "biome": "forest",
+    "traits": [
+      "dragon"
+    ],
+    "ability": "overgrowth",
+    "catchable": true,
+    "extra": true,
+    "spawnWeight": 1.5,
+    "sizeLabel": "Small (1x Dumble)",
+    "scale": 1,
+    "look": "A black dragon egg with forest-colored spots and cracks.",
+    "art": {
+      "body": "#14141a",
+      "accent": "#3fae4a",
+      "markings": "spots"
+    },
+    "moves": [
+      "dragon-heal"
+    ],
+    "evolvesTo": {
+      "monster": "forest-hatchling",
+      "level": 5
+    },
+    "evolvesFrom": null,
+    "baseStats": {
+      "hp": 55,
+      "attack": 20,
+      "defense": 70,
+      "speed": 20
+    }
+  },
+  {
+    "id": "forest-hatchling",
+    "name": "Forest Hatchling",
+    "kind": "monster",
+    "biome": "forest",
+    "traits": [
+      "dragon"
+    ],
+    "ability": "overgrowth",
+    "catchable": true,
+    "extra": true,
+    "spawnWeight": null,
+    "sizeLabel": "Medium (2x Dumble)",
+    "scale": 2,
+    "look": "A black baby dragon with forest-colored spikes, claws, wings and eyes.",
+    "art": {
+      "body": "#2e2e38",
+      "accent": "#3fae4a",
+      "markings": "stripes"
+    },
+    "moves": [
+      "leaf-breath",
+      "dragon-heal"
+    ],
+    "evolvesTo": {
+      "monster": "forest-dragon",
+      "level": 30
+    },
+    "evolvesFrom": "forest-dragon-egg",
+    "baseStats": {
+      "hp": 70,
+      "attack": 68,
+      "defense": 62,
+      "speed": 70
+    }
+  },
+  {
+    "id": "forest-dragon",
+    "name": "Forest Dragon",
+    "kind": "monster",
+    "biome": "forest",
+    "traits": [
+      "dragon"
+    ],
+    "ability": "overgrowth",
+    "catchable": true,
+    "extra": true,
+    "spawnWeight": null,
+    "sizeLabel": "Large (4x Dumble)",
+    "scale": 4,
+    "look": "A big black dragon with forest-colored spikes, claws, wings and eyes.",
+    "art": {
+      "body": "#4a4a58",
+      "accent": "#3fae4a",
+      "markings": "stripes"
+    },
+    "moves": [
+      "leaf-breath",
+      "bite",
+      "tail-slash",
+      "dragon-heal"
+    ],
+    "evolvesTo": null,
+    "evolvesFrom": "forest-hatchling",
+    "baseStats": {
+      "hp": 90,
+      "attack": 82,
+      "defense": 76,
+      "speed": 62
+    }
+  },
+  {
+    "id": "water-dragon-egg",
+    "name": "Water Dragon Egg",
+    "kind": "monster",
+    "biome": "beach",
+    "traits": [
+      "dragon"
+    ],
+    "ability": "water-storage",
+    "catchable": true,
+    "extra": true,
+    "spawnWeight": 1.8,
+    "sizeLabel": "Small (1x Dumble)",
+    "scale": 1,
+    "look": "A black dragon egg with water-colored spots and cracks.",
+    "art": {
+      "body": "#14141a",
+      "accent": "#2e86c1",
+      "markings": "spots"
+    },
+    "moves": [
+      "dragon-heal"
+    ],
+    "evolvesTo": {
+      "monster": "water-hatchling",
+      "level": 5
+    },
+    "evolvesFrom": null,
+    "baseStats": {
+      "hp": 55,
+      "attack": 20,
+      "defense": 70,
+      "speed": 20
+    }
+  },
+  {
+    "id": "water-hatchling",
+    "name": "Water Hatchling",
+    "kind": "monster",
+    "biome": "beach",
+    "traits": [
+      "dragon"
+    ],
+    "ability": "water-storage",
+    "catchable": true,
+    "extra": true,
+    "spawnWeight": null,
+    "sizeLabel": "Medium (2x Dumble)",
+    "scale": 2,
+    "look": "A black baby dragon with water-colored spikes, claws, wings and eyes.",
+    "art": {
+      "body": "#2e2e38",
+      "accent": "#2e86c1",
+      "markings": "stripes"
+    },
+    "moves": [
+      "water-breath",
+      "dragon-heal"
+    ],
+    "evolvesTo": {
+      "monster": "water-dragon",
+      "level": 30
+    },
+    "evolvesFrom": "water-dragon-egg",
+    "baseStats": {
+      "hp": 70,
+      "attack": 68,
+      "defense": 62,
+      "speed": 70
+    }
+  },
+  {
+    "id": "water-dragon",
+    "name": "Water Dragon",
+    "kind": "monster",
+    "biome": "beach",
+    "traits": [
+      "dragon"
+    ],
+    "ability": "water-storage",
+    "catchable": true,
+    "extra": true,
+    "spawnWeight": null,
+    "sizeLabel": "Large (4x Dumble)",
+    "scale": 4,
+    "look": "A big black dragon with water-colored spikes, claws, wings and eyes.",
+    "art": {
+      "body": "#4a4a58",
+      "accent": "#2e86c1",
+      "markings": "stripes"
+    },
+    "moves": [
+      "water-breath",
+      "bite",
+      "tail-slash",
+      "dragon-heal"
+    ],
+    "evolvesTo": null,
+    "evolvesFrom": "water-hatchling",
+    "baseStats": {
+      "hp": 90,
+      "attack": 82,
+      "defense": 76,
+      "speed": 62
+    }
+  },
+  {
+    "id": "desert-dragon-egg",
+    "name": "Desert Dragon Egg",
+    "kind": "monster",
+    "biome": "desert",
+    "traits": [
+      "dragon"
+    ],
+    "ability": "quick",
+    "catchable": true,
+    "extra": true,
+    "spawnWeight": 1.8,
+    "sizeLabel": "Small (1x Dumble)",
+    "scale": 1,
+    "look": "A black dragon egg with desert-colored spots and cracks.",
+    "art": {
+      "body": "#14141a",
+      "accent": "#f2c12e",
+      "markings": "spots"
+    },
+    "moves": [
+      "dragon-heal"
+    ],
+    "evolvesTo": {
+      "monster": "desert-hatchling",
+      "level": 5
+    },
+    "evolvesFrom": null,
+    "baseStats": {
+      "hp": 55,
+      "attack": 20,
+      "defense": 70,
+      "speed": 20
+    }
+  },
+  {
+    "id": "desert-hatchling",
+    "name": "Desert Hatchling",
+    "kind": "monster",
+    "biome": "desert",
+    "traits": [
+      "dragon"
+    ],
+    "ability": "quick",
+    "catchable": true,
+    "extra": true,
+    "spawnWeight": null,
+    "sizeLabel": "Medium (2x Dumble)",
+    "scale": 2,
+    "look": "A black baby dragon with desert-colored spikes, claws, wings and eyes.",
+    "art": {
+      "body": "#2e2e38",
+      "accent": "#f2c12e",
+      "markings": "stripes"
+    },
+    "moves": [
+      "sand-breath",
+      "dragon-heal"
+    ],
+    "evolvesTo": {
+      "monster": "desert-dragon",
+      "level": 30
+    },
+    "evolvesFrom": "desert-dragon-egg",
+    "baseStats": {
+      "hp": 70,
+      "attack": 68,
+      "defense": 62,
+      "speed": 70
+    }
+  },
+  {
+    "id": "desert-dragon",
+    "name": "Desert Dragon",
+    "kind": "monster",
+    "biome": "desert",
+    "traits": [
+      "dragon"
+    ],
+    "ability": "quick",
+    "catchable": true,
+    "extra": true,
+    "spawnWeight": null,
+    "sizeLabel": "Large (4x Dumble)",
+    "scale": 4,
+    "look": "A big black dragon with desert-colored spikes, claws, wings and eyes.",
+    "art": {
+      "body": "#4a4a58",
+      "accent": "#f2c12e",
+      "markings": "stripes"
+    },
+    "moves": [
+      "sand-breath",
+      "bite",
+      "tail-slash",
+      "dragon-heal"
+    ],
+    "evolvesTo": null,
+    "evolvesFrom": "desert-hatchling",
+    "baseStats": {
+      "hp": 90,
+      "attack": 82,
+      "defense": 76,
+      "speed": 62
+    }
+  },
+  {
+    "id": "ice-dragon-egg",
+    "name": "Ice Dragon Egg",
+    "kind": "monster",
+    "biome": "snowy",
+    "traits": [
+      "dragon"
+    ],
+    "ability": "fur-coat",
+    "catchable": true,
+    "extra": true,
+    "spawnWeight": 1.5,
+    "sizeLabel": "Small (1x Dumble)",
+    "scale": 1,
+    "look": "A black dragon egg with ice-colored spots and cracks.",
+    "art": {
+      "body": "#080808",
+      "accent": "#ffffff",
+      "markings": "spots"
+    },
+    "moves": [
+      "dragon-heal"
+    ],
+    "evolvesTo": {
+      "monster": "ice-hatchling",
+      "level": 5
+    },
+    "evolvesFrom": null,
+    "baseStats": {
+      "hp": 55,
+      "attack": 20,
+      "defense": 70,
+      "speed": 20
+    }
+  },
+  {
+    "id": "ice-hatchling",
+    "name": "Ice Hatchling",
+    "kind": "monster",
+    "biome": "snowy",
+    "traits": [
+      "dragon"
+    ],
+    "ability": "fur-coat",
+    "catchable": true,
+    "extra": true,
+    "spawnWeight": null,
+    "sizeLabel": "Medium (2x Dumble)",
+    "scale": 2,
+    "look": "A black baby dragon with ice-colored spikes, claws, wings and eyes.",
+    "art": {
+      "body": "#402846",
+      "accent": "#ffffff",
+      "markings": "stripes"
+    },
+    "moves": [
+      "frost-breath",
+      "dragon-heal"
+    ],
+    "evolvesTo": {
+      "monster": "ice-dragon",
+      "level": 30
+    },
+    "evolvesFrom": "ice-dragon-egg",
+    "baseStats": {
+      "hp": 70,
+      "attack": 68,
+      "defense": 62,
+      "speed": 70
+    }
+  },
+  {
+    "id": "ice-dragon",
+    "name": "Ice Dragon",
+    "kind": "monster",
+    "biome": "snowy",
+    "traits": [
+      "dragon"
+    ],
+    "ability": "fur-coat",
+    "catchable": true,
+    "extra": true,
+    "spawnWeight": null,
+    "sizeLabel": "Large (4x Dumble)",
+    "scale": 4,
+    "look": "A big black dragon with ice-colored spikes, claws, wings and eyes.",
+    "art": {
+      "body": "#3c505a",
+      "accent": "#ffffff",
+      "markings": "stripes"
+    },
+    "moves": [
+      "frost-breath",
+      "bite",
+      "tail-slash",
+      "dragon-heal"
+    ],
+    "evolvesTo": null,
+    "evolvesFrom": "ice-hatchling",
+    "baseStats": {
+      "hp": 90,
+      "attack": 82,
+      "defense": 76,
+      "speed": 62
+    }
+  },
+  {
+    "id": "fire-dragon-egg",
+    "name": "Fire Dragon Egg",
+    "kind": "monster",
+    "biome": "volcano",
+    "traits": [
+      "dragon"
+    ],
+    "ability": "lava-skin",
+    "catchable": true,
+    "extra": true,
+    "spawnWeight": 2,
+    "sizeLabel": "Small (1x Dumble)",
+    "scale": 1,
+    "look": "A black dragon egg with fire-colored spots and cracks.",
+    "art": {
+      "body": "#080808",
+      "accent": "#e0301e",
+      "markings": "spots"
+    },
+    "moves": [
+      "dragon-heal"
+    ],
+    "evolvesTo": {
+      "monster": "fire-hatchling",
+      "level": 5
+    },
+    "evolvesFrom": null,
+    "baseStats": {
+      "hp": 55,
+      "attack": 20,
+      "defense": 70,
+      "speed": 20
+    }
+  },
+  {
+    "id": "fire-hatchling",
+    "name": "Fire Hatchling",
+    "kind": "monster",
+    "biome": "volcano",
+    "traits": [
+      "dragon"
+    ],
+    "ability": "lava-skin",
+    "catchable": true,
+    "extra": true,
+    "spawnWeight": null,
+    "sizeLabel": "Medium (2x Dumble)",
+    "scale": 2,
+    "look": "A black baby dragon with fire-colored spikes, claws, wings and eyes.",
+    "art": {
+      "body": "#3a0c0c",
+      "accent": "#e0301e",
+      "markings": "stripes"
+    },
+    "moves": [
+      "fire-breath",
+      "dragon-heal"
+    ],
+    "evolvesTo": {
+      "monster": "fire-dragon",
+      "level": 30
+    },
+    "evolvesFrom": "fire-dragon-egg",
+    "baseStats": {
+      "hp": 70,
+      "attack": 68,
+      "defense": 62,
+      "speed": 70
+    }
+  },
+  {
+    "id": "fire-dragon",
+    "name": "Fire Dragon",
+    "kind": "monster",
+    "biome": "volcano",
+    "traits": [
+      "dragon"
+    ],
+    "ability": "lava-skin",
+    "catchable": true,
+    "extra": true,
+    "spawnWeight": null,
+    "sizeLabel": "Large (4x Dumble)",
+    "scale": 4,
+    "look": "A big black dragon with fire-colored spikes, claws, wings and eyes.",
+    "art": {
+      "body": "#101830",
+      "accent": "#e0301e",
+      "markings": "stripes"
+    },
+    "moves": [
+      "fire-breath",
+      "bite",
+      "tail-slash",
+      "dragon-heal"
+    ],
+    "evolvesTo": null,
+    "evolvesFrom": "fire-hatchling",
+    "baseStats": {
+      "hp": 90,
+      "attack": 82,
+      "defense": 76,
+      "speed": 62
+    }
+  },
+  {
+    "id": "metal-dragon-egg",
+    "name": "Metal Dragon Egg",
+    "kind": "monster",
+    "biome": "factory",
+    "traits": [
+      "dragon"
+    ],
+    "ability": "wise",
+    "catchable": true,
+    "extra": true,
+    "spawnWeight": 9,
+    "sizeLabel": "Small (1x Dumble)",
+    "scale": 1,
+    "look": "A black dragon egg with metal-colored spots and cracks.",
+    "art": {
+      "body": "#080808",
+      "accent": "#a8b2be",
+      "markings": "spots"
+    },
+    "moves": [
+      "dragon-heal"
+    ],
+    "evolvesTo": {
+      "monster": "metal-hatchling",
+      "level": 5
+    },
+    "evolvesFrom": null,
+    "baseStats": {
+      "hp": 55,
+      "attack": 20,
+      "defense": 70,
+      "speed": 20
+    }
+  },
+  {
+    "id": "metal-hatchling",
+    "name": "Metal Hatchling",
+    "kind": "monster",
+    "biome": "factory",
+    "traits": [
+      "dragon"
+    ],
+    "ability": "wise",
+    "catchable": true,
+    "extra": true,
+    "spawnWeight": null,
+    "sizeLabel": "Medium (2x Dumble)",
+    "scale": 2,
+    "look": "A black baby dragon with metal-colored spikes, claws, wings and eyes.",
+    "art": {
+      "body": "#2e2e38",
+      "accent": "#a8b2be",
+      "markings": "stripes"
+    },
+    "moves": [
+      "metal-breath",
+      "dragon-heal"
+    ],
+    "evolvesTo": {
+      "monster": "metal-dragon",
+      "level": 30
+    },
+    "evolvesFrom": "metal-dragon-egg",
+    "baseStats": {
+      "hp": 70,
+      "attack": 68,
+      "defense": 62,
+      "speed": 70
+    }
+  },
+  {
+    "id": "metal-dragon",
+    "name": "Metal Dragon",
+    "kind": "monster",
+    "biome": "factory",
+    "traits": [
+      "dragon"
+    ],
+    "ability": "wise",
+    "catchable": true,
+    "extra": true,
+    "spawnWeight": null,
+    "sizeLabel": "Large (4x Dumble)",
+    "scale": 4,
+    "look": "A big black dragon with metal-colored spikes, claws, wings and eyes.",
+    "art": {
+      "body": "#4a4a58",
+      "accent": "#a8b2be",
+      "markings": "stripes"
+    },
+    "moves": [
+      "metal-breath",
+      "bite",
+      "tail-slash",
+      "dragon-heal"
+    ],
+    "evolvesTo": null,
+    "evolvesFrom": "metal-hatchling",
+    "baseStats": {
+      "hp": 90,
+      "attack": 82,
+      "defense": 76,
+      "speed": 62
+    }
   }
 ]

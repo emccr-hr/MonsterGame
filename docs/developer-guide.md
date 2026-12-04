@@ -211,3 +211,9 @@ No code change needed (ADR 0003). Schemas: `src/data/schema.ts`; cross-checks: `
 - **Look:** `drawMonster` draws the original's sprite, then a steel-filled copy cropped to the back half and a dark seam (`cyborgParts` in `src/ui/monsterArt.ts`).
 - **Map:** `biome('factory', ...)` with `FACTORY_DECOR` (big factories, a spinning gear: `spin` decor). Its "water" is oil (`drawWater`). Ansonville's gate `6` is in the bottom wall; `zoneReach: { factory: 6 }` keeps its area a small chunk (`zoneAt`).
 - **Conveyor belt:** tiles `> < v ^` are TileKind `belt` (walkable). `beltStep` (`src/world/grid.ts`) says where the belt carries you when no key is held; `MapScene.update` steps you that way (`BELT_STEP_MS`, no walking hop). `drawBelts` in `src/ui/mapArt.ts` draws the rails and sliding arrows.
+
+## Dragons (Round 94)
+- Plain data in `monsters.json` (trait `dragon`, `extra: true`) and `moves.json` (`dragon-heal`, six breaths, `tail-slash`); sprites in `src/assets/sprites/monsters/<kind>-dragon-egg|hatchling|dragon.svg`.
+- `extra: true` keeps a monster out of the Avatar gate: `countsForGate` (`src/data/schema.ts`) is the one rule both `gateMonsters` and `gateProgress` use (it also skips cyborgs).
+- Very rare first forms (spawn weight under `BALANCE.MIXED_RARE_WEIGHT`, 2.5) get weight ÷ 2.5 in Ansonville's mixed pool instead of 1, so eggs stay rare there too.
+- Eggs can't attack: a battle against a wild egg ends by catching it or running. The "every battle ends" test leaves out monsters with no attack.

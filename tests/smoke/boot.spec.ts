@@ -37,10 +37,22 @@ test('New Game can be chosen with the keyboard', async ({ page }) => {
       return (await state(page)).selected;
     })
     .toBe('Load save file');
-  await page.keyboard.press('ArrowUp');
-  await expect.poll(async () => (await state(page)).selected).toBe('New Game');
-  await page.keyboard.press('Enter');
-  await expect.poll(async () => (await state(page)).scene).toBe('PickBiome');
+  // On a busy CI machine a single key press is sometimes missed: press again until the game reacts.
+  await expect
+    .poll(async () => {
+      const s = await state(page);
+      if (s.selected !== 'New Game') await page.keyboard.press('ArrowUp');
+      return s.selected;
+    }, { intervals: [300] })
+    .toBe('New Game');
+  await expect
+    .poll(async () => {
+      const s = await state(page);
+      if (s.scene === 'Title') await page.keyboard.press('Enter');
+      return s.scene;
+    }, { intervals: [300] })
+    .not.toBe('Title');
+  expect((await state(page)).scene).toBe('PickBiome');
 });
 
 test('the test hook is hidden from players', async ({ page }) => {

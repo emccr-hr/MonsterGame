@@ -330,6 +330,15 @@
       ]
     },
     {
+      "id": "dragons",
+      "question": "Are there dragons?",
+      "answer": "Yes! Every place has a very rare dragon egg. An egg can't attack, but its Dragon Heal fixes your whole team. Catch it with a cage! At level 5 it hatches, and at 30 it becomes a big dragon. You don't need them for the arena.",
+      "covers": [
+        "rule:dragons",
+        "rule:dragon-heal"
+      ]
+    },
+    {
       "id": "sound",
       "question": "How do I turn the sound down?",
       "answer": "Press M and pick Sound. Each time you press Enter it changes: Off, Low, Medium, High. Off means no music and no sounds. Every place has its own song!",

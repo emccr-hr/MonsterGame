@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import endingJson from '../../../src/data/ending.json';
-import { ending } from '../../../src/data/schema';
+import { countsForGate, ending } from '../../../src/data/schema';
 import { adventureLines, arenaGate, playsEnding } from '../../../src/logic/ending';
 import { newGame, type GameState } from '../../../src/logic/game';
 import { mon, realContent } from '../helpers';
 
 const content = realContent();
-const wildIds = content.monsters.filter((m) => m.kind === 'monster' && m.spawnWeight !== null && !m.cyborgOf).map((m) => m.id);
+const wildIds = content.monsters.filter(countsForGate).map((m) => m.id);
 const withAll = (): GameState => ({ ...newGame(content, 'forest', 1), caught: [...wildIds], team: [mon(content, 'bushtail', 40)] });
 
 describe("Avatar's arena gate", () => {

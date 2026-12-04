@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <!-- DESERT DRAGON EGG (designer, Round 94): a black egg with spots and glowing cracks in its biome's color -->
+  <defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <g stroke="#000000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="50" cy="95" rx="26" ry="3.5" fill="#000" opacity=".2" stroke="none"/>
+    <path d="M50 8 C74 8 86 44 86 64 C86 84 70 95 50 95 C30 95 14 84 14 64 C14 44 26 8 50 8 Z" fill="#1b1b22"/>
+    <path d="M36 22 C30 30 26 40 25 50" fill="none" stroke="#33333f" stroke-width="4"/>
+    <g fill="#f2c12e" stroke="#000000" stroke-width="2"><ellipse cx="62" cy="30" rx="6" ry="4.5"/><ellipse cx="34" cy="58" rx="7" ry="5"/><ellipse cx="68" cy="70" rx="5" ry="4"/><ellipse cx="46" cy="82" rx="4" ry="3"/><ellipse cx="72" cy="48" rx="3.5" ry="3"/></g>
+    <path d="M22 50 L32 46 L38 54 L48 47 L56 55 L66 49 L78 53" fill="none" stroke="#f2c12e" stroke-width="2.6" filter="url(#glow)"/>
+  </g>
+</svg>
