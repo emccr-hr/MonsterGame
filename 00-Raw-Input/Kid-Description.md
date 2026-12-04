@@ -511,6 +511,22 @@ His answers to two follow-up questions:
 
 > Can you name Water City Aquatown?
 
+## 2026-12-03 — Round 92 (the Factory and cyborgs)
+
+> I want you to add a new biome called the factory. And it will look like a factory, and it will take all of the monsters and make them into cyborgs. They will have the same attacks, except one will be Metal Claw. Same abilities. And I want you to add like the little strip to the center area, to Ansonsville.
+
+*(note: "Ansonsville" = Ansonville.)*
+
+*(Round 92 answers, from his picks: **wild cyborgs**: a cyborg version of every monster lives in the Factory and you catch them like any monster; the cyborg's **weakest attack** becomes Metal Claw; the strip in the middle of Ansonville is a **conveyor belt** that carries you along when you step on it.)*
+
+*(Round 92, more from him the same day:)*
+
+> I want cyborgs to still be considered as regular monsters. Just they look like regular monsters, but they're half metal. So they can spawn in the arena, and make sure you give it a little chunk of the Anson's spot.
+
+> You do not need the cyborg versions of everything to enter. The cyborgs are not included in the counting in order to get to the Avatar's Arena.
+
+*(note: "the arena" read as the grass around Avatar's arena in Ansonville; "a little chunk of the Anson's spot" = a Factory section of Ansonville, like the other five biome sections (Round 80).)*
+
 ## 2026-12-03 — Round 93 (evolving on its own, with a cutscene)
 
 > My monsters won't evolve, even though they're ahead of the level that it's supposed to evolve at. Can you make it so that it evolves on its own and there's like a cutscene for it where it says like, for example, my Auntie Ant wants to evolve. It'll say, Auntie Ant is evolving. But make a bunch of bright lights and then make it into a Queen Ant.

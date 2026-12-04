@@ -3,7 +3,7 @@
 // "what did you draw?" and skips its old placeholder shapes for those.
 import * as Phaser from 'phaser';
 import { zoneAt, type GameMap } from '../data/maps';
-import { findAll } from '../world/grid';
+import { beltAt, findAll } from '../world/grid';
 import { spriteKey } from './spriteManifest';
 import { addSprite } from './sprites';
 
@@ -29,6 +29,7 @@ export function drawMapArt(
   const at = (x: number, y: number) => ({ cx: x * T + T / 2, cy: y * T + T / 2 });
   const drawn: MapArtDrawn = { buildings: false, gates: false, trees: false, arena: false };
   drawWater(scene, map, T);
+  drawBelts(scene, map, T);
 
   // Decor (Round 65): big pictures over several tiles, like the Beach's big palm trees and coconuts.
   // Blocker tiles under a decor picture don't get their own small tree.
@@ -76,6 +77,11 @@ export function drawMapArt(
           scene.tweens.add({ targets: img, y: y - 34, angle: 0, duration: 350, yoyo: true, ease: 'Quad.easeOut', onComplete: () => { img.setAlpha(0); splash(scene, img.x, y); leap(); } });
         });
       leap();
+    }
+    if (d.spin) {
+      // Turn round and round (gears in the Factory, Round 92), around the picture's middle.
+      img.setY((d.y + d.h / 2) * T);
+      scene.tweens.add({ targets: img, angle: 360, duration: 6000, repeat: -1, ease: 'Linear' });
     }
     if (d.swing) {
       // Hang from the top of its block and swing like a pendulum (monkeys on vines, Round 82).
@@ -155,10 +161,11 @@ function drawWater(scene: Phaser.Scene, map: GameMap, T: number): void {
   const tiles = findAll(map, '~');
   if (!tiles.length) return;
   const isWater = (x: number, y: number) => map.rows[y]?.[x] === '~';
-  const kind = map.biome === 'volcano' ? 'lava' : map.biome === 'desert' ? 'sand' : 'water';
+  // The Factory's pools are oil (Round 92): dark, with a rainbow shine.
+  const kind = map.biome === 'volcano' ? 'lava' : map.biome === 'desert' ? 'sand' : map.biome === 'factory' ? 'oil' : 'water';
   const base = Phaser.Display.Color.IntegerToColor(map.palette.water);
   const light = base.clone().lighten(kind === 'lava' ? 25 : 18).color;
-  const edge = kind === 'lava' ? 0xffd166 : kind === 'sand' ? 0xf3dca0 : 0xffffff;
+  const edge = kind === 'lava' ? 0xffd166 : kind === 'sand' ? 0xf3dca0 : kind === 'oil' ? 0x14121a : 0xffffff;
 
   // Shore: a soft line on every side that touches land.
   const shore = scene.add.graphics().setDepth(0.5);
@@ -190,6 +197,14 @@ function drawWater(scene: Phaser.Scene, map: GameMap, T: number): void {
       fx.fillCircle(x + 8 + off, y + 9, 3.4).fillCircle(x + 23 - off / 2, y + 21, 4.2).fillCircle(x + 15, y + 27, 2.4);
       fx.lineStyle(1.5, 0xfff3b0, 1);
       fx.strokeCircle(x + 23 - off / 2, y + 21, 4.2);
+    } else if (kind === 'oil') {
+      // A rainbow sheen: three thin colored arcs.
+      [0xff6ad5, 0x6ad5ff, 0xffe66a].forEach((c, k) => {
+        fx.lineStyle(1.8, c, 0.8);
+        fx.beginPath();
+        fx.arc(x + 12 + off, y + 16, 5 + k * 2.2, Math.PI * 1.1, Math.PI * 1.9);
+        fx.strokePath();
+      });
     } else {
       fx.beginPath();
       fx.arc(x + T / 2, y + T / 2, 6 + (i % 3), 0, Math.PI * 1.5);
@@ -228,4 +243,46 @@ export function teleportSparkle(scene: Phaser.Scene, cx: number, cy: number): vo
   }
   const ring = scene.add.circle(cx, cy, 6, 0xffffff, 0).setStrokeStyle(3, 0xffd166).setDepth(6);
   scene.tweens.add({ targets: ring, radius: 44, alpha: 0, duration: 600, onComplete: () => ring.destroy() });
+}
+
+/**
+ * The conveyor belt (Round 92): dark rubber with rollers along its sides and yellow arrows that
+ * keep sliding the way it carries you.
+ */
+function drawBelts(scene: Phaser.Scene, map: GameMap, T: number): void {
+  const tiles: { x: number; y: number; dir: NonNullable<ReturnType<typeof beltAt>> }[] = [];
+  map.rows.forEach((row, y) => {
+    for (let x = 0; x < row.length; x++) {
+      const dir = beltAt(map, { x, y });
+      if (dir) tiles.push({ x, y, dir });
+    }
+  });
+  if (!tiles.length) return;
+  const rails = scene.add.graphics().setDepth(0.5);
+  rails.fillStyle(0x8a929c, 1);
+  for (const t of tiles) {
+    const [x, y] = [t.x * T, t.y * T];
+    if (t.dir === 'left' || t.dir === 'right') rails.fillRect(x, y, T, 3).fillRect(x, y + T - 3, T, 3);
+    else rails.fillRect(x, y, 3, T).fillRect(x + T - 3, y, 3, T);
+  }
+  const arrows = scene.add.graphics().setDepth(0.6);
+  let phase = 0;
+  const draw = () => {
+    arrows.clear();
+    arrows.lineStyle(3, 0xffd166, 0.95);
+    for (const t of tiles) {
+      const [cx, cy] = [t.x * T + T / 2, t.y * T + T / 2];
+      const along = ((phase % 4) / 4) * T - T / 2 + 4; // slides across the tile
+      const [dx, dy] = { right: [1, 0], left: [-1, 0], down: [0, 1], up: [0, -1] }[t.dir];
+      const [px, py] = [cx + dx! * along * 0.5, cy + dy! * along * 0.5];
+      // A chevron pointing the belt's way.
+      arrows.beginPath();
+      arrows.moveTo(px - dx! * 5 - dy! * 7, py - dy! * 5 - dx! * 7);
+      arrows.lineTo(px + dx! * 3, py + dy! * 3);
+      arrows.lineTo(px - dx! * 5 + dy! * 7, py - dy! * 5 + dx! * 7);
+      arrows.strokePath();
+    }
+  };
+  draw();
+  scene.time.addEvent({ delay: 120, loop: true, callback: () => { phase++; draw(); } });
 }

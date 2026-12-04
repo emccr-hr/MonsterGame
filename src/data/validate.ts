@@ -1,5 +1,6 @@
 // Checks all content files together: each file against its schema, then the links between files.
 // Pure (no file access) so unit tests and scripts/validate-data.mjs share it.
+import { withCyborgs } from './cyborgs.ts';
 import { contentFiles, type Content } from './schema.ts';
 
 export type RawContent = Record<keyof typeof contentFiles, unknown>;
@@ -22,7 +23,15 @@ export function validateContent(raw: RawContent): ValidationResult {
     else for (const issue of result.error.issues) errors.push(`${key}.json ${issue.path.join('.') || '(root)'}: ${issue.message}`);
   }
   if (errors.length) return { errors, warnings };
-  const c = parsed as Content;
+  // 1b. Cyborgs (Round 92) are made from the other monsters, never written in monsters.json.
+  const files = parsed as Content;
+  for (const m of files.monsters) if (m.cyborgOf) errors.push(`monsters.json "${m.id}": cyborgs are made by the Factory, not listed here`);
+  for (const b of files.biomes) {
+    if (b.cyborgs && !files.moves.some((mv) => mv.id === b.cyborgs!.move)) errors.push(`biomes.json "${b.id}": cyborg move "${b.cyborgs.move}" is not in moves.json`);
+  }
+  if (files.biomes.filter((b) => b.cyborgs).length > 1) errors.push('biomes.json: only one biome can make cyborgs');
+  if (errors.length) return { errors, warnings };
+  const c = withCyborgs(files);
 
   // 2. Unique ids in each list.
   for (const key of ['monsters', 'moves', 'abilities', 'biomes', 'items'] as const) {
@@ -132,7 +141,7 @@ export function validateContent(raw: RawContent): ValidationResult {
   return errors.length ? { errors, warnings } : { errors, warnings, content: c };
 }
 
-/** The base forms that count for the Avatar gate (Round 52): every monster that spawns in the wild. */
+/** The base forms that count for the Avatar gate (Round 52): every monster that spawns in the wild. Cyborgs aren't needed (Round 92). */
 export function gateMonsters(content: Content): string[] {
-  return content.monsters.filter((m) => m.kind === 'monster' && m.spawnWeight !== null).map((m) => m.id);
+  return content.monsters.filter((m) => m.kind === 'monster' && m.spawnWeight !== null && !m.cyborgOf).map((m) => m.id);
 }

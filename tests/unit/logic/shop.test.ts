@@ -10,7 +10,7 @@ describe('shop', () => {
     const rows = shopRows(content, newGame(content, 'forest', 1));
     expect(rows.filter((r) => r.kind === 'item').map((r) => r.id)).toEqual(['cage', 'potion', 'wake-up-snack', 'teleport-pin']);
     const parts = rows.filter((r) => r.kind === 'mapPart');
-    expect(parts.map((r) => r.id)).toEqual(['beach', 'desert', 'snowy', 'volcano']);
+    expect(parts.map((r) => r.id)).toEqual(['beach', 'desert', 'snowy', 'volcano', 'factory']);
     expect(parts[0]).toMatchObject({ name: 'Map Part: Beach', price: 50 });
     expect(rows[0]).toMatchObject({ name: 'Cage', price: 10, owned: 100 });
   });

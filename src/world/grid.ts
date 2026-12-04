@@ -30,7 +30,8 @@ export type TileKind =
   | 'arenaGate'
   | 'exit'
   | 'gate'
-  | 'pen';
+  | 'pen'
+  | 'belt';
 
 const LEGEND: Readonly<Record<string, TileKind>> = {
   '#': 'wall',
@@ -47,7 +48,14 @@ const LEGEND: Readonly<Record<string, TileKind>> = {
   A: 'arenaGate',
   E: 'exit',
   P: 'pen',
+  '>': 'belt',
+  '<': 'belt',
+  v: 'belt',
+  '^': 'belt',
 };
+
+/** Which way a conveyor belt tile carries you (Round 92). */
+const BELT_DIR: Readonly<Record<string, Dir>> = { '>': 'right', '<': 'left', v: 'down', '^': 'up' };
 
 export function width(map: GameMap): number {
   return map.rows[0]?.length ?? 0;
@@ -73,7 +81,23 @@ export function kindAt(map: GameMap, t: Tile): TileKind {
 
 /** Tiles the player can stand on. Everything else blocks, and some blocking tiles react to a bump. */
 export function isWalkable(kind: TileKind): boolean {
-  return kind === 'ground' || kind === 'path' || kind === 'encounter';
+  return kind === 'ground' || kind === 'path' || kind === 'encounter' || kind === 'belt';
+}
+
+/** The way the conveyor belt under this tile carries you, or undefined off the belt (Round 92). */
+export function beltAt(map: GameMap, t: Tile): Dir | undefined {
+  return BELT_DIR[charAt(map, t)];
+}
+
+/**
+ * Riding the conveyor belt (Round 92): standing on it with no key held, it moves you one tile its way,
+ * if that tile is walkable. Any arrow key wins, so you can always step off.
+ */
+export function beltStep(map: GameMap, t: Tile, held: Dir | null): Dir | null {
+  if (held) return null;
+  const dir = beltAt(map, t);
+  if (!dir) return null;
+  return isWalkable(kindAt(map, add(t, dir))) ? dir : null;
 }
 
 export function add(t: Tile, dir: Dir): Tile {

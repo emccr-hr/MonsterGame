@@ -127,9 +127,11 @@ export function drawMonster(
 ): Phaser.GameObjects.Container {
   const s = species(content, m.species);
   const px = (size ?? battleSpriteSize(s.scale)) * (m.big ? 1.25 : 1);
-  const sprite = monsterSprites[s.id];
+  // A cyborg (Round 92) is drawn from its original's picture, then made half metal.
+  const artId = s.cyborgOf ?? s.id;
+  const sprite = monsterSprites[artId];
   // The texture size that matches the drawn size on the (bigger, sharper) canvas.
-  const key = monsterKey(s.id, monsterTier(s.id, px));
+  const key = monsterKey(artId, monsterTier(artId, px));
   const parts: Phaser.GameObjects.GameObject[] = [];
   let top: number;
   // The vector sprite if its file exists and loaded; otherwise the look-data placeholder.
@@ -137,15 +139,46 @@ export function drawMonster(
     const box = fitBox(sprite.width, sprite.height, px);
     parts.push(scene.add.image(0, 0, key).setDisplaySize(box.width, box.height).setFlipX(!!opts.flip));
     top = -box.height / 2;
+    if (s.cyborgOf) parts.push(...cyborgParts(scene, key, box, !!opts.flip));
   } else {
     parts.push(...drawPlaceholder(scene, s.name, s.art, px));
     top = s.art.markings === 'crown' ? -px * 0.62 : -px * 0.425;
+    if (s.cyborgOf) parts.push(...cyborgPlaceholder(scene, px));
   }
   if (m.big) {
     const r = Math.max(6, Math.min(18, px * 0.18));
     parts.push(scene.add.star(0, top - r * 0.6, 5, r * 0.45, r, 0xffd166).setStrokeStyle(2, 0x7a5c00));
   }
   return scene.add.container(x, y, parts);
+}
+
+const STEEL = 0xb8c4d4;
+const SEAM = 0x3a424c;
+
+/**
+ * Half metal (designer, Round 92: "they look like regular monsters, but they're half metal"): the
+ * back half of the picture is covered in see-through steel, with a dark seam where metal meets
+ * monster. Both follow the picture's own shape, so nothing floats off the body.
+ */
+function cyborgParts(scene: Phaser.Scene, key: string, box: { width: number; height: number }, flip: boolean): Phaser.GameObjects.GameObject[] {
+  const copy = () => scene.add.image(0, 0, key).setDisplaySize(box.width, box.height).setFlipX(flip);
+  const metal = copy();
+  const { width: fw, height: fh } = metal.frame;
+  // The half away from the face (sprites face left; a flipped one faces right).
+  metal.setCrop(flip ? 0 : fw / 2, 0, fw / 2, fh).setTint(STEEL).setTintMode(Phaser.TintModes.FILL).setAlpha(0.72);
+  const seam = copy();
+  const sw = Math.max(2, fw * 0.035);
+  seam.setCrop(fw / 2 - sw / 2, 0, sw, fh).setTint(SEAM).setTintMode(Phaser.TintModes.FILL).setAlpha(0.9);
+  return [metal, seam];
+}
+
+/** Placeholder monsters (no sprite file) get a steel half too. */
+function cyborgPlaceholder(scene: Phaser.Scene, px: number): Phaser.GameObjects.GameObject[] {
+  const g = scene.add.graphics();
+  g.fillStyle(STEEL, 0.72);
+  g.slice(0, 0, px * RX, -Math.PI / 2, Math.PI / 2, false).fillPath();
+  g.lineStyle(Math.max(2, px / 30), SEAM).lineBetween(0, -px * RY, 0, px * RY);
+  return [g];
 }
 
 /** The look-data placeholder (before M8): a colored body with markings, eyes and the name's first letter. */

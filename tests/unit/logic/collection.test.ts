@@ -103,7 +103,7 @@ describe('Monster Book', () => {
     const sum = bookSummary(content, withTeam('bushtail', 'peggy'));
     expect(sum).toMatchObject({ seen: 2, caught: 2 });
     expect(sum.gate.caught).toBe(2);
-    expect(sum.gate.needed).toBe(content.monsters.filter((m) => m.spawnWeight !== null).length);
+    expect(sum.gate.needed).toBe(content.monsters.filter((m) => m.spawnWeight !== null && !m.cyborgOf).length);
   });
 });
 

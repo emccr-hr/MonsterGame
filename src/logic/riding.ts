@@ -7,9 +7,11 @@ import { species, type MonsterInstance } from './monster.ts';
 /** Only starred Big monsters can be ridden (the designer's pick). */
 export const canRide = (m: Pick<MonsterInstance, 'big'>): boolean => m.big;
 
-/** A Big monster from the swim biome can carry you across water. */
+/** A Big monster from the swim biome can carry you across water (a cyborg too: its original's biome counts, Round 92). */
 export function canSwim(content: Content, m: Pick<MonsterInstance, 'big' | 'species'>): boolean {
-  return m.big && species(content, m.species).biome === content.rules.ride.swimBiome;
+  const s = species(content, m.species);
+  const home = s.cyborgOf ? species(content, s.cyborgOf).biome : s.biome;
+  return m.big && home === content.rules.ride.swimBiome;
 }
 
 /** The monster being ridden, or null (also null if it is no longer in the team or backpack). */

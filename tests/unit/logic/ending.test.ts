@@ -6,7 +6,7 @@ import { newGame, type GameState } from '../../../src/logic/game';
 import { mon, realContent } from '../helpers';
 
 const content = realContent();
-const wildIds = content.monsters.filter((m) => m.kind === 'monster' && m.spawnWeight !== null).map((m) => m.id);
+const wildIds = content.monsters.filter((m) => m.kind === 'monster' && m.spawnWeight !== null && !m.cyborgOf).map((m) => m.id);
 const withAll = (): GameState => ({ ...newGame(content, 'forest', 1), caught: [...wildIds], team: [mon(content, 'bushtail', 40)] });
 
 describe("Avatar's arena gate", () => {

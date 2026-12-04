@@ -28,5 +28,14 @@
     "name": "Volcano",
     "element": "fire",
     "look": "Lava, rocks and smoke."
+  },
+  {
+    "id": "factory",
+    "name": "Factory",
+    "element": "metal",
+    "look": "Pipes, gears, smokestacks and conveyor belts.",
+    "cyborgs": {
+      "move": "metal-claw"
+    }
   }
 ]

@@ -54,6 +54,15 @@
       "bassGain": 0.12,
       "bass": "A2 A2 A3 A2 A2 A2 A3 A2 F2 F2 F3 F2 G2 G2 G3 G2 A2 A2 A3 A2 A2 A2 A3 A2 F2 F2 G2 G2 E2 E2 A2 -"
     },
+    "factory": {
+      "tempo": 120,
+      "melodyWave": "square",
+      "melodyGain": 0.07,
+      "melody": "E5 - E5 G5 - E5 D5 - E5 - E5 G5 A5 - G5 - E5 - E5 G5 - E5 D5 - B4 - D5 E5 G5 - E5 -",
+      "bassWave": "triangle",
+      "bassGain": 0.16,
+      "bass": "E2 E3 E2 E3 E2 E3 E2 E3 C2 C3 C2 C3 D2 D3 D2 D3 E2 E3 E2 E3 E2 E3 E2 E3 C2 C3 D2 D3 B1 B2 E2 -"
+    },
     "battle": {
       "tempo": 150,
       "melodyWave": "square",

@@ -6,7 +6,8 @@ import { z } from 'zod';
 const id = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'ids are lowercase-with-dashes');
 const fraction = z.number().min(0).max(1);
 
-export const ELEMENTS = ['fire', 'water', 'earth', 'ice', 'nature'] as const;
+/** "metal" is the Factory's (Round 92): Metal Claw and the Factory biome. */
+export const ELEMENTS = ['fire', 'water', 'earth', 'ice', 'nature', 'metal'] as const;
 export const element = z.enum(ELEMENTS);
 
 /** Power as written in the design docs. The numbers behind each tier are in rules.json (powerTiers). */
@@ -123,6 +124,11 @@ export const monster = z.object({
   evolvesFrom: id.nullable(),
   catchable: z.boolean(),
   baseStats,
+  /**
+   * Cyborgs (Round 92): the monster this cyborg was made from. Never written in monsters.json:
+   * validateContent makes a cyborg of every monster for the biome with `cyborgs` (src/data/cyborgs.ts).
+   */
+  cyborgOf: id.optional(),
 });
 
 // ---- World, items, rules, guide -------------------------------------------------------------
@@ -131,6 +137,8 @@ export const biome = z.object({
   name: z.string().min(1),
   element,
   look: z.string().min(1),
+  /** The Factory (Round 92): a cyborg of every monster lives here, with its weakest move swapped for this one. */
+  cyborgs: z.object({ move: id }).optional(),
 });
 
 export const itemEffect = z.discriminatedUnion('kind', [
