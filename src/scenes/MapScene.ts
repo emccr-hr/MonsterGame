@@ -10,14 +10,15 @@ import { gateProgress, useReviver } from '../logic/world';
 import { currentGame, freshSeed, getGame, saveGame, setGame } from '../state/game';
 import { getWorld, isBiomeOpen, markTipSeen, openAllBiomes, setPlayerPosition } from '../state/world';
 import { reportState } from '../testHook';
-import { playMusic } from '../ui/audio';
+import { playMusic, playSfx } from '../ui/audio';
 import { drawMapArt, drawPin, teleportSparkle } from '../ui/mapArt';
 import { cameraScrollFor } from '../ui/displayMath';
 import { addCharacter } from '../ui/sprites';
 import { drawMonster } from '../ui/monsterArt';
 import { canCrossWater, ridingMonster, stepMs } from '../logic/riding';
 import { WildWalkers } from '../ui/wildWalkers';
-import { SURPRISE_ENCOUNTER_RATE } from '../logic/wildWalkers';
+import { SURPRISE_ENCOUNTER_RATE, type Walker } from '../logic/wildWalkers';
+import { rareSpawnBanner } from '../logic/rareSpawn';
 import type { Spawn } from '../logic/spawning';
 import {
   add,
@@ -56,6 +57,8 @@ const MESSAGE_MS = 3000;
 const BELT_STEP_MS = Math.round(STEP_MS * 0.75);
 /** How often the map looks for monsters ready to evolve (Round 93). */
 const EVOLVE_CHECK_MS = 500;
+/** How long the rare spawn banner stays up (Round 96). */
+const RARE_BANNER_MS = 5000;
 
 const tipText = (id: string): string => content.guide.tips.find((t) => t.id === id)?.text ?? '';
 
@@ -79,6 +82,9 @@ export class MapScene extends Phaser.Scene {
   /** When the map last came back from a battle or menu; the key that closed it is ignored here. */
   private resumedAt = 0;
   private nextEvolveCheck = 0;
+  private rareBanner?: Phaser.GameObjects.Container;
+  /** The last rare spawn banner's words, for the test hook. */
+  private rareText = '';
   private rng: Rng = createRng(1);
   private arrive?: string;
   /** Centered on the player's tile (the sprite inside stands on the tile's bottom edge). */
@@ -110,6 +116,7 @@ export class MapScene extends Phaser.Scene {
     this.leaving = false;
     this.stepsSinceEncounter = 0;
     this.messageTimer = undefined;
+    this.rareText = '';
     this.arrive = data.arrive;
     // Real time is the seed (or ?seed= in tests); the rules that matter take an Rng (ADR 0002).
     this.rng = createRng(freshSeed());
@@ -474,7 +481,37 @@ export class MapScene extends Phaser.Scene {
       const tiles = [{ x: Math.floor(fx), y: Math.floor(fy) }, { x: Math.ceil(fx), y: Math.ceil(fy) }, { ...this.tile }];
       return tiles;
     };
-    return new WildWalkers(this, { biome, tileSize: T, ground, playerTiles, teamLevels: () => getGame().team.map((m) => m.level), rng: this.rng });
+    // Walkers appear before the HUD is drawn, so the banner waits a moment (Round 96).
+    const onRare = (w: Walker) => this.time.delayedCall(300, () => this.announceRare(w));
+    return new WildWalkers(this, { biome, tileSize: T, ground, playerTiles, teamLevels: () => getGame().team.map((m) => m.level), rng: this.rng, onRare });
+  }
+
+  /**
+   * Rare spawn alert (designer, Round 96): a dragon egg (about 1 in 100) appeared on this map. A big bold banner at the top says what it is and which way to go.
+   */
+  private announceRare(w: Walker): void {
+    if (this.leaving) return;
+    const place = this.map.biome ? `the ${this.map.name}` : this.map.name;
+    const { title, where } = rareSpawnBanner(content, w.spawn, place, this.tile, w.tile);
+    this.rareBanner?.destroy();
+    const style = { fontFamily: FONT, color: '#ffd166', stroke: '#2a1a00', align: 'center' } as const;
+    const big = this.add.text(0, 0, `★ ${title} ★`, { ...style, fontSize: '34px', fontStyle: 'bold', strokeThickness: 7 }).setOrigin(0.5, 0);
+    // Long names ("A BIG RARE CYBORG FOREST DRAGON EGG") shrink to fit the screen.
+    const fit = (GAME_WIDTH - 80) / big.width;
+    if (fit < 1) big.setFontSize(Math.floor(34 * fit));
+    const small = this.add.text(0, big.height + 2, where, { ...style, fontSize: '22px', fontStyle: 'bold', color: '#ffffff', strokeThickness: 5 }).setOrigin(0.5, 0);
+    const width = Math.max(big.width, small.width) + 40;
+    const bg = this.add.rectangle(0, -8, width, big.height + small.height + 22, 0x1a1030, 0.85).setOrigin(0.5, 0).setStrokeStyle(4, 0xffd166);
+    const banner = this.add.container(GAME_WIDTH / 2, 52, [bg, big, small]).setScrollFactor(0).setDepth(30).setScale(0.3).setAlpha(0);
+    this.rareBanner = banner;
+    playSfx('rare');
+    this.tweens.add({ targets: banner, scale: 1, alpha: 1, duration: 350, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: big, scale: 1.06, duration: 300, yoyo: true, repeat: 5 });
+    this.time.delayedCall(RARE_BANNER_MS, () => {
+      this.tweens.add({ targets: banner, alpha: 0, duration: 500, onComplete: () => banner.destroy() });
+    });
+    this.rareText = `${title} ${where}`;
+    this.report();
   }
 
   private goTo(sceneKey: string, data: MapSceneData): void {
@@ -677,6 +714,7 @@ export class MapScene extends Phaser.Scene {
       gems: currentGame()?.gems ?? 0,
       cages: currentGame()?.bag.cage ?? 0,
       wild: this.walkers?.list() ?? [],
+      rareBanner: this.rareText,
     });
   }
 }

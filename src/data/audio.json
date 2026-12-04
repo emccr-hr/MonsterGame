@@ -113,6 +113,12 @@
       "gain": 0.32,
       "notes": "C5 G5 E5 C6 G5 E6 C6 G6 _ _"
     },
+    "rare": {
+      "step": 0.08,
+      "wave": "square",
+      "gain": 0.2,
+      "notes": "G5 G5 - G5 C6 _ E6 _ G6 _ _ _"
+    },
     "evolving": {
       "step": 0.12,
       "wave": "triangle",
