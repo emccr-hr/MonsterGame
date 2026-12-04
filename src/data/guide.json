@@ -234,7 +234,7 @@
     {
       "id": "growing",
       "question": "How do monsters grow?",
-      "answer": "Win battles to get XP and level up. Each monster grows into a new form at its own level. It happens right after the battle!",
+      "answer": "Win battles to get XP and level up. Each monster grows into a new form at its own level. When one is ready, it evolves on its own, with bright lights!",
       "covers": [
         "scene:Evolve",
         "rule:evolving"
