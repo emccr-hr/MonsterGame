@@ -454,8 +454,8 @@ export class BattleScene extends Phaser.Scene {
       this.scene.start(map.name, { at });
       return;
     }
-    // Anyone on the team at their evolve level grows now (M5), then the map carries on.
-    const ready = readyToEvolve(content, g).filter((m) => g.team.some((t) => t.uid === m.uid));
+    // Anyone at or past their evolve level grows now (M5; Round 93: team and backpack), then the map carries on.
+    const ready = readyToEvolve(content, g);
     this.scene.stop();
     if (ready.length > 0) this.scene.run('Evolve', { uids: ready.map((m) => m.uid), map: this.from.sceneKey } satisfies EvolveData);
     else this.scene.resume(this.from.sceneKey);
