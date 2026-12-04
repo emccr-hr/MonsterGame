@@ -61,3 +61,4 @@
 ## H. The Factory (Round 92, built with defaults)
 41. **The Factory's town** is called **Gear Town** for now. What should it be called?
 42. **Cyborgs and the Avatar gate:** answered the same day: cyborgs are regular monsters, but you don't need them to open Avatar's arena. Should catching cyborgs count for something else, like a Monster Book prize?
+43. **Dragon abilities (Round 94):** built with Overgrowth (Forest), Water Storage (Water), Quick (Desert), Fur Coat (Ice), Lava Skin (Fire) and Wise (Metal). Does he want different ones? And names for the Forest, Water and Metal breaths (built: Leaf, Water, Metal Breath)?

@@ -79,6 +79,7 @@ One file per monster in `Monsters/` (copy `_Monster-Template.md`). Goal: 2–3 w
 - **Desert:** Anti-Ant → Queen Ant, Stingtail → Dunestinger, Camelump → Triplump
 - **Snowy:** Yeti → Abominable Snowman, Pengwiggle → Emperwaddle, Frostpaw → Glacitail
 - **Volcano:** Blobbin → Slimy, Cinderscale → Moltenmaw, Ashflap → Smokewing
+- **Dragons (designer, Round 94), one family in each place, all extra (not needed for the Avatar gate):** Forest Dragon Egg → Forest Hatchling → Forest Dragon; Water (Beach); Desert; Ice (Snowy); Fire (Volcano); Metal (Factory). Egg 1x Dumble, only Dragon Heal; Hatchling at level 5, 2x Dumble, <Breath> + Dragon Heal; Dragon at level 30, 4x Dumble, <Breath>, Bite, Tail Slash, Dragon Heal. Black, with spikes, claws, wing skin and eyes in the place's color (Forest green, Beach blue, Desert yellow, Snowy white, Volcano red, Factory steel). Eggs are very rare: about 1 in 100 in their place. Abilities (ours, the designer may change them): Overgrowth, Water Storage, Quick, Fur Coat, Lava Skin, Wise.
 - **Factory (Round 92):** **Cyborg <name>** for every monster above (Avatar aside), made by the game (`src/data/cyborgs.ts`), not listed in `monsters.json`. Same ability, stats, size, spawn weight and evolving level as the original; cyborgs evolve into cyborgs; the weakest attack (lowest power among damaging moves, the later one on a tie; moves with no power like Sleep stay) becomes **Metal Claw**; a monster with no attack learns it as an extra move. Not needed for the Avatar gate.
 
 ## Evolution rule (designer, Round 22)

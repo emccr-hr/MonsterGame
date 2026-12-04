@@ -144,6 +144,16 @@ Build each move **once** and give it to any monster that knows it. Element tags:
 |---|---|---|---|---|
 | Metal Claw | ⚙️ metal (new tag) | Damage | Medium–High | Every cyborg: it replaces the cyborg's weakest move |
 
+### New moves (Round 94, dragons)
+| Move | Tag | Effect | Power | Known by |
+|---|---|---|---|---|
+| Dragon Heal | | Heals itself and every awake monster on its team to full HP | — | Every dragon egg, hatchling and dragon |
+| Leaf Breath / Water Breath / Sand Breath | 🌿 / 💧 / 🪨 | Damage | Medium–High | Forest / Water / Desert hatchlings and dragons |
+| Frost Breath | ❄️ | Damage, can freeze (20%) | Medium–High | Ice Hatchling, Ice Dragon |
+| Fire Breath | 🔥 | Damage, Burned for 2 turns | Medium–High | Fire Hatchling, Fire Dragon |
+| Metal Breath | ⚙️ | Damage | Medium–High | Metal Hatchling, Metal Dragon |
+| Tail Slash | | Damage | Medium–High | Every full-grown dragon |
+
 ## Abilities in use
 | Ability | Effect | Monsters |
 |---|---|---|
