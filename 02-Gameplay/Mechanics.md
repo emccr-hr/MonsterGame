@@ -91,3 +91,9 @@ The designer wants to add **as many monsters as he wants** and still give each a
 - They gain XP over **real time while the game is open**: each minute, XP = 4 × their level (`rules.pen.xpPerMinutePerLevel`), the same as beating a wild monster of their own level. Time with the game closed doesn't count.
 - A pen monster that reaches its evolve level grows as soon as you take it out of the pen (Round 93: monsters evolve on their own).
 - Rules: `src/logic/pen.ts`; clock: `src/state/penClock.ts`.
+
+## Schools and biome masters (designer, Round 98)
+- Every biome town has a red **School** next to the shop, except Gear Town in the Factory.
+- Walk into it to read the offer. Press Space again to pay **100 Magic Gems** and become that biome's **Master** (`rules.school.price`).
+- A Master's monsters **from that biome** do **20% more damage** with their attacks (`rules.school.masterBoost`), in every battle, for good. Cyborgs count for the biome they were made from.
+- You can be Master of every biome with a school. Rules: `src/logic/school.ts`.

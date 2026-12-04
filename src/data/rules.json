@@ -40,5 +40,9 @@
   "pen": {
     "size": 5,
     "xpPerMinutePerLevel": 4
+  },
+  "school": {
+    "price": 100,
+    "masterBoost": 0.2
   }
 }

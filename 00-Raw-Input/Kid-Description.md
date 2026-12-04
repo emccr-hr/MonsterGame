@@ -562,3 +562,9 @@ His answers to two follow-up questions:
 > Can you make it so that the dragon's healing move only heals 20% and not the whole thing?
 
 *(note: "dragons" read as the grown dragons (level 30), not eggs or hatchlings. "Walking around them" read as riding around on them. The sitting look is for every ride, Big monsters too. Dragon Heal: 20% of each monster's HP, for the user and its awake team.)*
+
+## 2026-12-04 — Round 98 (schools and biome masters)
+
+> Can you make it so that there's a school in each biome except for the factory? And that if you pay $100, crystals, you can become the master of that biome, where your monster's attacks get boosted by 20%. That are of that biome.
+
+*(note: "$100, crystals" read as 100 Magic Gems. The school is a building in each biome's town, next to the shop. The boost is for monsters whose home is that biome, and lasts forever.)*

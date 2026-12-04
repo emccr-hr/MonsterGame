@@ -101,6 +101,7 @@ export function drawMapArt(
   for (const [ch, id] of [
     ['$', 'shop'],
     ['R', 'reviver'],
+    ['S', 'school'],
   ] as const) {
     for (const t of findAll(map, ch)) {
       const { cx, cy } = at(t.x, t.y);

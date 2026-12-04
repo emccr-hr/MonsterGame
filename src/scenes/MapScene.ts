@@ -20,6 +20,7 @@ import { WildWalkers } from '../ui/wildWalkers';
 import { mapSpriteSize, SURPRISE_ENCOUNTER_RATE, type Walker } from '../logic/wildWalkers';
 import { species } from '../logic/monster';
 import { rareSpawnBanner } from '../logic/rareSpawn';
+import { becomeMaster, schoolText } from '../logic/school';
 import type { Spawn } from '../logic/spawning';
 import {
   add,
@@ -309,11 +310,16 @@ export class MapScene extends Phaser.Scene {
   /** Space or Enter: close the message, or use whatever the player is facing. */
   private interact(): void {
     if (this.paused || this.leaving || this.justResumed()) return;
+    const ahead = add(this.tile, this.facing);
+    // At a school (Round 98): the first press shows its offer, a second press while it shows pays.
+    if (kindAt(this.map, ahead) === 'school') {
+      this.atSchool(this.messageBox.visible);
+      return;
+    }
     if (this.messageBox.visible) {
       this.hideMessage();
       return;
     }
-    const ahead = add(this.tile, this.facing);
     this.bump(ahead, kindAt(this.map, ahead), true);
   }
 
@@ -485,6 +491,9 @@ export class MapScene extends Phaser.Scene {
       case 'pen':
         this.openOverlay('Pen');
         return;
+      case 'school':
+        this.atSchool(false);
+        return;
       case 'arenaGate': {
         // M6b: the open gate starts Avatar's battle (rules in src/logic/ending.ts).
         const gate = arenaGate(content, getGame());
@@ -564,6 +573,31 @@ export class MapScene extends Phaser.Scene {
     this.report();
   }
 
+  /**
+   * A biome's school (Round 98): shows what it offers, or with `pay` (Space while the offer shows)
+   * makes you the biome's master for rules.school.price gems.
+   */
+  private atSchool(pay: boolean): void {
+    const biome = this.map.biome;
+    if (!biome) return;
+    const g = getGame();
+    if (!pay || g.masters.includes(biome)) {
+      this.showMessage(schoolText(content, g, biome), 6000);
+      return;
+    }
+    const r = becomeMaster(content, g, biome);
+    if (!r.ok) {
+      this.showMessage(r.reason);
+      return;
+    }
+    setGame(r.state);
+    saveGame();
+    playSfx('evolve');
+    this.messageTimer?.remove();
+    this.hideMessage();
+    this.showMessage(`You are now the ${this.map.name} Master! Your ${this.map.name} monsters hit ${Math.round(content.rules.school.masterBoost * 100)}% harder.`, 6000);
+  }
+
   private goTo(sceneKey: string, data: MapSceneData): void {
     this.leaving = true;
     this.scene.start(sceneKey, data);
@@ -599,6 +633,7 @@ export class MapScene extends Phaser.Scene {
       water: p.water,
       shop: 0x3d7ad6,
       reviver: 0xe05a7a,
+      school: 0xc0392b,
       guide: p.ground,
       arena: 0x6b5b95,
       arenaGate: 0x3c2f66,
@@ -610,7 +645,7 @@ export class MapScene extends Phaser.Scene {
       for (let x = 0; x < row.length; x++) {
         const kind = kindOf(row[x] ?? '#') ?? 'wall';
         // Under M8 tree and building sprites the ground shows, not the old placeholder color.
-        const onSprite = (kind === 'blocker' && art.trees) || ((kind === 'shop' || kind === 'reviver') && art.buildings);
+        const onSprite = (kind === 'blocker' && art.trees) || ((kind === 'shop' || kind === 'reviver' || kind === 'school') && art.buildings);
         // Ansonville's five biome areas (Round 80): ground, grass, walls and trees take the nearest gate's colors.
         const zp = this.map.zoned ? paletteAt(this.map, x, y) : p;
         const tileColors = zp === p ? colors : { ...colors, wall: zp.wall, ground: zp.ground, encounter: zp.encounter, blocker: zp.blocker, guide: zp.ground };
@@ -633,6 +668,7 @@ export class MapScene extends Phaser.Scene {
     const under = (t: Tile, text: string) => (art.buildings ? label(t, text, 11).setY(t.y * T + T + 6) : label(t, text));
     for (const t of findAll(this.map, '$')) under(t, 'Shop');
     for (const t of findAll(this.map, 'R')) under(t, 'Heal');
+    for (const t of findAll(this.map, 'S')) under(t, 'School');
     for (const t of findAll(this.map, 'P')) label(t, 'Pen', 11).setY(t.y * T + T + 6);
     // The town's name over its square (Round 90), centered above the Shop and Reviver.
     const shop = findAll(this.map, '$')[0];

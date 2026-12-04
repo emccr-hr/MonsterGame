@@ -40,6 +40,8 @@ export interface GameState {
   riding: number | null;
   /** Monsters resting in Ansonville's pen (Round 89): up to rules.pen.size, out of the team and backpack. */
   pen: MonsterInstance[];
+  /** Biomes whose master the player is (Round 98): bought at that biome's school. */
+  masters: string[];
 }
 
 export type Result<T> = { ok: true; state: T } | { ok: false; reason: string };
@@ -73,6 +75,7 @@ export function newGame(content: Content, firstBiome: string, rngState: number):
     seenTips: [],
     riding: null,
     pen: [],
+    masters: [],
   };
 }
 
