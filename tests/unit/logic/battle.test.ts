@@ -403,6 +403,17 @@ describe('statuses and special moves', () => {
     expect(state.player.team[2]!.m.hp).toBe(0);
   });
 
+  it('Dragon Heal (Round 94) heals the user and every awake team monster all the way up', () => {
+    const egg = mon(content, 'fire-dragon-egg', 4, { hp: 3 });
+    const hurt = mon(content, 'dumble', 20, { hp: 5 });
+    const out = mon(content, 'peggy', 20, { hp: 0 });
+    const s = battle([egg, hurt, out], mon(content, 'yeti', 2, { moves: ['fetch'] }));
+    const { state } = turn(s, use('dragon-heal'), NO());
+    expect(state.player.team[0]!.m.hp).toBe(maxHp(content, egg));
+    expect(state.player.team[1]!.m.hp).toBe(maxHp(content, hurt));
+    expect(state.player.team[2]!.m.hp).toBe(0);
+  });
+
   it('Slobber weakens the other monster’s next attack by 30%, once', () => {
     const s = battle([mon(content, 'peggy', 20)], mon(content, 'camelump', 20, { moves: ['stomp'] }));
     const r1 = turn(s, use('slobber'), NO());
