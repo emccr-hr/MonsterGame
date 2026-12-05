@@ -6,6 +6,7 @@ import { BALANCE } from './balance.ts';
 import { catchChance, throwCage, type ThrowResult } from './catching.ts';
 import { isKnockedOut, maxHp, species, statsOf, type MonsterInstance } from './monster.ts';
 import type { Rng } from './rng.ts';
+import { masterBoost } from './school.ts';
 
 export type SideId = 'player' | 'enemy';
 
@@ -30,6 +31,8 @@ export interface Side {
   team: Combatant[];
   /** Index of the monster fighting now, or -1 when the player has no monsters yet (first catch). */
   active: number;
+  /** Biomes this side is master of (Round 98): their monsters hit harder (rules.school.masterBoost). */
+  masters?: string[];
 }
 
 export type Outcome = 'won' | 'lost' | 'caught' | 'fled' | 'ran';
@@ -89,11 +92,12 @@ export function startBattle(
   playerTeam: readonly MonsterInstance[],
   enemy: MonsterInstance,
   bag: Record<string, number>,
+  masters: readonly string[] = [],
 ): BattleState {
   const team = playerTeam.map(combatant);
   return {
     kind,
-    player: { team, active: team.findIndex((c) => !isKnockedOut(c.m)) },
+    player: { team, active: team.findIndex((c) => !isKnockedOut(c.m)), masters: [...masters] },
     enemy: { team: [combatant(enemy)], active: 0 },
     turn: 1,
     failedThrows: 0,
@@ -302,6 +306,8 @@ class Turn {
 
     if (deals(mv)) {
       let dmg = baseDamage(this.content, me, foe, mv, this.s.kind === 'boss' && id === 'enemy', this.rng);
+      // A biome master's monsters from that biome hit harder (Round 98).
+      dmg *= masterBoost(this.content, this.side(id).masters ?? [], me.m.species);
       if (me.weakened) {
         dmg *= 1 - me.weakened;
         me.weakened = 0;

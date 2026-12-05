@@ -182,3 +182,45 @@ test('save to a file from the menu, then load it in an empty browser', async ({ 
   await expect.poll(async () => (await state(page)).scene).toBe('Ansonville');
   expect((await state(page)).openBiomes).toEqual(['volcano']);
 });
+
+test('Round 98: pay at the Snowy school to become the Snowy Master', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await newGame(page, 'snowy');
+  // Put the player just below the Snowy town's school with 150 gems, then Continue.
+  await page.evaluate(() => {
+    const key = 'magic-and-monsters.save';
+    const save = JSON.parse(localStorage.getItem(key)!);
+    const g = save.state ?? save;
+    g.area = 'snowy';
+    g.tile = { x: 33, y: 5 };
+    g.gems = 150;
+    localStorage.setItem(key, JSON.stringify(save));
+  });
+  await page.goto('./?test');
+  await page.waitForFunction(() => window.__TEST__?.ready === true, undefined, { timeout: 15_000 });
+  await page.locator('canvas').click();
+  await expect
+    .poll(
+      async () => {
+        const selected = (await state(page)).selected;
+        if (selected !== 'Continue') await page.keyboard.press('ArrowDown');
+        return selected;
+      },
+      { intervals: [150] },
+    )
+    .toBe('Continue');
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await state(page)).scene).toBe('Snowy');
+  await page.waitForTimeout(250);
+  await page.keyboard.press('ArrowUp'); // Bump into the school.
+  await expect.poll(async () => (await state(page)).message).toMatch(/Press Space to pay/);
+  await page.keyboard.press('Space');
+  await expect.poll(async () => (await state(page)).message).toMatch(/You are now the Snowy Master!/);
+  await page.screenshot({ path: 'test-results/school.png' });
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('magic-and-monsters.save')!));
+  const g = saved.state ?? saved;
+  expect(g.masters).toEqual(['snowy']);
+  expect(g.gems).toBe(50);
+  expect(errors).toEqual([]);
+});

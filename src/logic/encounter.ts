@@ -23,7 +23,7 @@ export function startWildEncounter(
 ): { state: GameState; battle: BattleState } {
   const spawn = seen ?? rollSpawn(content, biome, state.team.map((m) => m.level), rng);
   const wild = createMonster(content, spawn.species, spawn.level, spawn.big, 0);
-  return { state: markSeen(state, wild.species), battle: startBattle('wild', state.team, wild, state.bag) };
+  return { state: markSeen(state, wild.species), battle: startBattle('wild', state.team, wild, state.bag, state.masters) };
 }
 
 /** Avatar's level: the team's best level + 5, at least 30 (proposal; Balance.md). */
@@ -35,7 +35,7 @@ export function avatarLevel(state: GameState): number {
 export function startAvatarBattle(content: Content, state: GameState): BattleState {
   const boss = content.monsters.find((m) => m.kind === 'boss');
   if (!boss) throw new Error('No boss in monsters.json');
-  return startBattle('boss', state.team, createMonster(content, boss.id, avatarLevel(state), false, 0), state.bag);
+  return startBattle('boss', state.team, createMonster(content, boss.id, avatarLevel(state), false, 0), state.bag, state.masters);
 }
 
 /** Extra gems for catching this species: its biome's cyborg prize if it's a cyborg, else 0. */

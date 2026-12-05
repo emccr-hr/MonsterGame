@@ -4,6 +4,7 @@
 //   T  tree, cactus, rock   ~  pond, ice, lava $  shop            R  Reviver
 //   G  guide character      a  Avatar arena    A  arena gate      E  exit back to Ansonville
 //   @  where the player starts (ground)       1-9 a gate to the biome named in `gates`
+//   S  school (Round 98): become the biome's master
 //   > < v ^  a conveyor belt that carries you that way (Round 92)
 // Every row in a map must be the same length; tests/unit/world/maps.test.ts checks that and more.
 
@@ -183,6 +184,12 @@ const HOUSE_SPOTS = [
 /** Moves wild-area decor down below the town. */
 const belowTown = (decor: readonly MapDecor[]): MapDecor[] => decor.map((d) => ({ ...d, y: d.y + TOWN_H }));
 
+/** The school on the town square (Round 98), right of the Shop and Reviver. */
+export const SCHOOL_SPOT = { x: 33, y: 4 } as const;
+function withSchool(rows: readonly string[]): readonly string[] {
+  return rows.map((r, y) => (y === SCHOOL_SPOT.y ? r.slice(0, SCHOOL_SPOT.x) + 'S' + r.slice(SCHOOL_SPOT.x + 1) : r));
+}
+
 /**
  * One biome map: the town on top, then the wild part. `solid` decor blocks the tiles under it,
  * `loose` decor doesn't (coconuts, animals in the water). Both use wild-part coordinates.
@@ -190,7 +197,8 @@ const belowTown = (decor: readonly MapDecor[]): MapDecor[] => decor.map((d) => (
 function biome(id: string, name: string, town: string, palette: Palette, solid: readonly MapDecor[], loose: readonly MapDecor[] = [], ocean = false): GameMap {
   const houses: MapDecor[] = HOUSE_SPOTS.map((h) => ({ sprite: `house-${id}`, x: h.x, y: h.y, w: 2, h: 2, scale: 1.3 }));
   const blocking = [...houses, ...belowTown(solid)];
-  const rows = withBigDecor(ocean ? withOcean(ROWS_WITH_TOWN, OCEAN_FROM) : ROWS_WITH_TOWN, blocking);
+  const townRows = id === 'factory' ? ROWS_WITH_TOWN : withSchool(ROWS_WITH_TOWN); // every town but Gear Town (Round 98)
+  const rows = withBigDecor(ocean ? withOcean(townRows, OCEAN_FROM) : townRows, blocking);
   return { id, name, biome: id, town: { name: town, rows: TOWN_H }, rows, palette, decor: [...blocking, ...belowTown(loose)] };
 }
 

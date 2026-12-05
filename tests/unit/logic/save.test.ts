@@ -85,18 +85,19 @@ describe('deserialize', () => {
 });
 
 describe('migrations', () => {
-  it('version 2 (Rounds 88-89) adds riding and the pen', () => {
-    expect(SAVE_VERSION).toBe(2);
-    expect(Object.keys(MIGRATIONS)).toEqual(['1']);
+  it('version 2 (Rounds 88-89) adds riding and the pen; version 3 (Round 98) adds masters', () => {
+    expect(SAVE_VERSION).toBe(3);
+    expect(Object.keys(MIGRATIONS)).toEqual(['1', '2']);
   });
 
   it('a version 1 save loads with nobody ridden and an empty pen', () => {
-    const { riding: _r, pen: _p, ...old } = newGame(content, 'forest', 7);
+    const { riding: _r, pen: _p, masters: _m, ...old } = newGame(content, 'forest', 7);
     const loaded = deserialize(JSON.stringify({ version: 1, state: old }));
     expect(loaded.ok).toBe(true);
     if (loaded.ok) {
       expect(loaded.state.riding).toBe(null);
       expect(loaded.state.pen).toEqual([]);
+      expect(loaded.state.masters).toEqual([]);
     }
   });
 });

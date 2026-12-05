@@ -184,6 +184,14 @@
       ]
     },
     {
+      "id": "school",
+      "question": "What is a school?",
+      "answer": "Every town has a red School, but not Gear Town in the Factory. Walk into it and press Space to pay 100 Magic Gems. Then you are the Master of that place, and your monsters from there hit 20% harder in battles. Forever!",
+      "covers": [
+        "rule:school"
+      ]
+    },
+    {
       "id": "pen",
       "question": "What is the pen?",
       "answer": "The fenced yard in Ansonville, east of the arena. Walk into its sign to put up to 5 monsters in. They walk around and get XP every minute while you play. They can not battle until you take them out.",

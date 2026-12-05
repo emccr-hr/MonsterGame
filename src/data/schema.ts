@@ -183,6 +183,8 @@ export const rules = z.object({
   ride: z.object({ speed: z.number().min(1), swimBiome: id }),
   /** Ansonville's monster pen (Round 89): how many fit, and XP per real minute = xpPerMinutePerLevel × the monster's level. */
   pen: z.object({ size: z.number().int().positive(), xpPerMinutePerLevel: z.number().nonnegative() }),
+  /** A school in every biome town but the Factory (Round 98): pay `price` gems to become that biome's master; its monsters hit `masterBoost` harder. */
+  school: z.object({ price: z.number().int().nonnegative(), masterBoost: z.number().nonnegative() }),
 });
 
 export const guideTip = z.object({ id, screen: z.string().min(1), text: z.string().min(1).max(140) });

@@ -31,7 +31,8 @@ export type TileKind =
   | 'exit'
   | 'gate'
   | 'pen'
-  | 'belt';
+  | 'belt'
+  | 'school';
 
 const LEGEND: Readonly<Record<string, TileKind>> = {
   '#': 'wall',
@@ -48,6 +49,7 @@ const LEGEND: Readonly<Record<string, TileKind>> = {
   A: 'arenaGate',
   E: 'exit',
   P: 'pen',
+  S: 'school',
   '>': 'belt',
   '<': 'belt',
   v: 'belt',
