@@ -5,6 +5,10 @@ One line per session: date, what shipped, what's next. Newest at the top.
 
 | Date | What happened | Next |
 |---|---|---|
+| 2026-12-05 | **Tombstone and the Grim Reaper** (PR #69, designer Round 99): new Desert monster, evolves at 30; Grave Power (+10% damage per knocked-out teammate); cyborg versions. The gate needs 35. Move effects, sizes and level are ours, picked without asking. | Play-test; ask the designer if the moves feel right. |
+| 2026-12-05 | **Schools and biome masters** (PR #68, designer Round 98): a School in every town but Gear Town; 100 gems makes you that biome's Master (+20% damage for its monsters). Save version 3. | |
+| 2026-12-05 | **Riding dragons** (PR #67, designer Round 97): grown dragons can be ridden without being Big; you sit on every ridden monster; Dragon Heal heals 20%. | |
+| 2026-12-04 | **Rare dragon egg alerts** (PR #66, designer Round 96): a big gold banner says which egg appeared and which way it is. | |
 | 2026-12-04 | **Cyborg catch prize** (PR #64, designer Round 95): catching a cyborg wins 10 extra Magic Gems; Gear Town and the dragon and breath names confirmed. | Dragon abilities (Open-Questions 43). |
 | 2026-12-04 | **Teleport smoke test fix** (PR #63): the test waits a beat after menus open (a lost Enter left no pin). Playwright Chromium 1255 installed on the laptop, so `ci:local --full` runs again (the save-to-file test still times out locally on Windows; passes on GitHub). | |
 | 2026-12-04 | **A dragon for every place** (PR #62, designer Round 94): egg → hatchling (level 5) → dragon (level 30) in all six places, very rare, Dragon Heal and a breath move per element; extra (not needed for the Avatar gate). | Dragon abilities. |
