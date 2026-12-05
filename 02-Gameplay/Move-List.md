@@ -147,7 +147,7 @@ Build each move **once** and give it to any monster that knows it. Element tags:
 ### New moves (Round 94, dragons)
 | Move | Tag | Effect | Power | Known by |
 |---|---|---|---|---|
-| Dragon Heal | | Heals itself and every awake monster on its team to full HP | — | Every dragon egg, hatchling and dragon |
+| Dragon Heal | | Heals itself and every awake monster on its team by 20% of their HP (Round 97; was full HP) | — | Every dragon egg, hatchling and dragon |
 | Leaf Breath / Water Breath / Sand Breath | 🌿 / 💧 / 🪨 | Damage | Medium–High | Forest / Water / Desert hatchlings and dragons |
 | Frost Breath | ❄️ | Damage, can freeze (20%) | Medium–High | Ice Hatchling, Ice Dragon |
 | Fire Breath | 🔥 | Damage, Burned for 2 turns | Medium–High | Fire Hatchling, Fire Dragon |

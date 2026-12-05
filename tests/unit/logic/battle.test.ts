@@ -403,14 +403,14 @@ describe('statuses and special moves', () => {
     expect(state.player.team[2]!.m.hp).toBe(0);
   });
 
-  it('Dragon Heal (Round 94) heals the user and every awake team monster all the way up', () => {
+  it('Dragon Heal (Rounds 94, 97) heals the user and every awake team monster by 20% of their HP', () => {
     const egg = mon(content, 'fire-dragon-egg', 4, { hp: 3 });
     const hurt = mon(content, 'dumble', 20, { hp: 5 });
     const out = mon(content, 'peggy', 20, { hp: 0 });
     const s = battle([egg, hurt, out], mon(content, 'yeti', 2, { moves: ['fetch'] }));
     const { state } = turn(s, use('dragon-heal'), NO());
-    expect(state.player.team[0]!.m.hp).toBe(maxHp(content, egg));
-    expect(state.player.team[1]!.m.hp).toBe(maxHp(content, hurt));
+    expect(state.player.team[0]!.m.hp).toBe(Math.min(maxHp(content, egg), 3 + Math.round(maxHp(content, egg) * 0.2)));
+    expect(state.player.team[1]!.m.hp).toBe(5 + Math.round(maxHp(content, hurt) * 0.2));
     expect(state.player.team[2]!.m.hp).toBe(0);
   });
 

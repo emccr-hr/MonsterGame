@@ -177,7 +177,7 @@
     {
       "id": "riding",
       "question": "Can I ride my monsters?",
-      "answer": "Yes, if it is a Big one (with a star)! Press M, pick Team and Backpack, pick your Big monster and press R (or click Ride). You go twice as fast. A Big Beach monster can even swim across water! Press R again to get off.",
+      "answer": "Yes, a Big one (with a star) or a grown dragon! Press M, pick Team and Backpack, pick it and press R (or click Ride). You sit on its back and go twice as fast. Big Beach monsters and the Water Dragon swim! Press R again to get off.",
       "covers": [
         "key:R",
         "rule:riding"
@@ -340,7 +340,7 @@
     {
       "id": "dragons",
       "question": "Are there dragons?",
-      "answer": "Yes! Every place has a very rare dragon egg. An egg can't attack, but its Dragon Heal fixes your whole team. Catch it with a cage! At level 5 it hatches, and at 30 it becomes a big dragon. You don't need them for the arena.",
+      "answer": "Yes! Every place has a very rare dragon egg. An egg can't attack, but its Dragon Heal heals your whole team a little. Catch it with a cage! At level 5 it hatches, and at 30 it becomes a big dragon you can ride. You don't need them for the arena.",
       "covers": [
         "rule:dragons",
         "rule:dragon-heal"

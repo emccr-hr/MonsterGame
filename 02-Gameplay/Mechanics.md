@@ -81,7 +81,8 @@ The designer wants to add **as many monsters as he wants** and still give each a
 - Only **starred Big monsters** can be ridden. Press **M → Team and Backpack**, pick the Big monster, press **R** (or click **Ride**). Press R again to get off.
 - Riding makes you **twice as fast** (`rules.ride.speed`). Wild monsters can still find you.
 - A Big monster from the **Beach** swims: riding it, you can go across water (`rules.ride.swimBiome`). You can't get off while on water.
-- Rules: `src/logic/riding.ts`. The ridden monster is drawn under the player on the map.
+- **Dragons** (the grown form, level 30) can be ridden even when not Big (Round 97, `rideable` in monsters.json; cyborg dragons too). The Water Dragon swims like a Big Beach monster.
+- Rules: `src/logic/riding.ts`. On the map the player sits on the monster's back (legs hidden, a saddle and one leg down its side), facing the way it walks (Round 97).
 
 ## Monster pen (designer, Round 89)
 - A fenced yard in Ansonville, east of Avatar's arena. Walk into its sign to open the pen screen.

@@ -1038,15 +1038,15 @@
     "name": "Dragon Heal",
     "element": null,
     "power": "none",
-    "description": "Heals itself and every awake monster on its team all the way up.",
+    "description": "Heals itself and every awake monster on its team a little (20% of their HP).",
     "effects": [
       {
         "kind": "healSelf",
-        "fraction": 1
+        "fraction": 0.2
       },
       {
         "kind": "healTeam",
-        "fraction": 1
+        "fraction": 0.2
       }
     ]
   },

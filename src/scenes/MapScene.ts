@@ -17,7 +17,8 @@ import { addCharacter } from '../ui/sprites';
 import { drawMonster } from '../ui/monsterArt';
 import { canCrossWater, ridingMonster, stepMs } from '../logic/riding';
 import { WildWalkers } from '../ui/wildWalkers';
-import { SURPRISE_ENCOUNTER_RATE, type Walker } from '../logic/wildWalkers';
+import { mapSpriteSize, SURPRISE_ENCOUNTER_RATE, type Walker } from '../logic/wildWalkers';
+import { species } from '../logic/monster';
 import { rareSpawnBanner } from '../logic/rareSpawn';
 import type { Spawn } from '../logic/spawning';
 import {
@@ -57,6 +58,8 @@ const MESSAGE_MS = 3000;
 const BELT_STEP_MS = Math.round(STEP_MS * 0.75);
 /** How often the map looks for monsters ready to evolve (Round 93). */
 const EVOLVE_CHECK_MS = 500;
+/** Riding (Round 97): how much of the player picture shows, from the top: head and body, legs hidden. */
+const SEAT_SHOW = 0.78;
 /** How long the rare spawn banner stays up (Round 96). */
 const RARE_BANNER_MS = 5000;
 
@@ -95,6 +98,8 @@ export class MapScene extends Phaser.Scene {
   /** The player's own height in the container; riding lifts the player onto the monster (Round 88). */
   private baseLookY = 0;
   private rider?: Phaser.GameObjects.Container;
+  /** The saddle and the rider's leg (Round 97). */
+  private seat?: Phaser.GameObjects.Container;
   private walkStep = 0;
   private messageBox!: Phaser.GameObjects.Container;
   private messageText!: Phaser.GameObjects.Text;
@@ -355,17 +360,53 @@ export class MapScene extends Phaser.Scene {
    * One step of walking: a little hop with a lean to one side, then the other side on the next
    * step, so the player looks like he's stepping left foot, right foot. He faces the way he walks.
    */
-/** Riding (Round 88): the ridden Big monster under the player, or nothing when walking. */
+  /**
+   * Riding (Round 88): the ridden monster under the player, or nothing when walking. Since Round 97 the
+   * player sits on its back: his legs are hidden (the picture is cut at the waist, SEAT_SHOW) and a
+   * saddle and one leg hanging down the side are drawn, so he looks seated, not standing on top.
+   */
   private drawRider(): void {
     this.rider?.destroy();
     this.rider = undefined;
+    this.seat?.destroy();
+    this.seat = undefined;
     const m = ridingMonster(getGame());
-    this.lookY = m ? this.baseLookY - T * 0.55 : this.baseLookY;
     this.tweens.killTweensOf(this.look);
-    this.look.setY(this.lookY).setAngle(0);
-    if (!m) return;
-    this.rider = drawMonster(this, m, 0, T * 0.45, T * 1.3);
+    const image = this.look instanceof Phaser.GameObjects.Image ? this.look : undefined;
+    image?.setCrop();
+    if (!m) {
+      this.lookY = this.baseLookY;
+      this.look.setY(this.lookY).setAngle(0);
+      return;
+    }
+    // Bigger monsters look bigger to ride (a 4x dragon is about two and a half tiles long).
+    const px = Math.max(T * 1.3, mapSpriteSize(species(content, m.species).scale, false) * 1.5);
+    const cy = T / 2 + 2 - px * 0.42; // its feet on the bottom of the player's tile
+    const seatY = cy - px * 0.2;
+    this.rider = drawMonster(this, m, 0, cy, px);
+    // The saddle, and the near leg hanging down the monster's side, drawn over its back.
+    const g = this.add.graphics();
+    g.fillStyle(0x8a4b22).lineStyle(2, 0x2a2030);
+    g.fillEllipse(0, seatY + 2, T * 0.62, T * 0.2).strokeEllipse(0, seatY + 2, T * 0.62, T * 0.2);
+    g.fillStyle(0x4a5568).fillRoundedRect(1, seatY, T * 0.17, T * 0.36, 3).strokeRoundedRect(1, seatY, T * 0.17, T * 0.36, 3);
+    g.fillStyle(0x2a2030).fillRoundedRect(-1, seatY + T * 0.32, T * 0.24, T * 0.1, 2);
+    this.seat = this.add.container(0, 0, [g]);
     this.player.addAt(this.rider, 0);
+    this.player.addAt(this.seat, 1);
+    if (image) {
+      image.setCrop(0, 0, image.frame.width, image.frame.height * SEAT_SHOW);
+      this.lookY = seatY + 4 + image.displayHeight * (1 - SEAT_SHOW);
+    } else this.lookY = seatY;
+    this.look.setY(this.lookY).setAngle(0);
+    this.faceRider(image?.flipX ? 'left' : 'right');
+  }
+
+  /** The ridden monster and the saddle face the way the player rides (monster pictures face left). */
+  private faceRider(dir: Dir): void {
+    if (dir !== 'left' && dir !== 'right') return;
+    const sx = dir === 'left' ? 1 : -1;
+    this.rider?.setScale(sx, 1);
+    this.seat?.setScale(-sx, 1);
   }
 
   /** Ansonville's pen (Round 89): the monsters in it wander around inside the fence. */
@@ -395,6 +436,15 @@ export class MapScene extends Phaser.Scene {
     this.walkStep++;
     this.tweens.killTweensOf(this.look);
     this.look.setY(this.lookY).setAngle(0);
+    if (this.rider) {
+      // Riding (Round 97): the monster walks with a little bounce and the rider rocks gently with it.
+      this.faceRider(dir);
+      const ry = this.rider.y;
+      this.tweens.killTweensOf(this.rider);
+      this.tweens.add({ targets: this.rider, y: ry - 3, duration: STEP_MS / 4, yoyo: true, ease: 'Sine.easeOut', onComplete: () => this.rider?.setY(ry) });
+      this.tweens.add({ targets: this.look, y: this.lookY - 3, angle: this.walkStep % 2 ? 2 : -2, duration: STEP_MS / 4, yoyo: true, ease: 'Sine.easeOut' });
+      return;
+    }
     this.tweens.add({
       targets: this.look,
       y: this.lookY - 3,

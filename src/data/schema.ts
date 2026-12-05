@@ -131,6 +131,8 @@ export const monster = z.object({
   cyborgOf: id.optional(),
   /** Extra monsters (the dragons, Round 94): a bonus to find, not needed for the Avatar gate. */
   extra: z.boolean().optional(),
+  /** Can be ridden even when not Big (Round 97: the grown dragons). Cyborgs copy it. */
+  rideable: z.boolean().optional(),
 });
 
 /** Monsters you must catch to open Avatar's arena (Round 52): wild first forms, but not cyborgs (Round 92) or extras like dragons (Round 94). */
