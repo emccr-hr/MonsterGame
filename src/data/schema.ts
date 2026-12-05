@@ -59,6 +59,8 @@ export const abilityEffect = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('regenPerTurn'), fraction }),
   /** Deep Freeze (Round 68): added to the freeze chance of this monster's freezing moves. */
   z.object({ kind: z.literal('freezeChanceBonus'), bonus: fraction }),
+  /** Grave Power (Round 99): hits perAlly harder for each knocked-out monster on its own team. */
+  z.object({ kind: z.literal('fallenAllyBoost'), perAlly: z.number().positive() }),
 ]);
 
 export const ability = z.object({

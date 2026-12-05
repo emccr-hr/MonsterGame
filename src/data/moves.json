@@ -1115,5 +1115,75 @@
     "power": "medium-high",
     "description": "Breathes a spray of hot metal sparks.",
     "effects": []
+  },
+  {
+    "id": "rock-throw",
+    "name": "Rock Throw",
+    "element": "earth",
+    "power": "medium",
+    "description": "Throws a heavy rock.",
+    "effects": []
+  },
+  {
+    "id": "curse",
+    "name": "Curse",
+    "element": null,
+    "power": "low",
+    "description": "A spooky curse. The other monster’s next attack is half as strong.",
+    "effects": [
+      {
+        "kind": "weakenNextAttack",
+        "amount": 0.5
+      }
+    ]
+  },
+  {
+    "id": "kill",
+    "name": "Kill",
+    "element": null,
+    "power": "high",
+    "description": "The strongest hit it has.",
+    "effects": []
+  },
+  {
+    "id": "bury",
+    "name": "Bury",
+    "element": "earth",
+    "power": "medium-high",
+    "description": "Buries the other monster under a pile of dirt.",
+    "effects": []
+  },
+  {
+    "id": "blade-slash",
+    "name": "Blade Slash",
+    "element": null,
+    "power": "medium-high",
+    "description": "A big swing of its curved blade.",
+    "effects": []
+  },
+  {
+    "id": "haunt",
+    "name": "Haunt",
+    "element": null,
+    "power": "low-medium",
+    "description": "Floats through the other monster and takes some of its life back.",
+    "effects": [
+      {
+        "kind": "drain",
+        "fraction": 0.5
+      }
+    ]
+  },
+  {
+    "id": "stalk",
+    "name": "Stalk",
+    "element": null,
+    "power": "medium",
+    "description": "Sneaks up from the shadows. It never misses.",
+    "effects": [
+      {
+        "kind": "alwaysHits"
+      }
+    ]
   }
 ]

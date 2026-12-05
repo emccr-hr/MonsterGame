@@ -659,3 +659,26 @@ describe('Earth Snail: Shell and Damp Moss (Round 86)', () => {
     }
   });
 });
+
+describe('Grave Power (Round 99): Tombstone and Grim Reaper', () => {
+  it('hit 10% harder for each knocked-out monster on their own team', () => {
+    const hit = (fallen: number) => {
+      const team = [mon(content, 'tombstone', 20, { moves: ['kill'] })];
+      for (let i = 0; i < fallen; i++) team.push(mon(content, 'dumble', 20, { hp: 0 }));
+      const s = battle(team, mon(content, 'yeti', 20, { moves: ['hit'] }));
+      return ofType(turn(s, use('kill')).events, 'damage').find((e) => e.side === 'enemy')!.amount;
+    };
+    const none = hit(0);
+    expect(hit(1) / none).toBeCloseTo(1.1, 1);
+    expect(hit(3) / none).toBeCloseTo(1.3, 1);
+  });
+
+  it('the Grim Reaper has the same ability, and both have cyborg versions', () => {
+    const by = (id: string) => content.monsters.find((m) => m.id === id)!;
+    expect(by('tombstone').ability).toBe('grave-power');
+    expect(by('grim-reaper').ability).toBe('grave-power');
+    expect(by('tombstone').evolvesTo).toEqual({ monster: 'grim-reaper', level: 30 });
+    expect(by('cyborg-tombstone').cyborgOf).toBe('tombstone');
+    expect(by('cyborg-grim-reaper').ability).toBe('grave-power');
+  });
+});

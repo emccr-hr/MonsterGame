@@ -312,6 +312,11 @@ class Turn {
         dmg *= 1 - me.weakened;
         me.weakened = 0;
       }
+      const grave = abilityOf(this.content, me)?.effect; // Grave Power (Round 99)
+      if (grave?.kind === 'fallenAllyBoost') {
+        const fallen = this.side(id).team.filter((c) => c !== me && isKnockedOut(c.m)).length;
+        dmg *= 1 + grave.perAlly * fallen;
+      }
       const foeAbility = abilityOf(this.content, foe)?.effect;
       if (foeAbility?.kind === 'damageReduction') dmg *= 1 - foeAbility.fraction;
       const dealt = this.hurt(foeId, dmg);

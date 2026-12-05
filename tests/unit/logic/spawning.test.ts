@@ -7,8 +7,8 @@ const content = realContent();
 const biomes = ['forest', 'beach', 'desert', 'snowy', 'volcano'];
 
 describe('spawnTable', () => {
-  it('has 6 wild species in the Forest and Snowy, 7 in Beach and Desert, 8 in Volcano (Rounds 64-86), plus a dragon egg each (Round 94)', () => {
-    for (const b of biomes) expect(spawnTable(content, b)).toHaveLength(1 + (b === 'volcano' ? 8 : ['beach', 'desert'].includes(b) ? 7 : 6));
+  it('has 6 wild species in the Forest and Snowy, 7 in Beach, 8 in Desert and Volcano (Rounds 64-99), plus a dragon egg each (Round 94)', () => {
+    for (const b of biomes) expect(spawnTable(content, b)).toHaveLength(1 + (['volcano', 'desert'].includes(b) ? 8 : b === 'beach' ? 7 : 6));
   });
 
   it('uses the weights from monsters.json', () => {

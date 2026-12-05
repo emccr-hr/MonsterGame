@@ -69,7 +69,7 @@ describe('cyborgs in the real data', () => {
   });
 
   it("appear in the arena's grass like regular monsters, but aren't needed for the Avatar gate (Round 92)", () => {
-    expect(gateMonsters(content)).toHaveLength(34);
+    expect(gateMonsters(content)).toHaveLength(35);
     const firsts = originals.filter((m) => m.spawnWeight !== null).length;
     expect(spawnTable(content, MIXED_POOL).filter((e) => e.item.startsWith('cyborg-'))).toHaveLength(firsts);
   });

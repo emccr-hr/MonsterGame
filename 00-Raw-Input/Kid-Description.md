@@ -568,3 +568,8 @@ His answers to two follow-up questions:
 > Can you make it so that there's a school in each biome except for the factory? And that if you pay $100, crystals, you can become the master of that biome, where your monster's attacks get boosted by 20%. That are of that biome.
 
 *(note: "$100, crystals" read as 100 Magic Gems. The school is a building in each biome's town, next to the shop. The boost is for monsters whose home is that biome, and lasts forever.)*
+## 2026-12-04 — Round 99 (Tombstone and the Grim Reaper)
+
+> I want you to make a guy called the Tombstone. I want him to spawn in the desert area. I want his evolved form to be the Grim Reaper. I want Tombstone's attacks to be Rock Throw, Curse, Kill, and Bury. I want his ability to be each knocked out monster on your team upgrades his attack by 10%. I want the Grim Reaper's attacks to be Blade Slash, Kill, Haunt, and Stalk. I want it to have the same abilities. I want it to also be able to spawn as a cyborg.
+
+*(note: what each move does, the evolve level (30), the sizes, looks and spawn number were ours, picked without asking; he can change them. "Upgrades his attack by 10%" built as 10% more damage per knocked-out teammate. The cyborgs come from the Factory like every other monster.)*

@@ -224,5 +224,14 @@
       "kind": "immuneToStatus",
       "status": "burned"
     }
+  },
+  {
+    "id": "grave-power",
+    "name": "Grave Power",
+    "description": "Hits 10% harder for each knocked-out monster on its team.",
+    "effect": {
+      "kind": "fallenAllyBoost",
+      "perAlly": 0.1
+    }
   }
 ]
