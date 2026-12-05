@@ -154,10 +154,22 @@ Build each move **once** and give it to any monster that knows it. Element tags:
 | Metal Breath | ⚙️ | Damage | Medium–High | Metal Hatchling, Metal Dragon |
 | Tail Slash | | Damage | Medium–High | Every full-grown dragon |
 
+### New moves (Round 99, Tombstone and Grim Reaper)
+| Move | Tag | Effect | Power | Known by |
+|---|---|---|---|---|
+| Rock Throw | 🪨 | Damage | Medium | Tombstone |
+| Curse | | Damage + target's next attack half as strong | Low | Tombstone |
+| Kill | | Damage | High | Tombstone, Grim Reaper |
+| Bury | 🪨 | Damage | Medium–High | Tombstone |
+| Blade Slash | | Damage | Medium–High | Grim Reaper |
+| Haunt | | Damage + heals half the damage done | Low–Medium | Grim Reaper |
+| Stalk | | Damage, never misses | Medium | Grim Reaper |
+
 ## Abilities in use
 | Ability | Effect | Monsters |
 |---|---|---|
 | Lava Skin | 50% chance to ignore 🔥 moves | Blobbin, Slimy, Cinderscale, Moltenmaw, Lanternpuff, Blazelantern, Lavamug, Lavakettle |
+| Grave Power | 10% more damage for each knocked-out monster on its own team *(new, Round 99)* | Tombstone, Grim Reaper |
 | Not at this restaurant | Eat does nothing to it | Dumble, Rom |
 | Cute | 5% chance per turn the opponent doesn't attack | Peggy, Scout |
 | Colony Bond | Can't be attacked by red ants | Anti-Ant, Queen Ant |

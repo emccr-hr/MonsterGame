@@ -221,13 +221,13 @@ describe('useHealingItem: wake-up snack', () => {
 describe('gateProgress', () => {
   const wildIds = content.monsters.filter((m) => m.kind === 'monster' && m.spawnWeight !== null).map((m) => m.id);
 
-  it('needs 34 species (Round 86) and starts at 0', () => {
-    expect(gateProgress(content, fresh())).toEqual({ caught: 0, needed: 34, open: false });
+  it('needs 35 species (Round 99) and starts at 0', () => {
+    expect(gateProgress(content, fresh())).toEqual({ caught: 0, needed: 35, open: false });
   });
 
   it('counts caught base forms', () => {
     const s = { ...fresh(), caught: wildIds.slice(0, 4) };
-    expect(gateProgress(content, s)).toEqual({ caught: 4, needed: 34, open: false });
+    expect(gateProgress(content, s)).toEqual({ caught: 4, needed: 35, open: false });
   });
 
   it('does not count evolved forms', () => {
@@ -235,9 +235,9 @@ describe('gateProgress', () => {
     expect(gateProgress(content, s).caught).toBe(0);
   });
 
-  it('opens at 34 of 34', () => {
+  it('opens at 35 of 35', () => {
     const s = { ...fresh(), caught: wildIds };
-    expect(gateProgress(content, s)).toEqual({ caught: 34, needed: 34, open: true });
+    expect(gateProgress(content, s)).toEqual({ caught: 35, needed: 35, open: true });
   });
 
   it('stays closed at 33 of 34', () => {

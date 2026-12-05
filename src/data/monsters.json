@@ -2535,6 +2535,73 @@
     }
   },
   {
+    "id": "tombstone",
+    "name": "Tombstone",
+    "kind": "monster",
+    "biome": "desert",
+    "spawnWeight": 20,
+    "sizeLabel": "Medium (2x Dumble)",
+    "scale": 2,
+    "look": "A gray gravestone with angry glowing eyes, little stone arms and a crack down the middle.",
+    "art": {
+      "body": "#8c8f96",
+      "accent": "#4b2f6b",
+      "markings": "mask"
+    },
+    "traits": [],
+    "ability": "grave-power",
+    "moves": [
+      "rock-throw",
+      "curse",
+      "kill",
+      "bury"
+    ],
+    "evolvesTo": {
+      "monster": "grim-reaper",
+      "level": 30
+    },
+    "evolvesFrom": null,
+    "catchable": true,
+    "baseStats": {
+      "hp": 50,
+      "attack": 50,
+      "defense": 50,
+      "speed": 50
+    }
+  },
+  {
+    "id": "grim-reaper",
+    "name": "Grim Reaper",
+    "kind": "monster",
+    "biome": "desert",
+    "spawnWeight": null,
+    "sizeLabel": "Large (3x Dumble)",
+    "scale": 3,
+    "look": "A floating figure in a dark purple hooded cloak with glowing eyes and a big curved blade.",
+    "art": {
+      "body": "#3a2f5c",
+      "accent": "#c8f0ff",
+      "markings": "mask"
+    },
+    "traits": [],
+    "ability": "grave-power",
+    "moves": [
+      "blade-slash",
+      "kill",
+      "haunt",
+      "stalk"
+    ],
+    "evolvesTo": null,
+    "evolvesFrom": "tombstone",
+    "catchable": true,
+    "baseStats": {
+      "hp": 78,
+      "attack": 70,
+      "defense": 70,
+      "speed": 62
+    }
+  },
+  {
     "id": "desert-dragon-egg",
     "name": "Desert Dragon Egg",
     "kind": "monster",

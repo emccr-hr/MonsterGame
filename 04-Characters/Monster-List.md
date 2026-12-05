@@ -64,6 +64,8 @@ One file per monster in `Monsters/` (copy `_Monster-Template.md`). Goal: 2–3 w
 | [Dunestinger](Monsters/Dunestinger.md) | Desert | Evolve only | Large | Final form | ✅ Claude-made evolution |
 | [Camelump](Monsters/Camelump.md) | Desert | 25 | Large | Triplump (level 30) | ✅ Approved (Claude-made) |
 | [Triplump](Monsters/Triplump.md) | Desert | Evolve only | Huge | Final form | ✅ Claude-made evolution |
+| [Tombstone](Monsters/Tombstone.md) | Desert | 20 | Medium | Grim Reaper (level 30) | ✅ Designer (Round 99) |
+| [Grim Reaper](Monsters/Grim-Reaper.md) | Desert | Evolve only | Large | Final form | ✅ Designer (Round 99) |
 | [Pengwiggle](Monsters/Pengwiggle.md) | Snowy | 40 | Small | Emperwaddle (level 27) | ✅ Approved (Claude-made) |
 | [Emperwaddle](Monsters/Emperwaddle.md) | Snowy | Evolve only | Medium | Final form | ✅ Claude-made evolution |
 | [Frostpaw](Monsters/Frostpaw.md) | Snowy | 30 | Small–medium | Glacitail (level 32) | ✅ Approved (Claude-made) |
@@ -76,7 +78,7 @@ One file per monster in `Monsters/` (copy `_Monster-Template.md`). Goal: 2–3 w
 ## Per biome
 - **Forest:** Peggy → Scout, Bushtail → Treetail, Hootle → Grandhoot
 - **Beach:** Dumble → Rom, Sidesnap → Boulderclaw, Squawkle → Pouchbeak, Mr. Toothache → Megalodon
-- **Desert:** Anti-Ant → Queen Ant, Stingtail → Dunestinger, Camelump → Triplump
+- **Desert:** Anti-Ant → Queen Ant, Stingtail → Dunestinger, Camelump → Triplump, Tombstone → Grim Reaper
 - **Snowy:** Yeti → Abominable Snowman, Pengwiggle → Emperwaddle, Frostpaw → Glacitail
 - **Volcano:** Blobbin → Slimy, Cinderscale → Moltenmaw, Ashflap → Smokewing
 - **Dragons (designer, Round 94), one family in each place, all extra (not needed for the Avatar gate):** Forest Dragon Egg → Forest Hatchling → Forest Dragon; Water (Beach); Desert; Ice (Snowy); Fire (Volcano); Metal (Factory). Egg 1x Dumble, only Dragon Heal; Hatchling at level 5, 2x Dumble, <Breath> + Dragon Heal; Dragon at level 30, 4x Dumble, <Breath>, Bite, Tail Slash, Dragon Heal. Black, with spikes, claws, wing skin and eyes in the place's color (Forest green, Beach blue, Desert yellow, Snowy white, Volcano red, Factory steel). Eggs are very rare: about 1 in 100 in their place. Abilities (ours, the designer may change them): Overgrowth, Water Storage, Quick, Fur Coat, Lava Skin, Wise.
@@ -86,7 +88,7 @@ One file per monster in `Monsters/` (copy `_Monster-Template.md`). Goal: 2–3 w
 Most monster families have **2 forms**: base, then one evolution (final). The designer will say which families get a **3rd form**. Default: assume 2 forms unless told otherwise.
 
 ## Center gate (designer, Round 52)
-To open the gate to Avatar, catch **one of every monster that spawns naturally** (base forms). Current list: Peggy, Dumble, Anti-Ant, Yeti, Blobbin, Bushtail, Hootle, Sidesnap, Squawkle, Stingtail, Camelump, Pengwiggle, Frostpaw, Cinderscale, Ashflap, Mr. Toothache, Crystalump, Lanternpuff, Sandcastlet, Tumbleball, Lavamug, Blizzard Boy, Mosspebble, Leafkite, Bubblebop, Driftlog, Pricklepot, Dialstone, Snowglobby, Mittenpuff, Candlewick, Puffcone, Flame Cat, Earth Snail (**34**, since Round 86). Evolved forms don't spawn and don't count.
+To open the gate to Avatar, catch **one of every monster that spawns naturally** (base forms). Current list: Peggy, Dumble, Anti-Ant, Yeti, Blobbin, Bushtail, Hootle, Sidesnap, Squawkle, Stingtail, Camelump, Pengwiggle, Frostpaw, Cinderscale, Ashflap, Mr. Toothache, Crystalump, Lanternpuff, Sandcastlet, Tumbleball, Lavamug, Blizzard Boy, Mosspebble, Leafkite, Bubblebop, Driftlog, Pricklepot, Dialstone, Snowglobby, Mittenpuff, Candlewick, Puffcone, Flame Cat, Earth Snail, Tombstone (**35**, since Round 99). Evolved forms don't spawn and don't count.
 
 ## Spawn chances
 Each monster has a spawn number (bigger = more common). Within a biome, the numbers are shared out fairly. Today each biome happens to total 100, so the numbers read as percentages.
