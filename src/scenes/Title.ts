@@ -4,6 +4,8 @@ import { mapById } from '../data/maps';
 import { getGame, hasSave, loadGame } from '../state/game';
 import { importSave, pickSaveFile } from '../state/saveFile';
 import { markReady, reportState } from '../testHook';
+import { drawMonster } from '../ui/monsterArt';
+import { TITLE_PARADE } from '../ui/scenery';
 
 interface MenuItem {
   label: string;
@@ -23,8 +25,9 @@ export class TitleScene extends Phaser.Scene {
 
   create(): void {
     const cx = GAME_WIDTH / 2;
+    this.decorate();
 
-    this.add
+    const title = this.add
       .text(cx, GAME_HEIGHT * 0.3, 'Magic and Monsters', {
         fontFamily: 'Trebuchet MS, Arial, sans-serif',
         fontSize: '64px',
@@ -33,6 +36,7 @@ export class TitleScene extends Phaser.Scene {
         strokeThickness: 6,
       })
       .setOrigin(0.5);
+    this.tweens.add({ targets: title, y: title.y - 8, scale: 1.03, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
     this.items = [
       { label: 'New Game', enabled: true },
@@ -146,6 +150,31 @@ export class TitleScene extends Phaser.Scene {
       selected: this.items[this.selected]?.label,
       menu: this.items.map(({ label, enabled }) => ({ label, enabled })),
       message: this.message?.text ?? '',
+    });
+  }
+
+  /** Twinkling stars, sparkles around the title and a parade of monsters (owner, 2026-12-11). */
+  private decorate(): void {
+    for (let i = 0; i < 60; i++) {
+      const star = this.add.circle(Math.random() * GAME_WIDTH, Math.random() * GAME_HEIGHT * 0.9, 1 + Math.random() * 1.6, 0xffffff, 0.8);
+      this.tweens.add({ targets: star, alpha: 0.15, duration: 700 + Math.random() * 1600, yoyo: true, repeat: -1, delay: Math.random() * 1500 });
+    }
+    for (let i = 0; i < 8; i++) {
+      const s = this.add.star(GAME_WIDTH / 2 - 300 + Math.random() * 600, GAME_HEIGHT * 0.3 + (Math.random() - 0.5) * 110, 4, 3, 9, 0xffd166).setScale(0);
+      this.tweens.add({ targets: s, scale: 1, angle: 90, duration: 500, yoyo: true, repeat: -1, delay: i * 420, repeatDelay: 900 + Math.random() * 1200 });
+    }
+    // The parade: walking across the bottom, one after another, then around again.
+    const y = GAME_HEIGHT - 34;
+    const gap = 120;
+    const width = GAME_WIDTH + TITLE_PARADE.length * gap;
+    TITLE_PARADE.forEach((id, i) => {
+      const m = drawMonster(this, { species: id, big: false }, -60 - i * gap, y, 52, { flip: true });
+      const run = (from: number) => {
+        m.x = from;
+        this.tweens.add({ targets: m, x: GAME_WIDTH + 60, duration: ((GAME_WIDTH + 60 - from) / 70) * 1000, onComplete: () => run(GAME_WIDTH + 60 - width) });
+      };
+      run(m.x);
+      this.tweens.add({ targets: m, y: y - 6, duration: 260, yoyo: true, repeat: -1, delay: i * 90, ease: 'Sine.easeOut' });
     });
   }
 }

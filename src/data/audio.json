@@ -124,6 +124,48 @@
       "wave": "triangle",
       "gain": 0.22,
       "notes": "C4 E4 G4 C5 D4 F#4 A4 D5 E4 G#4 B4 E5 F#4 A#4 C#5 F#5 G4 B4 D5 G5 _"
+    },
+    "hit": {
+      "step": 0.035,
+      "wave": "square",
+      "gain": 0.14,
+      "notes": "C3 G2 C2"
+    },
+    "whoosh": {
+      "step": 0.03,
+      "wave": "triangle",
+      "gain": 0.12,
+      "notes": "C5 G4 E4 C4"
+    },
+    "miss": {
+      "step": 0.05,
+      "wave": "triangle",
+      "gain": 0.12,
+      "notes": "E5 C5"
+    },
+    "faint": {
+      "step": 0.09,
+      "wave": "triangle",
+      "gain": 0.22,
+      "notes": "G4 E4 C4 G3 - -"
+    },
+    "heal": {
+      "step": 0.06,
+      "wave": "sine",
+      "gain": 0.25,
+      "notes": "C5 E5 G5 C6 E6"
+    },
+    "buy": {
+      "step": 0.06,
+      "wave": "square",
+      "gain": 0.12,
+      "notes": "B5 E6 - -"
+    },
+    "reviver": {
+      "step": 0.08,
+      "wave": "sine",
+      "gain": 0.25,
+      "notes": "G4 C5 E5 G5 E5 G5 C6 -"
     }
   }
 }
