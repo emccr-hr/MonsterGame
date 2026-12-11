@@ -33,6 +33,7 @@ import {
   windUpLunge,
   type FxElement,
 } from '../ui/battleFx';
+import { drawBattleBackdrop, idleBob, startWeather } from '../ui/scenery';
 import { addSprite } from '../ui/sprites';
 import { besideTile, findAll, startTile } from '../world/grid';
 import type { EvolveData } from './EvolveScene';
@@ -127,6 +128,7 @@ export class BattleScene extends Phaser.Scene {
     this.enemyBar = this.makeBar(40, 40);
     this.playerBar = this.makeBar(GAME_WIDTH - 360, 300);
     this.enemySprite = drawMonster(this, activeOf(this.battle.enemy)!.m, ENEMY_AT.x, ENEMY_AT.y);
+    idleBob(this, this.enemySprite);
     this.refreshSide('enemy');
     this.refreshSide('player');
 
@@ -336,6 +338,10 @@ export class BattleScene extends Phaser.Scene {
           this.time.delayedCall(e.type === 'burnHurt' ? 0 : 180, () => {
             hitEffect(this, at.x, at.y, el, e.type === 'burnHurt' ? 70 : 110);
             floatingNumber(this, at.x, at.y - 40, `-${e.amount}`, '#ff6b6b');
+            playSfx('hit');
+            // A big hit (a quarter of its HP or more) shakes the screen (owner, 2026-12-11).
+            const target = activeOf(this.battle[e.side]);
+            if (e.type === 'damage' && target && e.amount >= maxHp(content, target.m) / 4) this.cameras.main.shake(200, 0.006);
             const hit = e.side === 'enemy' ? this.enemySprite : this.playerSprite;
             if (hit && e.type === 'damage') knockBack(this, hit, e.side === 'enemy' ? 1 : -1);
           });
@@ -352,6 +358,7 @@ export class BattleScene extends Phaser.Scene {
           if (onScreen) {
             const at = this.spotOf(e.side);
             healEffect(this, at.x, at.y);
+            playSfx('heal');
             if (e.amount > 0) floatingNumber(this, at.x, at.y - 40, `+${e.amount}`, '#7dff9a');
           }
         };
@@ -360,11 +367,13 @@ export class BattleScene extends Phaser.Scene {
           const sprite = e.side === 'enemy' ? this.enemySprite : this.playerSprite;
           const at = this.spotOf(e.side);
           faintPuff(this, at.x, at.y);
+          playSfx('faint');
           if (sprite) this.tweens.add({ targets: sprite, alpha: 0, y: sprite.y + 30, angle: e.side === 'enemy' ? 20 : -20, duration: 450 });
         };
       case 'miss':
         return () => {
           const at = this.spotOf(e.side);
+          playSfx('miss');
           // Dodges (Slippery, dug underground) hop aside; blocks (Lava Skin, immune, red ants) just shimmer.
           dodge(this, e.side === 'enemy' ? this.enemySprite : this.playerSprite, at.x, at.y, e.reason !== 'slippery' && e.reason !== 'underground');
         };
@@ -388,6 +397,7 @@ export class BattleScene extends Phaser.Scene {
           if (sprite) windUpLunge(this, sprite, e.side === 'player' ? 1 : -1);
           const mv = content.moves.find((m) => m.id === e.move);
           this.lastElement[e.side] = mv?.element ?? null;
+          if (mv?.power !== 'none') playSfx('whoosh');
           moveShot(this, this.spotOf(e.side), this.spotOf(e.side === 'player' ? 'enemy' : 'player'), mv?.element ?? null, mv?.power !== 'none');
         };
       default:
@@ -501,12 +511,16 @@ export class BattleScene extends Phaser.Scene {
   // ---- Drawing -------------------------------------------------------------------------------
 
   private drawBackground(): void {
+    // A painted backdrop for the place, with its weather (owner, 2026-12-11).
     const p = mapById(this.from.biomeId).palette;
-    this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, p.ground).setOrigin(0);
-    this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT * 0.3, 0x9ad7ff).setOrigin(0).setAlpha(0.6);
+    const style = drawBattleBackdrop(this, this.from.biomeId, { ground: p.ground, encounter: p.encounter });
     const shadow = Phaser.Display.Color.IntegerToColor(p.encounter).darken(15).color;
-    this.add.ellipse(ENEMY_AT.x, ENEMY_AT.y + 70, 300, 60, shadow);
-    this.add.ellipse(PLAYER_AT.x, PLAYER_AT.y + 70, 300, 60, shadow);
+    const rim = Phaser.Display.Color.IntegerToColor(p.encounter).lighten(12).color;
+    for (const at of [ENEMY_AT, PLAYER_AT]) {
+      this.add.ellipse(at.x, at.y + 74, 300, 60, shadow);
+      this.add.ellipse(at.x, at.y + 68, 290, 50, rim, 0.55);
+    }
+    startWeather(this, style.weather, { amount: 0.6, depth: 0 });
   }
 
   /** Avatar's arena: a dark stone ring with the five elements' colors glowing around the edge. */
@@ -545,6 +559,7 @@ export class BattleScene extends Phaser.Scene {
       if (shown !== c.m.uid) {
         this.playerSprite?.destroy();
         this.playerSprite = drawMonster(this, c.m, PLAYER_AT.x, PLAYER_AT.y, undefined, { flip: true }).setData('uid', c.m.uid);
+        idleBob(this, this.playerSprite, 450);
       }
     }
     const max = maxHp(content, c.m);

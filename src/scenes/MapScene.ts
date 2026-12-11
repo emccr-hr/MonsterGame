@@ -40,6 +40,8 @@ import {
   type Tile,
   type TileKind,
 } from '../world/grid';
+import { footPuff, startWeather } from '../ui/scenery';
+import { sceneryFor } from '../ui/sceneryStyle';
 import { WILD_ENCOUNTER, type WildEncounterEvent } from './events';
 import type { EvolveData } from './EvolveScene';
 import type { MenuData } from './MenuScene';
@@ -143,6 +145,8 @@ export class MapScene extends Phaser.Scene {
     this.drawPenMonsters();
     const pool = this.wildPool();
     if (pool) this.walkers = this.makeWalkers(pool);
+    // Weather over the map: snow, leaves, sand, embers... (owner, 2026-12-11)
+    startWeather(this, sceneryFor(this.map.biome).weather, { fixed: true, depth: 10 });
 
     // The camera follows the player inside the map (done by hand: see cameraScrollFor in src/ui/display.ts).
     this.followPlayer();
@@ -345,6 +349,7 @@ export class MapScene extends Phaser.Scene {
     }
     this.moving = true;
     if (!carried) this.walkAnimation(dir);
+    if (!carried && !swim) footPuff(this, this.player.x, this.player.y + T * 0.42, paletteAt(this.map, this.tile.x, this.tile.y).ground);
     this.tweens.add({
       targets: this.player,
       x: next.x * T + T / 2,
@@ -481,6 +486,7 @@ export class MapScene extends Phaser.Scene {
         // Free healing; losing a battle wakes you at the last Reviver you used.
         setGame(useReviver(content, getGame(), this.map.id));
         saveGame();
+        playSfx('reviver');
         const anyone = getGame().team.length > 0;
         this.showMessage(anyone ? 'Reviver: your monsters are all better!' : 'Reviver: it heals your monsters for free. Catch one first!');
         return;

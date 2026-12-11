@@ -7,6 +7,7 @@ import { markTipSeen } from '../state/world';
 import { reportState } from '../testHook';
 import { ItemPicture } from '../ui/itemArt';
 import { bindMenuKeys, drawPanel, ListMenu } from '../ui/listMenu';
+import { playSfx } from '../ui/audio';
 
 export interface ShopData {
   /** The paused map's scene key. */
@@ -128,6 +129,7 @@ export class ShopScene extends Phaser.Scene {
       return;
     }
     setGame(result.state);
+    playSfx('buy');
     saveGame();
     if (r.kind === 'mapPart') {
       this.opened.push(r.id);
