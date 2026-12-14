@@ -32,7 +32,9 @@ export type TileKind =
   | 'gate'
   | 'pen'
   | 'belt'
-  | 'school';
+  | 'school'
+  /** A village's trading post (Round 102): traps and bait. */
+  | 'trading';
 
 const LEGEND: Readonly<Record<string, TileKind>> = {
   '#': 'wall',
@@ -50,6 +52,7 @@ const LEGEND: Readonly<Record<string, TileKind>> = {
   E: 'exit',
   P: 'pen',
   S: 'school',
+  X: 'trading',
   '>': 'belt',
   '<': 'belt',
   v: 'belt',

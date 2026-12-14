@@ -591,7 +591,7 @@ His answers to two follow-up questions:
 
 > In the villages, I want to be People. There's a trading post. People walk around. They carry around logs. Others carry posts. Others carry water. Carry around shotgun. I want to be a trading post. Where you can trade money for traps that you can set up in some places and bait for the traps. I want there to be 4 different tiers. I want the trap to cost 10 gems. The first tier will be a berry. It will cost 1 gem. The second tier will be a cockroach. It will cost 5 gems. It increases the chance of a big by 5%. The third tier will be steak. It will cost 20 gems. It will increase the chance of a big by 20% and it will make it $30% quicker. For the fourth tier, I want it to be a buffet. I want to increase the chance of a big by 50%. And I want it to be quicker by 50% too. And it will cost 50 gems.
 
-*(note: recorded now, built in the next PR. "$30%" read as 30%. The villager with a shotgun waits for the owner to OK it.)*
+*(note: "$30%" read as 30% quicker. Ours: a Trading Post in every village (Gear Town too), next to the shop; traps go on grass where wild monsters live, with T; a Berry trap takes 3 minutes of real time; at most 3 traps at once; walk onto a ready trap to get the monster, from that place, with the base Big chance plus the bait's. Villagers carry logs, posts and water around each biome village. The villager with a shotgun waits for the owner to OK it.)*
 
 ## 2026-12-14 — Round 103 (dodging)
 

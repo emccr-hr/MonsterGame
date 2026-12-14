@@ -48,6 +48,11 @@ import type { MenuData } from './MenuScene';
 import { TUBES } from '../logic/tubes';
 import { drawTubes, slideDown } from '../ui/tubes';
 import { OUTBREAK, outbreakBanner, outbreakSpawn, rollOutbreak } from '../logic/outbreak';
+import { collectTrap, timeLeftWords, trapAt, trapStatus } from '../logic/traps';
+import type { PlacedTrap } from '../logic/game';
+import { drawTraps } from '../ui/traps';
+import { startVillagers } from '../ui/villagers';
+import { MAP_MESSAGE } from './TrapScene';
 
 interface MapSceneData {
   /** Arriving in Ansonville from this biome: stand beside its gate. */
@@ -90,6 +95,8 @@ export class MapScene extends Phaser.Scene {
   private stepsSinceEncounter = 0;
   /** When the map last came back from a battle or menu; the key that closed it is ignored here. */
   private resumedAt = 0;
+  /** Traps set on this map (Round 102). */
+  private trapLayer?: Phaser.GameObjects.Container;
   private nextEvolveCheck = 0;
   private rareBanner?: Phaser.GameObjects.Container;
   /** The last rare spawn banner's words, for the test hook. */
@@ -153,6 +160,11 @@ export class MapScene extends Phaser.Scene {
     if (this.map.tubes?.length) this.startTubes(); // Round 100: cyborgs drop out of tubes
     this.outbreak = '';
     if (this.map.hideout) this.maybeOutbreak(); // Round 101
+    // Villagers walk around every village (Round 102): the biome maps with a trading post.
+    if (this.map.biome && findAll(this.map, 'X').length) startVillagers(this, this.map.rows[0]!.length, (x, y) => isWalkable(kindAt(this.map, { x, y })) && kindAt(this.map, { x, y }) !== 'encounter', T);
+    // Traps (Round 102): drawn now, and again every few seconds so a ready one shows its "!".
+    this.drawMyTraps();
+    this.time.addEvent({ delay: 5000, loop: true, callback: () => this.drawMyTraps() });
     // Weather over the map: snow, leaves, sand, embers... (owner, 2026-12-11)
     startWeather(this, sceneryFor(this.map.biome).weather, { fixed: true, depth: 10 });
 
@@ -175,6 +187,13 @@ export class MapScene extends Phaser.Scene {
       setPlayerPosition(this.map.id, this.tile);
       this.report();
       this.menuTip();
+      this.drawMyTraps();
+      // A line left by an overlay (the trap screen: "Trap set!").
+      const note = this.registry.get(MAP_MESSAGE) as string | undefined;
+      if (note) {
+        this.registry.remove(MAP_MESSAGE);
+        this.showMessage(note);
+      }
     };
     this.events.on('resume', onResume);
     this.events.once('shutdown', () => this.events.off('resume', onResume));
@@ -251,6 +270,7 @@ export class MapScene extends Phaser.Scene {
     kb.on('keydown-ENTER', once(() => this.interact()));
     kb.on('keydown-ESC', () => this.hideMessage());
     kb.on('keydown-M', once(() => this.openMenu()));
+    kb.on('keydown-T', once(() => this.openTrap())); // Round 102: set a trap
 
     if (import.meta.env.DEV) {
       // Debug only: U opens every gate (map parts and the shop arrive in M6).
@@ -280,13 +300,13 @@ export class MapScene extends Phaser.Scene {
   }
 
   /** Pauses the map and opens a screen on top (menu, shop); it resumes the map when it closes. */
-  private openOverlay(key: 'Menu' | 'Shop' | 'Papai' | 'Pen'): void {
+  private openOverlay(key: 'Menu' | 'Shop' | 'Papai' | 'Pen' | 'Trap', extra: Record<string, unknown> = {}): void {
     if (this.paused || this.leaving || this.moving || this.justResumed()) return;
     this.paused = true;
     this.queued = null;
     this.hideMessage();
     this.scene.pause();
-    this.scene.run(key, { map: this.scene.key } satisfies MenuData);
+    this.scene.run(key, { ...extra, map: this.scene.key } satisfies MenuData);
   }
 
   /**
@@ -508,6 +528,9 @@ export class MapScene extends Phaser.Scene {
       case 'school':
         this.atSchool(false);
         return;
+      case 'trading':
+        this.openOverlay('Shop', { stock: 'trading' }); // Round 102: traps and bait
+        return;
       case 'arenaGate': {
         // M6b: the open gate starts Avatar's battle (rules in src/logic/ending.ts).
         const gate = arenaGate(content, getGame());
@@ -522,6 +545,11 @@ export class MapScene extends Phaser.Scene {
 
   private afterStep(kind: TileKind): void {
     const pool = this.wildPool();
+    const trap = trapAt(getGame(), this.map.id, this.tile.x, this.tile.y);
+    if (trap && pool) {
+      this.checkTrap(trap, pool);
+      return;
+    }
     if (kind !== 'encounter' || !pool) return;
     if (!hasNaturalSpawns(content, pool)) return; // the Factory: everything comes out of the tubes (Round 100)
     // The rule is in src/logic (ADR 0002); the scene only supplies the Rng.
@@ -529,6 +557,43 @@ export class MapScene extends Phaser.Scene {
     const step = stepOnEncounterGround(this.stepsSinceEncounter, this.rng, this.walkers ? SURPRISE_ENCOUNTER_RATE : undefined);
     this.stepsSinceEncounter = step.stepsSince;
     if (step.encounter) this.startEncounter(pool);
+  }
+
+  /** T: set a trap where you stand (Round 102). The trap screen says what's missing. */
+  private openTrap(): void {
+    const pool = this.wildPool();
+    const onGrass = kindAt(this.map, this.tile) === 'encounter' && !!pool && hasNaturalSpawns(content, pool);
+    this.openOverlay('Trap', { area: this.map.id, x: this.tile.x, y: this.tile.y, onGrass });
+  }
+
+  /** Walking onto your trap (Round 102): take the monster inside, or hear how long it still needs. */
+  private checkTrap(trap: PlacedTrap, pool: string): void {
+    const now = Date.now();
+    const { ready, msLeft } = trapStatus(trap, now);
+    if (!ready) {
+      this.showMessage(`Your trap is waiting for a monster. Come back in ${timeLeftWords(msLeft)}.`);
+      return;
+    }
+    const before = getGame().team.length;
+    const result = collectTrap(content, getGame(), trap.id, pool, now, this.rng);
+    if (!result.ok) {
+      this.showMessage(result.reason);
+      return;
+    }
+    setGame(result.state);
+    saveGame();
+    playSfx('catch');
+    this.drawMyTraps();
+    const name = content.monsters.find((m) => m.id === result.monster)?.name ?? 'monster';
+    const where = result.state.team.length > before ? 'It joined your team!' : 'It went to your backpack.';
+    this.showMessage(`Your trap caught ${result.big ? 'a BIG' : /^[AEIOU]/.test(name) ? 'an' : 'a'} ${name}! ${where}`);
+    this.report();
+  }
+
+  private drawMyTraps(): void {
+    const g = currentGame();
+    if (!g) return;
+    this.trapLayer = drawTraps(this, this.trapLayer, g.traps.filter((t) => t.area === this.map.id), T, Date.now());
   }
 
   /** Where wild monsters here come from: the biome, or the map's mixed pool (Round 71), or none. */
@@ -734,6 +799,7 @@ export class MapScene extends Phaser.Scene {
       shop: 0x3d7ad6,
       reviver: 0xe05a7a,
       school: 0xc0392b,
+      trading: 0x8a5a32,
       guide: p.ground,
       arena: 0x6b5b95,
       arenaGate: 0x3c2f66,
@@ -745,7 +811,7 @@ export class MapScene extends Phaser.Scene {
       for (let x = 0; x < row.length; x++) {
         const kind = kindOf(row[x] ?? '#') ?? 'wall';
         // Under M8 tree and building sprites the ground shows, not the old placeholder color.
-        const onSprite = (kind === 'blocker' && art.trees) || ((kind === 'shop' || kind === 'reviver' || kind === 'school') && art.buildings);
+        const onSprite = (kind === 'blocker' && art.trees) || ((kind === 'shop' || kind === 'reviver' || kind === 'school' || kind === 'trading') && art.buildings);
         // Ansonville's five biome areas (Round 80): ground, grass, walls and trees take the nearest gate's colors.
         const zp = this.map.zoned ? paletteAt(this.map, x, y) : p;
         const tileColors = zp === p ? colors : { ...colors, wall: zp.wall, ground: zp.ground, encounter: zp.encounter, blocker: zp.blocker, guide: zp.ground };
@@ -769,6 +835,7 @@ export class MapScene extends Phaser.Scene {
     for (const t of findAll(this.map, '$')) under(t, 'Shop');
     for (const t of findAll(this.map, 'R')) under(t, 'Heal');
     for (const t of findAll(this.map, 'S')) under(t, 'School');
+    for (const t of findAll(this.map, 'X')) under(t, 'Trading');
     for (const t of findAll(this.map, 'P')) label(t, 'Pen', 11).setY(t.y * T + T + 6);
     // The town's name over its square (Round 90), centered above the Shop and Reviver.
     const shop = findAll(this.map, '$')[0];
@@ -902,6 +969,7 @@ export class MapScene extends Phaser.Scene {
       wild: this.walkers?.list() ?? [],
       rareBanner: this.rareText,
       outbreak: this.outbreak,
+      traps: currentGame()?.traps.filter((t) => t.area === this.map.id).map((t) => ({ ...t })) ?? [],
     });
   }
 }

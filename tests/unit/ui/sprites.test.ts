@@ -112,7 +112,7 @@ describe('the sprite files', () => {
   });
 
   it('the player and Papai have full-size and map sprites', () => {
-    for (const id of ['player', 'player-map', 'papai', 'papai-map']) expect(characters[id], id).toBeDefined();
+    for (const id of ['player', 'player-map', 'papai', 'papai-map', 'villager-logs', 'villager-posts', 'villager-water']) expect(characters[id], id).toBeDefined();
   });
 });
 

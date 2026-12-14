@@ -10,6 +10,16 @@ export interface Pin {
   y: number;
 }
 
+/** A trap on the map (designer, Round 102): where, which bait, and when a monster will be in it (ms since 1970). */
+export interface PlacedTrap {
+  id: number;
+  area: string;
+  x: number;
+  y: number;
+  bait: string;
+  readyAt: number;
+}
+
 export interface GameState {
   gems: number;
   /** Item id → how many. Cages, potions, snacks, unplaced teleport pins. */
@@ -42,6 +52,8 @@ export interface GameState {
   pen: MonsterInstance[];
   /** Biomes whose master the player is (Round 98): bought at that biome's school. */
   masters: string[];
+  /** Traps set on the map (Round 102). */
+  traps: PlacedTrap[];
 }
 
 export type Result<T> = { ok: true; state: T } | { ok: false; reason: string };
@@ -76,6 +88,7 @@ export function newGame(content: Content, firstBiome: string, rngState: number):
     riding: null,
     pen: [],
     masters: [],
+    traps: [],
   };
 }
 

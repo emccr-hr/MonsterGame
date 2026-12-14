@@ -110,6 +110,14 @@ The designer wants to add **as many monsters as he wants** and still give each a
 - A banner says "⚠ OUTBREAK! LOTS OF BUSHTAILS! ⚠ They're hiding in the Hollow Log!". They walk out of the hideout's door, up to **6** out at once, **12** in all per visit. Level and Big chance are the usual ones.
 - Rules: `src/logic/outbreak.ts` (`OUTBREAK`, `HIDEOUTS`, `rollOutbreak`, `outbreakSpawn`, `outbreakBanner`).
 
+## Trading post, traps and bait (designer, Round 102)
+- Every village (each biome's town, Gear Town too) has a **Trading Post** next to the shop. It sells traps and bait; the shop doesn't.
+- **Trap**: 10 gems. **Bait**: Berry 1 gem; Cockroach 5 gems (+5% Big); Steak 20 gems (+20% Big, 30% quicker); Buffet 50 gems (+50% Big, 50% quicker).
+- Stand on grass where wild monsters live and press **T**, then pick a bait. The trap and bait are used up. Not in the Factory (its monsters come out of the tubes). At most **3** traps at once (ours).
+- A Berry trap takes **3 minutes** of real time (ours), even with the game closed. Steak: about 2 minutes 6 seconds; Buffet: 1 minute 30 seconds. A ready trap shows a bouncing **!**.
+- Walk onto a ready trap: a monster from that place is in it and joins you (team if there's room, else the backpack). Big chance = the usual Big chance + the bait's bonus. Its level is like a wild one's.
+- **Villagers** walk around every biome village carrying logs, fence posts and water buckets. They don't block you.
+
 ## Dodge (designer, Round 103)
 - Every monster can **Dodge** (battle menu, next to Fight). It uses the turn and gets ready to dodge the **next attack** that turn.
 - A normal monster **always** dodges. A **Big** monster dodges **half the time** (`rules.dodge.bigChance`).

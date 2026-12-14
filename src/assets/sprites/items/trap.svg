@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <!-- Trap (Round 102): a little wooden box trap with its door propped open on a stick -->
+  <g stroke="#3a2410" stroke-width="1.2" stroke-linejoin="round">
+    <path d="M3 12 L15 12 L15 20 L3 20 Z" fill="#b07a48"/>
+    <path d="M3 12 L7 9 L19 9 L15 12 Z" fill="#c98f5a"/>
+    <path d="M15 12 L19 9 L19 17 L15 20 Z" fill="#8a5a32"/>
+    <path d="M6 14 v4 M9 14 v4 M12 14 v4" stroke="#6a4224"/>
+    <path d="M15 12 L22 6 L22 13 L15 20" fill="#9a6a3a" opacity=".85"/>
+    <path d="M19 16 L21 7" stroke="#5a3a1a" stroke-width="1.4"/>
+  </g>
+</svg>
