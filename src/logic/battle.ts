@@ -25,6 +25,8 @@ export interface Combatant {
   digging: boolean;
   /** Hiding in its shell (Shell, Round 86): the next attack on it does nothing. */
   shelled: boolean;
+  /** Ready to dodge the next attack this turn (Dodge, Round 103). */
+  dodging?: boolean;
 }
 
 export interface Side {
@@ -56,13 +58,19 @@ export type Action =
   | { kind: 'switch'; to: number }
   | { kind: 'item'; item: string; target: number }
   | { kind: 'cage' }
-  | { kind: 'run' };
+  | { kind: 'run' }
+  /** Dodge (designer, Round 103): use the turn to get ready to dodge the next attack. */
+  | { kind: 'dodge' };
 
-export type MissReason = 'shell' | 'underground' | 'slippery' | 'colony' | 'lavaSkin' | 'immune';
+export type MissReason = 'shell' | 'underground' | 'slippery' | 'colony' | 'lavaSkin' | 'immune' | 'dodged';
 export type SkipReason = 'frozen' | 'sleeping' | 'cute';
 
 export type BattleEvent =
   | { type: 'move'; side: SideId; move: string }
+  /** Got ready to dodge (Round 103). */
+  | { type: 'dodge'; side: SideId }
+  /** Tried to dodge but a never-miss move or a Big body got in the way (Round 103). */
+  | { type: 'dodgeFailed'; side: SideId; reason: 'alwaysHits' | 'big' }
   | { type: 'damage'; side: SideId; amount: number; hp: number }
   | { type: 'miss'; side: SideId; reason: MissReason }
   | { type: 'heal'; side: SideId; index: number; amount: number; hp: number }
@@ -156,6 +164,8 @@ export function invalidReason(content: Content, s: BattleState, a: Action): stri
     }
     case 'run':
       return s.kind === 'wild' ? null : "You can't run from Avatar!";
+    case 'dodge':
+      return me ? null : 'You have no monster to dodge with yet. Throw a cage!';
   }
 }
 
@@ -297,6 +307,16 @@ class Turn {
       foe.shelled = false;
       this.events.push({ type: 'miss', side: foeId, reason: 'shell' });
       return;
+    }
+    if (foe.dodging) {
+      // Dodge (Round 103): it jumps out of the way, unless the move never misses, or a Big one is too slow (half the time).
+      foe.dodging = false;
+      if (has(mv, 'alwaysHits')) this.events.push({ type: 'dodgeFailed', side: foeId, reason: 'alwaysHits' });
+      else if (foe.m.big && !this.rng.chance(this.content.rules.dodge.bigChance)) this.events.push({ type: 'dodgeFailed', side: foeId, reason: 'big' });
+      else {
+        this.events.push({ type: 'miss', side: foeId, reason: 'dodged' });
+        return;
+      }
     }
     const miss = this.missReason(me, foe, mv);
     if (miss) {
@@ -471,19 +491,34 @@ export function resolveTurn(content: Content, state: BattleState, action: Action
     case 'move':
       playerMove = action.move;
       break;
+    case 'dodge':
+      activeOf(s.player)!.dodging = true;
+      t.events.push({ type: 'dodge', side: 'player' });
+      break;
   }
 
   // The enemy only attacks if there's a monster to attack (not during the very first catch).
-  const enemyMove = activeOf(s.player) ? chooseEnemyMove(content, s, rng) : null;
+  // Sometimes, when you attack, it gets ready to dodge instead (Round 103).
+  let enemyMove = activeOf(s.player) ? chooseEnemyMove(content, s, rng) : null;
+  const foe = activeOf(s.enemy)!;
+  if (playerMove && enemyMove && !foe.digging && rng.chance(content.rules.dodge.enemyChance)) {
+    enemyMove = null;
+    foe.dodging = true;
+    t.events.push({ type: 'dodge', side: 'enemy' });
+  }
   if (playerMove && enemyMove) {
     const first: [SideId, string][] = playerGoesFirst(content, s, rng)
       ? [['player', playerMove], ['enemy', enemyMove]]
       : [['enemy', enemyMove], ['player', playerMove]];
     for (const [id, mv] of first) t.useMove(id, mv);
+  } else if (playerMove) {
+    t.useMove('player', playerMove); // the enemy is dodging instead (Round 103)
   } else if (enemyMove) {
     t.useMove('enemy', enemyMove);
   }
 
+  // A dodge only lasts for the turn it was used.
+  for (const c of [activeOf(s.player), activeOf(s.enemy)]) if (c) c.dodging = false;
   t.endOfTurn();
   t.checkFaints();
   s.turn++;

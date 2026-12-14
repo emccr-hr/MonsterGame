@@ -13,11 +13,11 @@ describe('battle menus', () => {
     expect(mainMenu(s)[0]!.pick).toEqual({ kind: 'cage' });
   });
 
-  it('with a team: Fight, Cage, Bag, Switch, Run; Avatar has no Cage or Run', () => {
+  it('with a team: Fight, Dodge, Cage, Bag, Switch, Run; Avatar has no Cage or Run', () => {
     const wild = startBattle('wild', [mon(content, 'yeti', 5)], mon(content, 'yeti', 3), bag);
-    expect(mainMenu(wild).map((c) => c.label)).toEqual(['Fight', 'Cage (5)', 'Bag', 'Switch', 'Run']);
+    expect(mainMenu(wild).map((c) => c.label)).toEqual(['Fight', 'Dodge', 'Cage (5)', 'Bag', 'Switch', 'Run']);
     const boss = startBattle('boss', [mon(content, 'yeti', 5)], mon(content, 'avatar', 30), bag);
-    expect(mainMenu(boss).map((c) => c.label)).toEqual(['Fight', 'Bag', 'Switch']);
+    expect(mainMenu(boss).map((c) => c.label)).toEqual(['Fight', 'Dodge', 'Bag', 'Switch']);
   });
 
   it('lists moves, usable items and awake teammates', () => {

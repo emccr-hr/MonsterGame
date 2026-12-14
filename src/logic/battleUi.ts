@@ -22,7 +22,7 @@ export function mainMenu(s: BattleState): MenuChoice[] {
     if (s.player.team.length > 0) choices.push({ label: 'Run', pick: { kind: 'run' } });
     return choices;
   }
-  const choices: MenuChoice[] = [{ label: 'Fight', pick: { kind: 'fight' } }];
+  const choices: MenuChoice[] = [{ label: 'Fight', pick: { kind: 'fight' } }, { label: 'Dodge', pick: { kind: 'dodge' } }];
   if (s.kind === 'wild') choices.push({ label: `Cage (${s.bag.cage ?? 0})`, pick: { kind: 'cage' } });
   choices.push({ label: 'Bag', pick: { kind: 'bag' } }, { label: 'Switch', pick: { kind: 'team' } });
   if (s.kind === 'wild') choices.push({ label: 'Run', pick: { kind: 'run' } });
@@ -110,6 +110,8 @@ export function eventText(content: Content, s: BattleState, e: BattleEvent): str
           return `${who(e.side)}'s ${(abilityName(content, s, e.side) ?? 'lava skin').toLowerCase()} blocked it!`;
         case 'immune':
           return `It didn't work on ${sideName(content, s, e.side)}!`;
+        case 'dodged':
+          return `${who(e.side)} dodged it!`;
       }
       return null;
     case 'heal':
@@ -127,6 +129,10 @@ export function eventText(content: Content, s: BattleState, e: BattleEvent): str
         if (!name || name === 'Cute') return `${who(e.side)} can't attack something so cute!`;
         return `${who(e.side)} won't attack! ${capital(sideName(content, s, other(e.side)))}'s ${name} stopped it.`;
       }
+    case 'dodge':
+      return `${who(e.side)} gets ready to dodge!`;
+    case 'dodgeFailed':
+      return e.reason === 'alwaysHits' ? `${who(e.side)} tried to dodge, but that move never misses!` : `${who(e.side)} is too big to dodge this time!`;
     case 'dig':
       return `${who(e.side)} dug underground!`;
     case 'shell':

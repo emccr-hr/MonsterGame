@@ -375,7 +375,14 @@ export class BattleScene extends Phaser.Scene {
           const at = this.spotOf(e.side);
           playSfx('miss');
           // Dodges (Slippery, dug underground) hop aside; blocks (Lava Skin, immune, red ants) just shimmer.
-          dodge(this, e.side === 'enemy' ? this.enemySprite : this.playerSprite, at.x, at.y, e.reason !== 'slippery' && e.reason !== 'underground');
+          dodge(this, e.side === 'enemy' ? this.enemySprite : this.playerSprite, at.x, at.y, e.reason !== 'slippery' && e.reason !== 'underground' && e.reason !== 'dodged');
+        };
+      case 'dodge':
+        return () => {
+          // Dodge (Round 103): crouches, ready to jump aside.
+          const sprite = e.side === 'enemy' ? this.enemySprite : this.playerSprite;
+          if (sprite) this.tweens.add({ targets: sprite, scaleY: sprite.scaleY * 0.85, duration: 140, yoyo: true, repeat: 1 });
+          playSfx('miss');
         };
       case 'switch':
         return () => this.refreshSide('player');

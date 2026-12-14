@@ -44,5 +44,9 @@
   "school": {
     "price": 100,
     "masterBoost": 0.2
+  },
+  "dodge": {
+    "bigChance": 0.5,
+    "enemyChance": 0.15
   }
 }

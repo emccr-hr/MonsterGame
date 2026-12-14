@@ -19,7 +19,10 @@ import { mon, realContent, scriptedRng } from '../helpers';
 const YES = () => scriptedRng([], 0);
 const NO = () => scriptedRng([], 0.999);
 
-const content = realContent();
+// Wild monsters dodging now and then (Round 103) is switched off here, so the scripted dice below test
+// one rule at a time; the Dodge tests at the bottom use the real chance.
+const real = realContent();
+const content = { ...real, rules: { ...real.rules, dodge: { ...real.rules.dodge, enemyChance: 0 } } };
 const bag = { cage: 10, potion: 2, 'wake-up-snack': 1 };
 
 function battle(player: MonsterInstance[], enemy: MonsterInstance, kind: 'wild' | 'boss' = 'wild'): BattleState {
@@ -680,5 +683,46 @@ describe('Grave Power (Round 99): Tombstone and Grim Reaper', () => {
     expect(by('tombstone').evolvesTo).toEqual({ monster: 'grim-reaper', level: 30 });
     expect(by('cyborg-tombstone').cyborgOf).toBe('tombstone');
     expect(by('cyborg-grim-reaper').ability).toBe('grave-power');
+  });
+});
+
+describe('Dodge (Round 103)', () => {
+  const firstHit = (events: BattleEvent[], side: 'player' | 'enemy') => events.find((e) => e.type === 'damage' && e.side === side);
+
+  it('a normal monster always dodges the next attack, and the turn passes', () => {
+    const s = battle([mon(content, 'yeti', 10)], mon(content, 'dumble', 10, { moves: ['bounce-attack'] }));
+    const { state, events } = turn(s, { kind: 'dodge' }, YES());
+    expect(ofType(events, 'dodge')).toEqual([{ type: 'dodge', side: 'player' }]);
+    expect(ofType(events, 'miss')).toEqual([{ type: 'miss', side: 'player', reason: 'dodged' }]);
+    expect(firstHit(events, 'player')).toBeUndefined();
+    expect(state.player.team[0]!.dodging).toBe(false); // only for that turn
+  });
+
+  it('a Big monster dodges only half the time', () => {
+    const big = () => battle([mon(content, 'yeti', 10, { big: true })], mon(content, 'dumble', 10, { moves: ['bounce-attack'] }));
+    expect(ofType(turn(big(), { kind: 'dodge' }, YES()).events, 'miss')).toHaveLength(1);
+    const unlucky = turn(big(), { kind: 'dodge' }, NO()).events;
+    expect(ofType(unlucky, 'dodgeFailed')).toEqual([{ type: 'dodgeFailed', side: 'player', reason: 'big' }]);
+    expect(firstHit(unlucky, 'player')).toBeDefined();
+  });
+
+  it('a move that never misses can not be dodged', () => {
+    const s = battle([mon(content, 'yeti', 10)], mon(content, 'dumble', 10, { moves: ['hit'] }));
+    const { events } = turn(s, { kind: 'dodge' }, YES());
+    expect(ofType(events, 'dodgeFailed')).toEqual([{ type: 'dodgeFailed', side: 'player', reason: 'alwaysHits' }]);
+    expect(firstHit(events, 'player')).toBeDefined();
+  });
+
+  it('wild monsters sometimes dodge your attack instead of attacking', () => {
+    const s = startBattle('wild', [mon(real, 'yeti', 10, { moves: ['bite'] })], mon(real, 'blobbin', 10, { moves: ['goop-throw'] }), bag);
+    const { events } = resolveTurn(real, s, use('bite'), YES());
+    expect(ofType(events, 'dodge')).toEqual([{ type: 'dodge', side: 'enemy' }]);
+    expect(ofType(events, 'miss')).toEqual([{ type: 'miss', side: 'enemy', reason: 'dodged' }]);
+    expect(ofType(events, 'move').map((e) => e.side)).toEqual(['player']);
+  });
+
+  it('some attacks never miss (Round 103 picks)', () => {
+    const never = real.moves.filter((m) => m.power !== 'none' && m.effects.some((e) => e.kind === 'alwaysHits'));
+    expect(never.length).toBeGreaterThanOrEqual(12);
   });
 });

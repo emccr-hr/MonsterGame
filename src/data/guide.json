@@ -175,6 +175,14 @@
       ]
     },
     {
+      "id": "dodge",
+      "question": "How do I dodge?",
+      "answer": "In a battle, pick Dodge. Your monster gets ready and jumps out of the way of the next attack! A Big monster only dodges half the time. Some attacks never miss, like Hit and Stalk, so you can't dodge those.",
+      "covers": [
+        "rule:dodge"
+      ]
+    },
+    {
       "id": "riding",
       "question": "Can I ride my monsters?",
       "answer": "Yes, a Big one (with a star) or a grown dragon! Press M, pick Team and Backpack, pick it and press R (or click Ride). You sit on its back and go twice as fast. Big Beach monsters and the Water Dragon swim! Press R again to get off.",
