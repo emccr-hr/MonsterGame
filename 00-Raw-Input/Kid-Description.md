@@ -586,3 +586,15 @@ His answers to two follow-up questions:
 > I also want there to be outbreaks, where there's kind of like a bunch of the same type of monster, and they have a little hideout inside of a structure unique to their biome.
 
 *(note: the hideouts are ours: a Hollow Log (Forest), a Shipwreck (Beach), Old Ruins (Desert), an Igloo (Snowy) and a Lava Cave (Volcano); the Factory has none because its monsters come out of the tubes. How often (3 in 10 visits) and how many (6 at a time, 12 in all) are ours too.)*
+
+## 2026-12-14 — Round 102 (villagers, trading post, traps and bait)
+
+> In the villages, I want to be People. There's a trading post. People walk around. They carry around logs. Others carry posts. Others carry water. Carry around shotgun. I want to be a trading post. Where you can trade money for traps that you can set up in some places and bait for the traps. I want there to be 4 different tiers. I want the trap to cost 10 gems. The first tier will be a berry. It will cost 1 gem. The second tier will be a cockroach. It will cost 5 gems. It increases the chance of a big by 5%. The third tier will be steak. It will cost 20 gems. It will increase the chance of a big by 20% and it will make it $30% quicker. For the fourth tier, I want it to be a buffet. I want to increase the chance of a big by 50%. And I want it to be quicker by 50% too. And it will cost 50 gems.
+
+*(note: recorded now, built in the next PR. "$30%" read as 30%. The villager with a shotgun waits for the owner to OK it.)*
+
+## 2026-12-14 — Round 103 (dodging)
+
+> I want to make it so that every single magic monster has a dodge thing, so it can dodge the attack next. If it's a big monster, then it has a 50-50% chance of it dodging. Some monsters will have a 100% hit rate. So you cannot dodge a 100% hit rate object. Attack. Choose random attacks to give the 100% hit rate to.
+
+*(note: built as a Dodge choice in the battle menu: it uses your turn and dodges the next attack; a normal monster always dodges, a Big one half the time. Wild monsters sometimes dodge too (ours: 15% of turns when you attack). "100% hit rate" read as attacks that never miss; 12 attacks were picked at random: Scratch, Triple Flame, Freeze, Flicker Flash, Wax Drip, Ice Slap, Icicle Claw, Fire Breath, Pinch, Ash Cloud, Bubble Blast, Volcano Burst. Hit and Stalk already never missed.)*

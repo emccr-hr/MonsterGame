@@ -24,16 +24,24 @@
     "name": "Scratch",
     "element": null,
     "power": "low-medium",
-    "description": "Scratches with its claws.",
-    "effects": []
+    "description": "Scratches with its claws. It never misses.",
+    "effects": [
+      {
+        "kind": "alwaysHits"
+      }
+    ]
   },
   {
     "id": "pinch",
     "name": "Pinch",
     "element": null,
     "power": "low-medium",
-    "description": "A quick pinch.",
-    "effects": []
+    "description": "A quick pinch. It never misses.",
+    "effects": [
+      {
+        "kind": "alwaysHits"
+      }
+    ]
   },
   {
     "id": "peck",
@@ -133,8 +141,12 @@
     "name": "Ash Cloud",
     "element": "fire",
     "power": "medium",
-    "description": "Blows a cloud of hot ash.",
-    "effects": []
+    "description": "Blows a cloud of hot ash. It never misses.",
+    "effects": [
+      {
+        "kind": "alwaysHits"
+      }
+    ]
   },
   {
     "id": "splash",
@@ -149,8 +161,12 @@
     "name": "Bubble Blast",
     "element": "water",
     "power": "low-medium",
-    "description": "Shoots a stream of bubbles.",
-    "effects": []
+    "description": "Shoots a stream of bubbles. It never misses.",
+    "effects": [
+      {
+        "kind": "alwaysHits"
+      }
+    ]
   },
   {
     "id": "dig",
@@ -185,11 +201,14 @@
     "name": "Freeze",
     "element": "ice",
     "power": "medium",
-    "description": "An icy blast. It might freeze the other monster for a turn.",
+    "description": "An icy blast. It might freeze the other monster for a turn. It never misses.",
     "effects": [
       {
         "kind": "freeze",
         "chance": 0.25
+      },
+      {
+        "kind": "alwaysHits"
       }
     ]
   },
@@ -206,8 +225,12 @@
     "name": "Ice Slap",
     "element": "ice",
     "power": "medium-high",
-    "description": "Slaps with an icy flipper.",
-    "effects": []
+    "description": "Slaps with an icy flipper. It never misses.",
+    "effects": [
+      {
+        "kind": "alwaysHits"
+      }
+    ]
   },
   {
     "id": "acorn-toss",
@@ -300,8 +323,12 @@
     "name": "Icicle Claw",
     "element": "ice",
     "power": "medium-high",
-    "description": "Slashes with icy claws.",
-    "effects": []
+    "description": "Slashes with icy claws. It never misses.",
+    "effects": [
+      {
+        "kind": "alwaysHits"
+      }
+    ]
   },
   {
     "id": "magma-slam",
@@ -484,8 +511,12 @@
     "name": "Flicker Flash",
     "element": "fire",
     "power": "low-medium",
-    "description": "A quick flash of flame.",
-    "effects": []
+    "description": "A quick flash of flame. It never misses.",
+    "effects": [
+      {
+        "kind": "alwaysHits"
+      }
+    ]
   },
   {
     "id": "glow-bonk",
@@ -888,11 +919,14 @@
     "name": "Wax Drip",
     "element": "fire",
     "power": "low-medium",
-    "description": "Drips hot wax. Can burn.",
+    "description": "Drips hot wax. Can burn. It never misses.",
     "effects": [
       {
         "kind": "burn",
         "turns": 2
+      },
+      {
+        "kind": "alwaysHits"
       }
     ]
   },
@@ -917,8 +951,12 @@
     "name": "Triple Flame",
     "element": "fire",
     "power": "high",
-    "description": "All three flames shoot at once.",
-    "effects": []
+    "description": "All three flames shoot at once. It never misses.",
+    "effects": [
+      {
+        "kind": "alwaysHits"
+      }
+    ]
   },
   {
     "id": "smoke-puff",
@@ -946,8 +984,12 @@
     "name": "Volcano Burst",
     "element": "fire",
     "power": "high",
-    "description": "Its top blows off in a giant burst of lava.",
-    "effects": []
+    "description": "Its top blows off in a giant burst of lava. It never misses.",
+    "effects": [
+      {
+        "kind": "alwaysHits"
+      }
+    ]
   },
   {
     "id": "magma-fist",
@@ -1100,11 +1142,14 @@
     "name": "Fire Breath",
     "element": "fire",
     "power": "medium-high",
-    "description": "Breathes hot fire that can burn.",
+    "description": "Breathes hot fire that can burn. It never misses.",
     "effects": [
       {
         "kind": "burn",
         "turns": 2
+      },
+      {
+        "kind": "alwaysHits"
       }
     ]
   },

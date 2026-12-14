@@ -109,3 +109,9 @@ The designer wants to add **as many monsters as he wants** and still give each a
 - When you walk into a biome there is a **3 in 10** chance of an **outbreak**: lots of one kind of monster (one of that biome's ordinary first forms; no dragons or cyborgs).
 - A banner says "⚠ OUTBREAK! LOTS OF BUSHTAILS! ⚠ They're hiding in the Hollow Log!". They walk out of the hideout's door, up to **6** out at once, **12** in all per visit. Level and Big chance are the usual ones.
 - Rules: `src/logic/outbreak.ts` (`OUTBREAK`, `HIDEOUTS`, `rollOutbreak`, `outbreakSpawn`, `outbreakBanner`).
+
+## Dodge (designer, Round 103)
+- Every monster can **Dodge** (battle menu, next to Fight). It uses the turn and gets ready to dodge the **next attack** that turn.
+- A normal monster **always** dodges. A **Big** monster dodges **half the time** (`rules.dodge.bigChance`).
+- Attacks that **never miss** can't be dodged: Hit, Stalk, and 12 picked at random in Round 103: Scratch, Triple Flame, Freeze, Flicker Flash, Wax Drip, Ice Slap, Icicle Claw, Fire Breath, Pinch, Ash Cloud, Bubble Blast, Volcano Burst.
+- Wild monsters (and Avatar) sometimes dodge instead of attacking when you attack: 15% of turns (`rules.dodge.enemyChance`, ours).

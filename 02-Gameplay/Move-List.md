@@ -165,6 +165,9 @@ Build each move **once** and give it to any monster that knows it. Element tags:
 | Haunt | | Damage + heals half the damage done | Low–Medium | Grim Reaper |
 | Stalk | | Damage, never misses | Medium | Grim Reaper |
 
+### Never miss (Round 103)
+Picked at random (the designer asked for random ones): Scratch, Triple Flame, Freeze, Flicker Flash, Wax Drip, Ice Slap, Icicle Claw, Fire Breath, Pinch, Ash Cloud, Bubble Blast, Volcano Burst. They can't be dodged. Hit and Stalk already never missed.
+
 ## Abilities in use
 | Ability | Effect | Monsters |
 |---|---|---|

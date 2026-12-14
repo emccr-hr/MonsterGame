@@ -187,6 +187,8 @@ export const rules = z.object({
   pen: z.object({ size: z.number().int().positive(), xpPerMinutePerLevel: z.number().nonnegative() }),
   /** A school in every biome town but the Factory (Round 98): pay `price` gems to become that biome's master; its monsters hit `masterBoost` harder. */
   school: z.object({ price: z.number().int().nonnegative(), masterBoost: z.number().nonnegative() }),
+  /** Dodge (designer, Round 103): a Big monster dodges this often (others always); how often a wild monster dodges instead of attacking. */
+  dodge: z.object({ bigChance: fraction, enemyChance: fraction }),
 });
 
 export const guideTip = z.object({ id, screen: z.string().min(1), text: z.string().min(1).max(140) });
