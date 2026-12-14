@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 60" width="90" height="60">
+  <!-- Volcano hideout (Round 101): a rocky lava cave with a glowing mouth -->
+  <g stroke="#1a0a0a" stroke-width="2.5" stroke-linejoin="round">
+    <ellipse cx="45" cy="56" rx="42" ry="4" fill="#000" opacity=".25" stroke="none"/>
+    <path d="M4 56 L12 30 L26 14 L44 8 L62 12 L78 26 L86 56 Z" fill="#4a2a26"/>
+    <path d="M20 26 L30 22 M60 18 L70 26 M14 44 L22 40 M70 42 L78 46" stroke="#2a1414" stroke-width="2"/>
+    <path d="M28 56 Q28 30 45 28 Q62 30 62 56 Z" fill="#ff6a1a"/>
+    <path d="M33 56 Q33 36 45 34 Q57 36 57 56 Z" fill="#1a0806"/>
+    <path d="M60 10 Q64 4 70 6" fill="none" stroke="#ff7a1a" stroke-width="2"/>
+  </g>
+  <circle cx="42" cy="46" r="1.6" fill="#ff4a1a"/><circle cx="48" cy="46" r="1.6" fill="#ff4a1a"/>
+</svg>

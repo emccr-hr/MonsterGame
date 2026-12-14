@@ -580,3 +580,9 @@ His answers to two follow-up questions:
 > Want there to be tubes coming out of the factory part. Going everywhere around Ansonville, and then they drop down a cyborg sometimes. I want them to stop spawning naturally and only drop out of the tubes. I want them to come out of the tubes a tube for every single batch. grass I want to be a tube for every single batch of grass.
 
 *(note: "batch of grass" read as each patch of grass. "The factory part" read as the Factory's corner of Ansonville by its gate. Cyborgs no longer appear on their own anywhere, not even as hidden surprises. The Factory map's grass patches get tubes too, or the Factory would have no monsters; its Metal Dragon Egg drops from the tubes as well.)*
+
+## 2026-12-14 — Round 101 (outbreaks)
+
+> I also want there to be outbreaks, where there's kind of like a bunch of the same type of monster, and they have a little hideout inside of a structure unique to their biome.
+
+*(note: the hideouts are ours: a Hollow Log (Forest), a Shipwreck (Beach), Old Ruins (Desert), an Igloo (Snowy) and a Lava Cave (Volcano); the Factory has none because its monsters come out of the tubes. How often (3 in 10 visits) and how many (6 at a time, 12 in all) are ours too.)*

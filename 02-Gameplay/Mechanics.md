@@ -103,3 +103,9 @@ The designer wants to add **as many monsters as he wants** and still give each a
 - **Ansonville:** a machine on the wall by the Factory gate sends a tube to **every grass patch** in town (6 tubes). Every 15–30 seconds, while fewer than 2 tube cyborgs are out, a glowing capsule slides down a random tube and a cyborg drops into that patch.
 - **The Factory map:** a tube hangs over **every grass patch**. Everything there comes out of the tubes (every cyborg and the Metal Dragon Egg, with their usual chances), every 3–6 seconds until the map is full. A few are already out when you arrive.
 - Rules: `src/logic/tubes.ts` (`TUBES`, `grassPatches`, `tubesOverPatches`) and `tubeTable`/`rollTubeSpawn`/`hasNaturalSpawns` in `src/logic/spawning.ts`.
+
+## Outbreaks (designer, Round 101)
+- Every biome but the Factory has a **hideout** by the pond, above a big grass patch: a Hollow Log (Forest), a Shipwreck (Beach), Old Ruins (Desert), an Igloo (Snowy), a Lava Cave (Volcano).
+- When you walk into a biome there is a **3 in 10** chance of an **outbreak**: lots of one kind of monster (one of that biome's ordinary first forms; no dragons or cyborgs).
+- A banner says "⚠ OUTBREAK! LOTS OF BUSHTAILS! ⚠ They're hiding in the Hollow Log!". They walk out of the hideout's door, up to **6** out at once, **12** in all per visit. Level and Big chance are the usual ones.
+- Rules: `src/logic/outbreak.ts` (`OUTBREAK`, `HIDEOUTS`, `rollOutbreak`, `outbreakSpawn`, `outbreakBanner`).

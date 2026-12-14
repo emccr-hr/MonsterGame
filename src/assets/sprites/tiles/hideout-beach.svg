@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 60" width="90" height="60">
+  <!-- Beach hideout (Round 101): a little shipwreck stuck in the sand, with a hole in its side -->
+  <g stroke="#2a1a10" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="45" cy="56" rx="40" ry="4" fill="#c8a860" stroke="none"/>
+    <path d="M44 34 L46 4" stroke="#6a4224" stroke-width="4"/>
+    <path d="M46 6 L66 14 L46 22 Z" fill="#f3ead8"/>
+    <path d="M58 6 L60 1" stroke="#6a4224" stroke-width="2"/>
+    <path d="M6 30 L84 26 L76 54 L14 56 Z" fill="#8a5a32"/>
+    <path d="M10 38 L80 34 M12 46 L78 43" fill="none" stroke="#6a4224" stroke-width="2"/>
+    <path d="M36 54 Q34 40 45 38 Q56 40 54 54 Z" fill="#1a1008"/>
+    <path d="M8 30 L84 26" stroke="#c0392b" stroke-width="3"/>
+    <circle cx="70" cy="36" r="3.5" fill="#bfe6ff"/>
+  </g>
+  <circle cx="42" cy="47" r="1.6" fill="#ffe066"/><circle cx="48" cy="47" r="1.6" fill="#ffe066"/>
+</svg>

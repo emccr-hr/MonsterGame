@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 60" width="90" height="60">
+  <!-- Desert hideout (Round 101): old sandstone ruins, a small step pyramid with a dark doorway -->
+  <g stroke="#5a3a14" stroke-width="2.5" stroke-linejoin="round">
+    <ellipse cx="45" cy="56" rx="42" ry="4" fill="#000" opacity=".15" stroke="none"/>
+    <path d="M6 56 H84 V46 H6 Z" fill="#d9a24e"/>
+    <path d="M14 46 H76 V34 H14 Z" fill="#e0b060"/>
+    <path d="M24 34 H66 V22 H24 Z" fill="#e8c070"/>
+    <path d="M34 22 H56 V12 H34 Z" fill="#f0cc80"/>
+    <path d="M37 56 V42 Q45 34 53 42 V56 Z" fill="#1a1008"/>
+    <path d="M18 52 h8 M64 52 h8 M28 40 h6 M58 40 h6 M30 28 h5 M56 28 h5" stroke="#b5782a" stroke-width="2"/>
+    <path d="M76 46 L84 40 L84 46" fill="#c98f3a"/>
+  </g>
+  <circle cx="42" cy="47" r="1.6" fill="#ffe066"/><circle cx="48" cy="47" r="1.6" fill="#ffe066"/>
+</svg>
