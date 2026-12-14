@@ -75,19 +75,25 @@ export class WildWalkers {
    * A cyborg drops out of a tube (Round 100): it lands on the free grass tile nearest the nozzle
    * (at most 3 steps away) with a little bounce. Returns it, or null when there's no room.
    */
-  drop(spawn: Spawn, near: Tile): Walker | null {
+  drop(spawn: Spawn, near: Tile, how: { radius?: number; emergeFrom?: { x: number; y: number } } = {}): Walker | null {
     const taken = [...this.shown.map((w) => w.tile), ...this.opts.playerTiles()];
     const dist = (t: Tile) => Math.abs(t.x - near.x) + Math.abs(t.y - near.y);
-    const tile = this.opts.ground
-      .filter((g) => dist(g) <= 3 && !taken.some((u) => sameTile(u, g)))
-      .sort((a, b) => dist(a) - dist(b))[0];
+    const free = this.opts.ground.filter((g) => dist(g) <= (how.radius ?? 3) && !taken.some((u) => sameTile(u, g)));
+    // Out of a tube: the tile nearest the nozzle. Out of a hideout (Round 101): anywhere close by.
+    const tile = how.emergeFrom ? free[this.opts.rng.int(0, free.length - 1)] : free.sort((a, b) => dist(a) - dist(b))[0];
     if (!tile) return null;
     const shown = this.show({ id: this.nextId++, spawn, tile: { ...tile } });
     const T = this.opts.tileSize;
-    const land = shown.sprite.y;
-    shown.sprite.setAlpha(1).setY(land - T * 1.2);
+    const land = { x: shown.sprite.x, y: shown.sprite.y };
     this.scene.tweens.killTweensOf(shown.sprite);
-    this.scene.tweens.add({ targets: shown.sprite, y: land, duration: 420, ease: 'Bounce.easeOut' });
+    if (how.emergeFrom) {
+      // Walks out of the hideout's door, growing from small (it was inside).
+      shown.sprite.setAlpha(1).setPosition(how.emergeFrom.x, how.emergeFrom.y).setScale(0.4);
+      this.scene.tweens.add({ targets: shown.sprite, x: land.x, y: land.y, scaleX: 1, scaleY: 1, duration: 600, ease: 'Sine.easeOut' });
+    } else {
+      shown.sprite.setAlpha(1).setY(land.y - T * 1.2);
+      this.scene.tweens.add({ targets: shown.sprite, y: land.y, duration: 420, ease: 'Bounce.easeOut' });
+    }
     return shown;
   }
 

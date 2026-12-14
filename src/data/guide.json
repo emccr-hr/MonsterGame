@@ -338,6 +338,14 @@
       ]
     },
     {
+      "id": "outbreaks",
+      "question": "What is an outbreak?",
+      "answer": "Sometimes when you walk into a place, lots of the same monster are out! They hide in a hideout: a Hollow Log, a Shipwreck, Old Ruins, an Igloo or a Lava Cave. Watch them come out of the door and catch one!",
+      "covers": [
+        "rule:outbreaks"
+      ]
+    },
+    {
       "id": "conveyor-belt",
       "question": "What is the moving belt in Ansonville?",
       "answer": "That is the conveyor belt! Step on it and it carries you to the Factory gate. Press an arrow key to step off anytime.",

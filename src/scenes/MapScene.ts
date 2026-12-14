@@ -47,6 +47,7 @@ import type { EvolveData } from './EvolveScene';
 import type { MenuData } from './MenuScene';
 import { TUBES } from '../logic/tubes';
 import { drawTubes, slideDown } from '../ui/tubes';
+import { OUTBREAK, outbreakBanner, outbreakSpawn, rollOutbreak } from '../logic/outbreak';
 
 interface MapSceneData {
   /** Arriving in Ansonville from this biome: stand beside its gate. */
@@ -93,6 +94,8 @@ export class MapScene extends Phaser.Scene {
   private rareBanner?: Phaser.GameObjects.Container;
   /** The last rare spawn banner's words, for the test hook. */
   private rareText = '';
+  /** The monster having an outbreak on this map right now (Round 101), or ''. */
+  private outbreak = '';
   private rng: Rng = createRng(1);
   private arrive?: string;
   /** Centered on the player's tile (the sprite inside stands on the tile's bottom edge). */
@@ -148,6 +151,8 @@ export class MapScene extends Phaser.Scene {
     const pool = this.wildPool();
     if (pool) this.walkers = this.makeWalkers(pool);
     if (this.map.tubes?.length) this.startTubes(); // Round 100: cyborgs drop out of tubes
+    this.outbreak = '';
+    if (this.map.hideout) this.maybeOutbreak(); // Round 101
     // Weather over the map: snow, leaves, sand, embers... (owner, 2026-12-11)
     startWeather(this, sceneryFor(this.map.biome).weather, { fixed: true, depth: 10 });
 
@@ -605,9 +610,53 @@ export class MapScene extends Phaser.Scene {
     if (this.leaving) return;
     const place = this.map.biome ? `the ${this.map.name}` : this.map.name;
     const { title, where } = rareSpawnBanner(content, w.spawn, place, this.tile, w.tile);
+    this.showBanner(`★ ${title} ★`, where);
+    this.rareText = `${title} ${where}`;
+    this.report();
+  }
+
+  /**
+   * Outbreaks (designer, Round 101): sometimes, walking into a biome, a bunch of the same monster is
+   * out. They come out of the biome's hideout, a few at a time, until OUTBREAK.total have come out.
+   */
+  private maybeOutbreak(): void {
+    const biome = this.map.biome;
+    const hide = this.map.hideout;
+    const walkers = this.walkers;
+    if (!biome || !hide || !walkers) return;
+    const kind = rollOutbreak(content, biome, this.rng);
+    if (!kind) return;
+    this.outbreak = kind;
+    const door = { x: (hide.door.x + 0.5) * T, y: (hide.y + hide.h - 0.4) * T };
+    const out = new Set<number>();
+    let made = 0;
+    const bring = (): void => {
+      if (made >= OUTBREAK.total || this.leaving) return;
+      for (const id of out) if (!walkers.has(id)) out.delete(id);
+      if (out.size >= OUTBREAK.out) return;
+      const spawn = outbreakSpawn(content, kind, getGame().team.map((m) => m.level), this.rng);
+      const w = walkers.drop(spawn, hide.door, { radius: OUTBREAK.radius, emergeFrom: door });
+      if (w) {
+        out.add(w.id);
+        made++;
+      }
+    };
+    for (let i = 0; i < OUTBREAK.out; i++) this.time.delayedCall(400 + i * 450, bring);
+    this.time.addEvent({ delay: OUTBREAK.nextMs, loop: true, callback: bring });
+    const { title, where } = outbreakBanner(content, kind, biome);
+    this.time.delayedCall(500, () => {
+      if (this.leaving) return;
+      this.showBanner(`⚠ ${title} ⚠`, where);
+      this.rareText = `${title} ${where}`;
+      this.report();
+    });
+  }
+
+  /** A big bold banner at the top of the screen for a few seconds (Rounds 96 and 101). */
+  private showBanner(title: string, where: string): void {
     this.rareBanner?.destroy();
     const style = { fontFamily: FONT, color: '#ffd166', stroke: '#2a1a00', align: 'center' } as const;
-    const big = this.add.text(0, 0, `★ ${title} ★`, { ...style, fontSize: '34px', fontStyle: 'bold', strokeThickness: 7 }).setOrigin(0.5, 0);
+    const big = this.add.text(0, 0, title, { ...style, fontSize: '34px', fontStyle: 'bold', strokeThickness: 7 }).setOrigin(0.5, 0);
     // Long names ("A BIG RARE CYBORG FOREST DRAGON EGG") shrink to fit the screen.
     const fit = (GAME_WIDTH - 80) / big.width;
     if (fit < 1) big.setFontSize(Math.floor(34 * fit));
@@ -622,8 +671,6 @@ export class MapScene extends Phaser.Scene {
     this.time.delayedCall(RARE_BANNER_MS, () => {
       this.tweens.add({ targets: banner, alpha: 0, duration: 500, onComplete: () => banner.destroy() });
     });
-    this.rareText = `${title} ${where}`;
-    this.report();
   }
 
   /**
@@ -854,6 +901,7 @@ export class MapScene extends Phaser.Scene {
       cages: currentGame()?.bag.cage ?? 0,
       wild: this.walkers?.list() ?? [],
       rareBanner: this.rareText,
+      outbreak: this.outbreak,
     });
   }
 }

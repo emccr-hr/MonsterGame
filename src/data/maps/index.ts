@@ -1,3 +1,4 @@
+import { HIDEOUTS } from '../../logic/outbreak.ts';
 import { tubesOverPatches, type Tube } from '../../logic/tubes.ts';
 // World maps (M3). Simple character grids instead of Tiled, to go faster (Decisions-Log 2026-11-21).
 // One character per 32 px tile. Legend (the meaning lives in src/world/grid.ts):
@@ -45,6 +46,8 @@ export interface GameMap {
    */
   tubes?: readonly Tube[];
   tubeHub?: { x: number; y: number };
+  /** Outbreaks (designer, Round 101): the biome's hideout (map tiles it covers) and the grass tile by its door. */
+  hideout?: { x: number; y: number; w: number; h: number; door: { x: number; y: number } };
   /**
    * Where this map's wild monsters come from when it has no biome (Round 71): "ansonville" means
    * any first form from any biome (`MIXED_POOL` in src/logic/spawning.ts).
@@ -201,6 +204,9 @@ const HOUSE_SPOTS = [
 /** Moves wild-area decor down below the town. */
 const belowTown = (decor: readonly MapDecor[]): MapDecor[] => decor.map((d) => ({ ...d, y: d.y + TOWN_H }));
 
+/** Where each biome's hideout stands (Round 101), in map tiles, and the grass tile by its door. */
+export const HIDEOUT_SPOT = { x: 19, y: 17, w: 3, h: 2, door: { x: 20, y: 19 } } as const;
+
 /** The school on the town square (Round 98), right of the Shop and Reviver. */
 export const SCHOOL_SPOT = { x: 33, y: 4 } as const;
 function withSchool(rows: readonly string[]): readonly string[] {
@@ -213,12 +219,15 @@ function withSchool(rows: readonly string[]): readonly string[] {
  */
 function biome(id: string, name: string, town: string, palette: Palette, solid: readonly MapDecor[], loose: readonly MapDecor[] = [], ocean = false): GameMap {
   const houses: MapDecor[] = HOUSE_SPOTS.map((h) => ({ sprite: `house-${id}`, x: h.x, y: h.y, w: 2, h: 2, scale: 1.3 }));
-  const blocking = [...houses, ...belowTown(solid)];
+  // Outbreaks (Round 101): every biome but the Factory has a hideout by the pond, above a big grass patch.
+  const hideout = HIDEOUTS[id] ? HIDEOUT_SPOT : undefined;
+  const hideoutDecor: MapDecor[] = hideout ? [{ sprite: `hideout-${id}`, x: hideout.x, y: hideout.y, w: hideout.w, h: hideout.h, scale: 1.2 }] : [];
+  const blocking = [...houses, ...belowTown(solid), ...hideoutDecor];
   const townRows = id === 'factory' ? ROWS_WITH_TOWN : withSchool(ROWS_WITH_TOWN); // every town but Gear Town (Round 98)
   const rows = withBigDecor(ocean ? withOcean(townRows, OCEAN_FROM) : townRows, blocking);
   // The Factory (Round 100): a tube over every grass patch; everything there drops out of them.
   const tubes = id === 'factory' ? tubesOverPatches(rows) : undefined;
-  return { id, name, biome: id, town: { name: town, rows: TOWN_H }, rows, palette, decor: [...blocking, ...belowTown(loose)], ...(tubes ? { tubes } : {}) };
+  return { id, name, biome: id, town: { name: town, rows: TOWN_H }, rows, palette, decor: [...blocking, ...belowTown(loose)], ...(tubes ? { tubes } : {}), ...(hideout ? { hideout } : {}) };
 }
 
 /**
