@@ -4,8 +4,8 @@ import { VILLAGERS, villagerRoute, villagerStops } from '../../../src/logic/vill
 import { isWalkable, kindAt } from '../../../src/world/grid';
 
 describe('villagers (Round 102)', () => {
-  it('logs, posts and water walk around (the shotgun one waits for an OK)', () => {
-    expect(VILLAGERS.kinds).toEqual(['villager-logs', 'villager-posts', 'villager-water']);
+  it('logs, posts, water and a nerf gun walk around (Rounds 102 and 104)', () => {
+    expect(VILLAGERS.kinds).toEqual(['villager-logs', 'villager-posts', 'villager-water', 'villager-nerf']);
   });
 
   it('every village has stops on both lanes, never on a building, grass or wall', () => {

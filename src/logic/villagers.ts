@@ -1,11 +1,12 @@
-// Villagers (designer, Round 102): people walk around every village, carrying logs, posts and water.
+// Villagers (designer, Round 102): people walk around every village, carrying logs, posts and water;
+// one carries a toy foam-dart blaster (the designer's shotgun, changed to a nerf gun by the owner, Round 104).
 // They stroll along the village's two open rows and cross between them where no building is in the
 // way. They don't block you and you can't talk to them. Plain rules, no Phaser (ADR 0002).
 import type { Point } from './tubes.ts';
 
 export const VILLAGERS = {
-  /** Who walks around: one of each (designer: logs, posts, water). The shotgun villager is waiting for the owner's OK. */
-  kinds: ['villager-logs', 'villager-posts', 'villager-water'],
+  /** Who walks around: one of each (designer: logs, posts, water, and a shotgun the owner changed to a nerf gun). */
+  kinds: ['villager-logs', 'villager-posts', 'villager-water', 'villager-nerf'],
   /** The village rows they walk along (above and below the buildings), and the row they cross. */
   lanes: [3, 5],
   crossRow: 4,

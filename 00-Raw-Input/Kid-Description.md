@@ -593,6 +593,8 @@ His answers to two follow-up questions:
 
 *(note: "$30%" read as 30% quicker. Ours: a Trading Post in every village (Gear Town too), next to the shop; traps go on grass where wild monsters live, with T; a Berry trap takes 3 minutes of real time; at most 3 traps at once; walk onto a ready trap to get the monster, from that place, with the base Big chance plus the bait's. Villagers carry logs, posts and water around each biome village. The villager with a shotgun waits for the owner to OK it.)*
 
+*(Round 104, 2026-12-14: the owner said to add it, with the shotgun changed to a nerf gun. Built as a villager carrying a bright orange-and-blue toy foam-dart blaster.)*
+
 ## 2026-12-14 — Round 103 (dodging)
 
 > I want to make it so that every single magic monster has a dodge thing, so it can dodge the attack next. If it's a big monster, then it has a 50-50% chance of it dodging. Some monsters will have a 100% hit rate. So you cannot dodge a 100% hit rate object. Attack. Choose random attacks to give the 100% hit rate to.
