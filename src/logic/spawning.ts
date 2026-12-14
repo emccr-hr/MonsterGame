@@ -15,16 +15,36 @@ export interface Spawn {
  */
 export const MIXED_POOL = 'ansonville';
 
-/** The biome's spawn table: species and weight. Weights are shared out fairly (they needn't total 100). */
+/**
+ * The biome's spawn table: species and weight. Weights are shared out fairly (they needn't total 100).
+ * Cyborgs never appear on their own (designer, Round 100): they only drop out of the tubes (tubeTable).
+ */
 export function spawnTable(content: Content, biome: string): { item: string; weight: number }[] {
   if (biome === MIXED_POOL) {
     return content.monsters
-      .filter((m) => m.kind === 'monster' && m.spawnWeight !== null)
+      .filter((m) => m.kind === 'monster' && m.spawnWeight !== null && !m.cyborgOf)
       .map((m) => ({ item: m.id, weight: Math.min(1, m.spawnWeight! / BALANCE.MIXED_RARE_WEIGHT) }));
   }
   return content.monsters
-    .filter((m) => m.kind === 'monster' && m.biome === biome && m.spawnWeight !== null)
+    .filter((m) => m.kind === 'monster' && m.biome === biome && m.spawnWeight !== null && !m.cyborgOf)
     .map((m) => ({ item: m.id, weight: m.spawnWeight! }));
+}
+
+/**
+ * The cyborg tubes (designer, Round 100): what drops out of them. Everything that lives in the Factory
+ * (the biome that makes cyborgs): every cyborg first form, and the Metal Dragon Egg, with their weights.
+ */
+export function tubeTable(content: Content): { item: string; weight: number }[] {
+  const factory = content.biomes.find((b) => b.cyborgs)?.id;
+  return content.monsters
+    .filter((m) => m.kind === 'monster' && m.biome === factory && m.spawnWeight !== null)
+    .map((m) => ({ item: m.id, weight: m.spawnWeight! }));
+}
+
+/** Does anything appear on its own here? Not in the Factory (Round 100): everything there comes out of the tubes. */
+export function hasNaturalSpawns(content: Content, biome: string): boolean {
+  if (content.biomes.find((b) => b.id === biome)?.cyborgs) return false;
+  return spawnTable(content, biome).length > 0;
 }
 
 /** Wild level: around the team's average level (±2), at least 2. With no team: 2–4. */
@@ -37,7 +57,15 @@ export function wildLevel(teamLevels: readonly number[], levelCap: number, rng: 
 
 /** Pick a monster by weight, then roll Big (after the pick, as the docs say), then its level. */
 export function rollSpawn(content: Content, biome: string, teamLevels: readonly number[], rng: Rng): Spawn {
-  const table = spawnTable(content, biome);
+  return rollFrom(content, spawnTable(content, biome), biome, teamLevels, rng);
+}
+
+/** What drops out of a cyborg tube (Round 100). */
+export function rollTubeSpawn(content: Content, teamLevels: readonly number[], rng: Rng): Spawn {
+  return rollFrom(content, tubeTable(content), 'tubes', teamLevels, rng);
+}
+
+function rollFrom(content: Content, table: { item: string; weight: number }[], biome: string, teamLevels: readonly number[], rng: Rng): Spawn {
   if (table.length === 0) throw new Error(`No wild monsters in biome "${biome}"`);
   const pick = rng.weighted(table);
   const big = rng.chance(content.rules.big.chance);

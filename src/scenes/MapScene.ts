@@ -17,11 +17,11 @@ import { addCharacter } from '../ui/sprites';
 import { drawMonster } from '../ui/monsterArt';
 import { canCrossWater, ridingMonster, stepMs } from '../logic/riding';
 import { WildWalkers } from '../ui/wildWalkers';
-import { mapSpriteSize, SURPRISE_ENCOUNTER_RATE, type Walker } from '../logic/wildWalkers';
+import { mapSpriteSize, SURPRISE_ENCOUNTER_RATE, walkersFor, type Walker } from '../logic/wildWalkers';
 import { species } from '../logic/monster';
 import { rareSpawnBanner } from '../logic/rareSpawn';
 import { becomeMaster, schoolText } from '../logic/school';
-import type { Spawn } from '../logic/spawning';
+import { hasNaturalSpawns, rollTubeSpawn, type Spawn } from '../logic/spawning';
 import {
   add,
   beltStep,
@@ -45,6 +45,8 @@ import { sceneryFor } from '../ui/sceneryStyle';
 import { WILD_ENCOUNTER, type WildEncounterEvent } from './events';
 import type { EvolveData } from './EvolveScene';
 import type { MenuData } from './MenuScene';
+import { TUBES } from '../logic/tubes';
+import { drawTubes, slideDown } from '../ui/tubes';
 
 interface MapSceneData {
   /** Arriving in Ansonville from this biome: stand beside its gate. */
@@ -145,6 +147,7 @@ export class MapScene extends Phaser.Scene {
     this.drawPenMonsters();
     const pool = this.wildPool();
     if (pool) this.walkers = this.makeWalkers(pool);
+    if (this.map.tubes?.length) this.startTubes(); // Round 100: cyborgs drop out of tubes
     // Weather over the map: snow, leaves, sand, embers... (owner, 2026-12-11)
     startWeather(this, sceneryFor(this.map.biome).weather, { fixed: true, depth: 10 });
 
@@ -515,6 +518,7 @@ export class MapScene extends Phaser.Scene {
   private afterStep(kind: TileKind): void {
     const pool = this.wildPool();
     if (kind !== 'encounter' || !pool) return;
+    if (!hasNaturalSpawns(content, pool)) return; // the Factory: everything comes out of the tubes (Round 100)
     // The rule is in src/logic (ADR 0002); the scene only supplies the Rng.
     // With visible monsters around, hidden surprises are rarer (Round 62: "some surprises").
     const step = stepOnEncounterGround(this.stepsSinceEncounter, this.rng, this.walkers ? SURPRISE_ENCOUNTER_RATE : undefined);
@@ -548,7 +552,50 @@ export class MapScene extends Phaser.Scene {
     };
     // Walkers appear before the HUD is drawn, so the banner waits a moment (Round 96).
     const onRare = (w: Walker) => this.time.delayedCall(300, () => this.announceRare(w));
-    return new WildWalkers(this, { biome, tileSize: T, ground, playerTiles, teamLevels: () => getGame().team.map((m) => m.level), rng: this.rng, onRare });
+    const natural = hasNaturalSpawns(content, biome);
+    return new WildWalkers(this, { biome, tileSize: T, ground, playerTiles, teamLevels: () => getGame().team.map((m) => m.level), rng: this.rng, onRare, natural });
+  }
+
+  /**
+   * Cyborg tubes (designer, Round 100): draws the tubes, and now and then a cyborg slides down a random
+   * one and drops into its grass patch. Ansonville keeps only a couple out at once; the Factory fills up.
+   */
+  private startTubes(): void {
+    const tubes = this.map.tubes!;
+    drawTubes(this, tubes, T, this.map.tubeHub);
+    const walkers = this.walkers;
+    if (!walkers) return;
+    const factory = this.map.biome !== null;
+    const timing = factory ? TUBES.factory.dropMs : TUBES.town.dropMs;
+    const cap = factory ? walkersFor(walkers.groundSize) : TUBES.town.maxOut;
+    const out = new Set<number>();
+    let sliding = 0;
+    const next = (): void => {
+      this.time.delayedCall(this.rng.int(timing.min, timing.max), () => {
+        for (const id of out) if (!walkers.has(id)) out.delete(id);
+        if (out.size + sliding < cap && !this.leaving) {
+          const tube = tubes[this.rng.int(0, tubes.length - 1)]!;
+          const spawn = rollTubeSpawn(content, getGame().team.map((m) => m.level), this.rng);
+          sliding++;
+          slideDown(this, tube, T, TUBES.slideMs, () => {
+            sliding--;
+            const w = walkers.drop(spawn, tube.drop);
+            if (w) {
+              out.add(w.id);
+              playSfx('tube');
+            }
+          });
+        }
+        next();
+      });
+    };
+    // The Factory starts with a few already out, so it isn't empty when you walk in.
+    if (factory) for (let i = 0; i < Math.min(3, cap); i++) {
+      const tube = tubes[this.rng.int(0, tubes.length - 1)]!;
+      const w = walkers.drop(rollTubeSpawn(content, getGame().team.map((m) => m.level), this.rng), tube.drop);
+      if (w) out.add(w.id);
+    }
+    next();
   }
 
   /**
