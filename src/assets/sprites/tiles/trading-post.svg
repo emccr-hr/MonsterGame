@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 44" width="36" height="44">
+  <!-- Trading Post (Round 102): a log cabin with a striped awning, a trap and a berry crate out front -->
+  <g stroke="#2a1a0a" stroke-width="1.4" stroke-linejoin="round">
+    <path d="M3 16 L18 5 L33 16 Z" fill="#7a4a22"/>
+    <rect x="5" y="16" width="26" height="26" fill="#b07a48"/>
+    <path d="M5 21 H31 M5 26 H31 M5 31 H31 M5 36 H31" stroke="#7a4a22" stroke-width="1"/>
+    <rect x="14" y="30" width="8" height="12" fill="#5a3418"/>
+    <path d="M3 18 H33 L31 23 H5 Z" fill="#e8d6a0"/>
+    <path d="M7 18 L6 23 M13 18 L12.5 23 M19 18 L19 23 M25 18 L25.5 23 M31 18 L32 23" stroke="#c0392b" stroke-width="2.4"/>
+    <rect x="1" y="35" width="7" height="6" fill="#c98f5a"/>
+    <circle cx="3" cy="34.5" r="1.4" fill="#d9304a" stroke-width=".8"/><circle cx="6" cy="34.5" r="1.4" fill="#d9304a" stroke-width=".8"/>
+    <path d="M26 36 h8 v5 h-8 Z" fill="#9a6a3a"/><path d="M34 36 l1.5 -3 v5 l-1.5 3" fill="#8a5a32"/>
+  </g>
+  <rect x="11" y="9" width="14" height="5" rx="1" fill="#fff3d0" stroke="#2a1a0a" stroke-width="1"/>
+  <text x="18" y="13" font-family="sans-serif" font-size="4" font-weight="bold" text-anchor="middle" fill="#5a3418">TRADE</text>
+</svg>

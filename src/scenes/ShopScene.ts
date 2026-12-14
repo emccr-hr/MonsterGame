@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { content } from '../data';
-import { buyRow, maxAffordable, shopRows, type ShopRow } from '../logic/shop';
+import { buyRow, maxAffordable, shopRows, type ShopRow, type Stock } from '../logic/shop';
 import { getGame, saveGame, setGame } from '../state/game';
 import { markTipSeen } from '../state/world';
 import { reportState } from '../testHook';
@@ -9,9 +9,14 @@ import { ItemPicture } from '../ui/itemArt';
 import { bindMenuKeys, drawPanel, ListMenu } from '../ui/listMenu';
 import { playSfx } from '../ui/audio';
 
+/** '1 gem', '10 gems' (the Berry costs 1, Round 102). */
+const gemWord = (n: number) => `${n} gem${n === 1 ? '' : 's'}`;
+
 export interface ShopData {
   /** The paused map's scene key. */
   map: string;
+  /** The shop, or a village's trading post (Round 102: traps and bait). */
+  stock?: Stock;
 }
 
 /**
@@ -42,7 +47,7 @@ export class ShopScene extends Phaser.Scene {
   }
 
   create(): void {
-    drawPanel(this, 'Shop', '↑↓: pick   ←→: how many   Enter: buy   Esc: leave', GAME_WIDTH, GAME_HEIGHT);
+    drawPanel(this, this.args.stock === 'trading' ? 'Trading Post' : 'Shop', '↑↓: pick   ←→: how many   Enter: buy   Esc: leave', GAME_WIDTH, GAME_HEIGHT);
     this.gemsText = this.add
       .text(GAME_WIDTH - 24, 24, '', { fontFamily: FONT, fontSize: '22px', color: COLORS.title })
       .setOrigin(1, 0)
@@ -79,9 +84,9 @@ export class ShopScene extends Phaser.Scene {
 
   private refresh(): void {
     const g = getGame();
-    this.rows = shopRows(content, g);
+    this.rows = shopRows(content, g, this.args.stock ?? 'shop');
     this.gemsText.setText(`${g.gems} Magic Gems`);
-    this.list.setItems(this.rows.map((r) => `${r.name}  ${r.price} gems${r.kind === 'item' ? `  (you have ${r.owned})` : ''}`));
+    this.list.setItems(this.rows.map((r) => `${r.name}  ${gemWord(r.price)}${r.kind === 'item' ? `  (you have ${r.owned})` : ''}`));
     this.showInfo();
   }
 
@@ -102,8 +107,8 @@ export class ShopScene extends Phaser.Scene {
     }
     this.picture.show(r.kind === 'mapPart' ? 'map-part' : r.id);
     const total = r.price * this.qty;
-    const how = r.kind === 'mapPart' ? 'Buy it and the gate opens right away!' : `How many: ◀ ${this.qty} ▶   Total: ${total} gems`;
-    const ask = this.confirming ? `\n\nBuy ${r.kind === 'mapPart' ? r.name : `${this.qty} ${r.name}`} for ${total} gems?\nEnter: yes   Esc: no` : '';
+    const how = r.kind === 'mapPart' ? 'Buy it and the gate opens right away!' : `How many: ◀ ${this.qty} ▶   Total: ${gemWord(total)}`;
+    const ask = this.confirming ? `\n\nBuy ${r.kind === 'mapPart' ? r.name : `${this.qty} ${r.name}`} for ${gemWord(total)}?\nEnter: yes   Esc: no` : '';
     this.info.setText(`${r.name}\n${r.description}\n\n${how}${ask}`);
     this.report();
   }

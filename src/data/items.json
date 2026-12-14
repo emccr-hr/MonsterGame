@@ -47,5 +47,60 @@
       "maxPlaced": 5,
       "minLevel": 50
     }
+  },
+  {
+    "id": "trap",
+    "name": "Trap",
+    "price": 10,
+    "description": "Set it on grass with bait. Come back later: a monster will be in it!",
+    "effect": {
+      "kind": "trap",
+      "maxPlaced": 3,
+      "readyMs": 180000
+    }
+  },
+  {
+    "id": "berry",
+    "name": "Berry",
+    "price": 1,
+    "description": "Bait for a trap. A juicy berry.",
+    "effect": {
+      "kind": "bait",
+      "bigBonus": 0,
+      "quicker": 0
+    }
+  },
+  {
+    "id": "cockroach",
+    "name": "Cockroach",
+    "price": 5,
+    "description": "Bait for a trap. +5% chance of a Big monster.",
+    "effect": {
+      "kind": "bait",
+      "bigBonus": 0.05,
+      "quicker": 0
+    }
+  },
+  {
+    "id": "steak",
+    "name": "Steak",
+    "price": 20,
+    "description": "Bait for a trap. +20% chance of a Big monster, and 30% quicker.",
+    "effect": {
+      "kind": "bait",
+      "bigBonus": 0.2,
+      "quicker": 0.3
+    }
+  },
+  {
+    "id": "buffet",
+    "name": "Buffet",
+    "price": 50,
+    "description": "Bait for a trap. +50% chance of a Big monster, and 50% quicker.",
+    "effect": {
+      "kind": "bait",
+      "bigBonus": 0.5,
+      "quicker": 0.5
+    }
   }
 ]

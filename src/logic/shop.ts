@@ -16,15 +16,20 @@ export interface ShopRow {
   description: string;
 }
 
-/** Every item for sale, then one map part per biome that is still locked. */
-export function shopRows(content: Content, state: GameState): ShopRow[] {
+/** Traps and bait are sold at the trading post (Round 102), everything else at the shop. */
+export type Stock = 'shop' | 'trading';
+const tradingGoods = (kind: string) => kind === 'trap' || kind === 'bait';
+
+/** Every item for sale, then one map part per biome that is still locked. The trading post sells traps and bait. */
+export function shopRows(content: Content, state: GameState, stock: Stock = 'shop'): ShopRow[] {
   const rows: ShopRow[] = [];
   for (const it of content.items) {
     if (it.effect.kind === 'mapPart') continue;
+    if (tradingGoods(it.effect.kind) !== (stock === 'trading')) continue;
     rows.push({ id: it.id, kind: 'item', name: it.name, price: it.price, owned: state.bag[it.id] ?? 0, description: it.description });
   }
   const part = content.items.find((i) => i.effect.kind === 'mapPart');
-  if (part) {
+  if (part && stock === 'shop') {
     for (const biomeId of lockedBiomes(content, state)) {
       const biome = content.biomes.find((b) => b.id === biomeId)!;
       rows.push({

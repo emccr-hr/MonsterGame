@@ -159,6 +159,10 @@ export const itemEffect = z.discriminatedUnion('kind', [
   /** Opens one locked biome. */
   z.object({ kind: z.literal('mapPart') }),
   z.object({ kind: z.literal('teleportPin'), maxPlaced: z.number().int().positive(), minLevel: z.number().int().min(1) }),
+  /** Traps (designer, Round 102): set one on grass with bait; after readyMs a monster is in it. Sold at the trading post. */
+  z.object({ kind: z.literal('trap'), maxPlaced: z.number().int().positive(), readyMs: z.number().int().positive() }),
+  /** Bait for a trap (Round 102): adds to the Big chance, and makes the trap quicker by this fraction. */
+  z.object({ kind: z.literal('bait'), bigBonus: fraction, quicker: fraction }),
 ]);
 
 export const item = z.object({

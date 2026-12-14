@@ -3,7 +3,7 @@
 import { z } from 'zod';
 import type { GameState } from './game.ts';
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 const monster = z.object({
   uid: z.number().int(),
@@ -36,6 +36,7 @@ const gameState = z.object({
   riding: z.number().int().nullable(),
   pen: z.array(monster),
   masters: z.array(z.string()),
+  traps: z.array(z.object({ id: z.number().int(), area: z.string(), x: z.number().int(), y: z.number().int(), bait: z.string(), readyAt: z.number() })),
 });
 
 /** Old save shape → next version. Add one step per version bump: MIGRATIONS[1] turns v1 into v2. */
@@ -44,6 +45,8 @@ export const MIGRATIONS: Record<number, (old: Record<string, unknown>) => Record
   1: (old) => ({ ...old, riding: null, pen: [] }),
   // v3 (Round 98): biome masters from the schools.
   2: (old) => ({ ...old, masters: [] }),
+  // v4 (Round 102): traps set on the map.
+  3: (old) => ({ ...old, traps: [] }),
 };
 
 export function serialize(state: GameState): string {

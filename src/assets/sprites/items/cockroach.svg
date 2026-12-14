@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <!-- Cockroach bait (Round 102): a brown bug with long feelers -->
+  <g stroke="#2a1608" stroke-width="1.1" stroke-linecap="round">
+    <path d="M7 9 L3 6 M7 13 L3 13 M7 17 L3 20 M17 9 L21 6 M17 13 L21 13 M17 17 L21 20" fill="none"/>
+    <path d="M10 5 Q7 1 4 2 M14 5 Q17 1 20 2" fill="none"/>
+    <ellipse cx="12" cy="14" rx="5.5" ry="8" fill="#8a4a1a"/>
+    <path d="M12 7 V21" stroke="#5a2a0a"/>
+    <ellipse cx="12" cy="6" rx="3.5" ry="2.6" fill="#6a3410"/>
+  </g>
+</svg>

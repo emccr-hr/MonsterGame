@@ -14,6 +14,7 @@ import { ShopScene } from './scenes/ShopScene';
 import { PenScene } from './scenes/PenScene';
 import { TeamScene } from './scenes/TeamScene';
 import { TeleportScene } from './scenes/TeleportScene';
+import { TrapScene } from './scenes/TrapScene';
 import { EndingScene } from './scenes/EndingScene';
 import { PickBiomeScene } from './scenes/PickBiome';
 import { TitleScene } from './scenes/Title';
@@ -33,7 +34,7 @@ const game = new Phaser.Game({
   antialias: true,
   roundPixels: true,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-  scene: [BootScene, TitleScene, PickBiomeScene, ...MAPS.map((m) => new MapScene(m)), BattleScene, EvolveScene, MenuScene, TeamScene, BagScene, BookScene, ShopScene, PenScene, PapaiScene, TeleportScene, EndingScene],
+  scene: [BootScene, TitleScene, PickBiomeScene, ...MAPS.map((m) => new MapScene(m)), BattleScene, EvolveScene, MenuScene, TeamScene, BagScene, BookScene, ShopScene, PenScene, PapaiScene, TeleportScene, TrapScene, EndingScene],
 });
 
 installSharpRendering(game);

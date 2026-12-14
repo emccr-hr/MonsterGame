@@ -207,6 +207,12 @@ const belowTown = (decor: readonly MapDecor[]): MapDecor[] => decor.map((d) => (
 /** Where each biome's hideout stands (Round 101), in map tiles, and the grass tile by its door. */
 export const HIDEOUT_SPOT = { x: 19, y: 17, w: 3, h: 2, door: { x: 20, y: 19 } } as const;
 
+/** The trading post (Round 102): in every village, left of the town square. */
+export const TRADING_SPOT = { x: 24, y: 4 } as const;
+function withTradingPost(rows: readonly string[]): readonly string[] {
+  return rows.map((r, y) => (y === TRADING_SPOT.y ? r.slice(0, TRADING_SPOT.x) + 'X' + r.slice(TRADING_SPOT.x + 1) : r));
+}
+
 /** The school on the town square (Round 98), right of the Shop and Reviver. */
 export const SCHOOL_SPOT = { x: 33, y: 4 } as const;
 function withSchool(rows: readonly string[]): readonly string[] {
@@ -223,7 +229,7 @@ function biome(id: string, name: string, town: string, palette: Palette, solid: 
   const hideout = HIDEOUTS[id] ? HIDEOUT_SPOT : undefined;
   const hideoutDecor: MapDecor[] = hideout ? [{ sprite: `hideout-${id}`, x: hideout.x, y: hideout.y, w: hideout.w, h: hideout.h, scale: 1.2 }] : [];
   const blocking = [...houses, ...belowTown(solid), ...hideoutDecor];
-  const townRows = id === 'factory' ? ROWS_WITH_TOWN : withSchool(ROWS_WITH_TOWN); // every town but Gear Town (Round 98)
+  const townRows = withTradingPost(id === 'factory' ? ROWS_WITH_TOWN : withSchool(ROWS_WITH_TOWN)); // a school in every town but Gear Town (Round 98); a trading post in all (Round 102)
   const rows = withBigDecor(ocean ? withOcean(townRows, OCEAN_FROM) : townRows, blocking);
   // The Factory (Round 100): a tube over every grass patch; everything there drops out of them.
   const tubes = id === 'factory' ? tubesOverPatches(rows) : undefined;
