@@ -116,7 +116,7 @@ The designer wants to add **as many monsters as he wants** and still give each a
 - Stand on grass where wild monsters live and press **T**, then pick a bait. The trap and bait are used up. Not in the Factory (its monsters come out of the tubes). At most **3** traps at once (ours).
 - A Berry trap takes **3 minutes** of real time (ours), even with the game closed. Steak: about 2 minutes 6 seconds; Buffet: 1 minute 30 seconds. A ready trap shows a bouncing **!**.
 - Walk onto a ready trap: a monster from that place is in it and joins you (team if there's room, else the backpack). Big chance = the usual Big chance + the bait's bonus. Its level is like a wild one's.
-- **Villagers** walk around every biome village carrying logs, fence posts and water buckets. They don't block you.
+- **Villagers** walk around every biome village carrying logs, fence posts and water buckets, and one with a toy nerf gun (owner, Round 104). They don't block you.
 
 ## Dodge (designer, Round 103)
 - Every monster can **Dodge** (battle menu, next to Fight). It uses the turn and gets ready to dodge the **next attack** that turn.
