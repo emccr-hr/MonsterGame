@@ -4,7 +4,7 @@ import { cyborgId, swapWeakest, withCyborgs } from '../../../src/data/cyborgs';
 import { gateMonsters } from '../../../src/data/validate';
 import { startingBiomes } from '../../../src/logic/game';
 import { canSwim } from '../../../src/logic/riding';
-import { MIXED_POOL, spawnTable } from '../../../src/logic/spawning';
+import { MIXED_POOL, spawnTable, tubeTable } from '../../../src/logic/spawning';
 import { realContent } from '../helpers';
 
 const content = realContent();
@@ -68,14 +68,14 @@ describe('cyborgs in the real data', () => {
     }
   });
 
-  it("appear in the arena's grass like regular monsters, but aren't needed for the Avatar gate (Round 92)", () => {
+  it("aren't needed for the Avatar gate (Round 92) and never appear on their own (Round 100)", () => {
     expect(gateMonsters(content)).toHaveLength(35);
-    const firsts = originals.filter((m) => m.spawnWeight !== null).length;
-    expect(spawnTable(content, MIXED_POOL).filter((e) => e.item.startsWith('cyborg-'))).toHaveLength(firsts);
+    expect(spawnTable(content, MIXED_POOL).filter((e) => e.item.startsWith('cyborg-'))).toHaveLength(0);
+    for (const b of content.biomes) expect(spawnTable(content, b.id).filter((e) => e.item.startsWith('cyborg-')), b.id).toHaveLength(0);
   });
 
-  it('spawn in the Factory with their original weights', () => {
-    const table = spawnTable(content, 'factory');
+  it('drop out of the tubes (Round 100) with their original weights', () => {
+    const table = tubeTable(content);
     const firsts = originals.filter((m) => m.spawnWeight !== null && m.biome !== 'factory');
     expect(table.filter((e) => e.item.startsWith('cyborg-'))).toHaveLength(firsts.length + 1); // + the cyborg Metal Dragon Egg
     for (const m of firsts) expect(table.find((e) => e.item === cyborgId(m.id))?.weight, m.id).toBe(m.spawnWeight);

@@ -97,3 +97,9 @@ The designer wants to add **as many monsters as he wants** and still give each a
 - Walk into it to read the offer. Press Space again to pay **100 Magic Gems** and become that biome's **Master** (`rules.school.price`).
 - A Master's monsters **from that biome** do **20% more damage** with their attacks (`rules.school.masterBoost`), in every battle, for good. Cyborgs count for the biome they were made from.
 - You can be Master of every biome with a school. Rules: `src/logic/school.ts`.
+
+## Cyborg tubes (designer, Round 100)
+- Cyborgs **never appear on their own** any more, not even as hidden surprises. They only **drop out of tubes**.
+- **Ansonville:** a machine on the wall by the Factory gate sends a tube to **every grass patch** in town (6 tubes). Every 15–30 seconds, while fewer than 2 tube cyborgs are out, a glowing capsule slides down a random tube and a cyborg drops into that patch.
+- **The Factory map:** a tube hangs over **every grass patch**. Everything there comes out of the tubes (every cyborg and the Metal Dragon Egg, with their usual chances), every 3–6 seconds until the map is full. A few are already out when you arrive.
+- Rules: `src/logic/tubes.ts` (`TUBES`, `grassPatches`, `tubesOverPatches`) and `tubeTable`/`rollTubeSpawn`/`hasNaturalSpawns` in `src/logic/spawning.ts`.

@@ -1,3 +1,4 @@
+import { tubesOverPatches, type Tube } from '../../logic/tubes.ts';
 // World maps (M3). Simple character grids instead of Tiled, to go faster (Decisions-Log 2026-11-21).
 // One character per 32 px tile. Legend (the meaning lives in src/world/grid.ts):
 //   #  wall or fence        .  ground          =  path            ,  encounter ground (grass, sand, snow, ash)
@@ -38,6 +39,12 @@ export interface GameMap {
   town?: { name: string; rows: number };
   /** Ansonville's monster pen (Round 89): the fenced yard where pen monsters walk around. */
   pen?: { x: number; y: number; w: number; h: number };
+  /**
+   * Cyborg tubes (designer, Round 100): one per grass patch; cyborgs drop out of them. `tubeHub` is the
+   * machine they all come out of (Ansonville, by the Factory gate), in tile units.
+   */
+  tubes?: readonly Tube[];
+  tubeHub?: { x: number; y: number };
   /**
    * Where this map's wild monsters come from when it has no biome (Round 71): "ansonville" means
    * any first form from any biome (`MIXED_POOL` in src/logic/spawning.ts).
@@ -114,6 +121,16 @@ export const ANSONVILLE: GameMap = {
   zoneReach: { factory: 6 },
   // The monster pen (Round 89): a fenced yard east of the arena; bump the sign (P) below it to use it.
   pen: { x: 27, y: 9, w: 6, h: 4 },
+  // Cyborg tubes (Round 100): from the machine on the wall by the Factory gate to every grass patch in town.
+  tubeHub: { x: 19.5, y: 21.1 },
+  tubes: [
+    { drop: { x: 24, y: 19 }, path: [{ x: 19.7, y: 20.9 }, { x: 19.7, y: 18.4 }, { x: 24.5, y: 18.4 }, { x: 24.5, y: 18.75 }] },
+    { drop: { x: 10, y: 19 }, path: [{ x: 19.4, y: 20.9 }, { x: 19.4, y: 18.4 }, { x: 10.5, y: 18.4 }, { x: 10.5, y: 18.75 }] },
+    { drop: { x: 22, y: 14 }, path: [{ x: 20.0, y: 20.9 }, { x: 20.0, y: 18.0 }, { x: 23.5, y: 18.0 }, { x: 23.5, y: 13.4 }, { x: 22.5, y: 13.4 }, { x: 22.5, y: 13.75 }] },
+    { drop: { x: 5, y: 9 }, path: [{ x: 19.1, y: 20.9 }, { x: 19.1, y: 17.6 }, { x: 2.4, y: 17.6 }, { x: 2.4, y: 8.4 }, { x: 5.5, y: 8.4 }, { x: 5.5, y: 8.75 }] },
+    { drop: { x: 8, y: 1 }, path: [{ x: 18.8, y: 20.9 }, { x: 18.8, y: 17.3 }, { x: 1.6, y: 17.3 }, { x: 1.6, y: 0.5 }, { x: 8.5, y: 0.5 }, { x: 8.5, y: 0.75 }] },
+    { drop: { x: 25, y: 1 }, path: [{ x: 20.3, y: 20.9 }, { x: 20.3, y: 17.7 }, { x: 34.4, y: 17.7 }, { x: 34.4, y: 0.5 }, { x: 25.5, y: 0.5 }, { x: 25.5, y: 0.75 }] },
+  ],
   decor: [
     { sprite: 'pen', x: 27, y: 9, w: 6, h: 4, scale: 1, flat: true },
     { sprite: 'pen-sign', x: 29, y: 13, w: 1, h: 1, scale: 1 },
@@ -199,7 +216,9 @@ function biome(id: string, name: string, town: string, palette: Palette, solid: 
   const blocking = [...houses, ...belowTown(solid)];
   const townRows = id === 'factory' ? ROWS_WITH_TOWN : withSchool(ROWS_WITH_TOWN); // every town but Gear Town (Round 98)
   const rows = withBigDecor(ocean ? withOcean(townRows, OCEAN_FROM) : townRows, blocking);
-  return { id, name, biome: id, town: { name: town, rows: TOWN_H }, rows, palette, decor: [...blocking, ...belowTown(loose)] };
+  // The Factory (Round 100): a tube over every grass patch; everything there drops out of them.
+  const tubes = id === 'factory' ? tubesOverPatches(rows) : undefined;
+  return { id, name, biome: id, town: { name: town, rows: TOWN_H }, rows, palette, decor: [...blocking, ...belowTown(loose)], ...(tubes ? { tubes } : {}) };
 }
 
 /**

@@ -7,6 +7,7 @@ import { content } from '../data';
 import type { Rng } from '../logic/rng';
 import { species } from '../logic/monster';
 import { isRareSpawn } from '../logic/rareSpawn';
+import type { Spawn } from '../logic/spawning';
 import { mapSpriteSize, sameTile, spawnWalker, walkersFor, wanderStep, WALKERS, type Tile, type Walker } from '../logic/wildWalkers';
 import { drawMonster } from './monsterArt';
 
@@ -27,6 +28,8 @@ export interface WildWalkersOptions {
   rng: Rng;
   /** A dragon egg just appeared (Round 96): the map announces it. */
   onRare?: (w: Walker) => void;
+  /** Do monsters appear on their own here? Not in the Factory (Round 100): there they only drop out of tubes. */
+  natural?: boolean;
 }
 
 export class WildWalkers {
@@ -38,6 +41,7 @@ export class WildWalkers {
   constructor(scene: Phaser.Scene, opts: WildWalkersOptions) {
     this.scene = scene;
     this.opts = opts;
+    if (opts.natural === false) return;
     const target = walkersFor(opts.ground.length);
     for (let i = 0; i < target; i++) this.spawn();
     // Scene timers pause with the scene, so nobody moves during a battle or the menu.
@@ -57,6 +61,36 @@ export class WildWalkers {
     this.shown.splice(i, 1);
   }
 
+  /** Is this monster still on the map? */
+  has(id: number): boolean {
+    return this.shown.some((w) => w.id === id);
+  }
+
+  /** How many encounter tiles the map has. */
+  get groundSize(): number {
+    return this.opts.ground.length;
+  }
+
+  /**
+   * A cyborg drops out of a tube (Round 100): it lands on the free grass tile nearest the nozzle
+   * (at most 3 steps away) with a little bounce. Returns it, or null when there's no room.
+   */
+  drop(spawn: Spawn, near: Tile): Walker | null {
+    const taken = [...this.shown.map((w) => w.tile), ...this.opts.playerTiles()];
+    const dist = (t: Tile) => Math.abs(t.x - near.x) + Math.abs(t.y - near.y);
+    const tile = this.opts.ground
+      .filter((g) => dist(g) <= 3 && !taken.some((u) => sameTile(u, g)))
+      .sort((a, b) => dist(a) - dist(b))[0];
+    if (!tile) return null;
+    const shown = this.show({ id: this.nextId++, spawn, tile: { ...tile } });
+    const T = this.opts.tileSize;
+    const land = shown.sprite.y;
+    shown.sprite.setAlpha(1).setY(land - T * 1.2);
+    this.scene.tweens.killTweensOf(shown.sprite);
+    this.scene.tweens.add({ targets: shown.sprite, y: land, duration: 420, ease: 'Bounce.easeOut' });
+    return shown;
+  }
+
   /** For the test hook. */
   list(): { species: string; big: boolean; tile: Tile }[] {
     return this.shown.map((w) => ({ species: w.spawn.species, big: w.spawn.big, tile: { ...w.tile } }));
@@ -71,7 +105,11 @@ export class WildWalkers {
     const player = this.opts.playerTiles()[0] ?? { x: -99, y: -99 };
     const taken = [...this.shown.map((w) => w.tile), ...this.opts.playerTiles()];
     const w = spawnWalker(content, this.opts.biome, this.opts.teamLevels(), this.opts.ground, taken, player, this.nextId++, this.opts.rng);
-    if (!w) return;
+    if (w) this.show(w);
+  }
+
+  /** Draws a new walker, fades it in and starts it wandering. */
+  private show(w: Walker): Shown {
     const px = mapSpriteSize(species(content, w.spawn.species).scale, w.spawn.big);
     // No star on the map: Big Monsters just look bigger (Round 62).
     const sprite = drawMonster(this.scene, { species: w.spawn.species }, 0, 0, px).setDepth(4.5);
@@ -90,6 +128,7 @@ export class WildWalkers {
       this.opts.onRare?.(w);
     }
     this.scheduleStep(shown);
+    return shown;
   }
 
   private scheduleStep(w: Shown): void {

@@ -574,3 +574,9 @@ His answers to two follow-up questions:
 > I want you to make a guy called the Tombstone. I want him to spawn in the desert area. I want his evolved form to be the Grim Reaper. I want Tombstone's attacks to be Rock Throw, Curse, Kill, and Bury. I want his ability to be each knocked out monster on your team upgrades his attack by 10%. I want the Grim Reaper's attacks to be Blade Slash, Kill, Haunt, and Stalk. I want it to have the same abilities. I want it to also be able to spawn as a cyborg.
 
 *(note: what each move does, the evolve level (30), the sizes, looks and spawn number were ours, picked without asking; he can change them. "Upgrades his attack by 10%" built as 10% more damage per knocked-out teammate. The cyborgs come from the Factory like every other monster.)*
+
+## 2026-12-14 — Round 100 (cyborg tubes)
+
+> Want there to be tubes coming out of the factory part. Going everywhere around Ansonville, and then they drop down a cyborg sometimes. I want them to stop spawning naturally and only drop out of the tubes. I want them to come out of the tubes a tube for every single batch. grass I want to be a tube for every single batch of grass.
+
+*(note: "batch of grass" read as each patch of grass. "The factory part" read as the Factory's corner of Ansonville by its gate. Cyborgs no longer appear on their own anywhere, not even as hidden surprises. The Factory map's grass patches get tubes too, or the Factory would have no monsters; its Metal Dragon Egg drops from the tubes as well.)*

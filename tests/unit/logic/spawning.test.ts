@@ -18,7 +18,7 @@ describe('spawnTable', () => {
 
   it("Avatar's arena ring (Round 71): every first form from every biome, each with the same chance, except very rare ones (Round 94)", () => {
     const mixed = spawnTable(content, MIXED_POOL);
-    const firsts = content.monsters.filter((m) => m.kind === 'monster' && m.spawnWeight !== null).map((m) => m.id);
+    const firsts = content.monsters.filter((m) => m.kind === 'monster' && m.spawnWeight !== null && !m.cyborgOf).map((m) => m.id); // no cyborgs (Round 100)
     expect(mixed.map((e) => e.item).sort()).toEqual([...firsts].sort());
     for (const e of mixed) {
       const w = content.monsters.find((m) => m.id === e.item)!.spawnWeight!;

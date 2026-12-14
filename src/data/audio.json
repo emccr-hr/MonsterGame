@@ -166,6 +166,12 @@
       "wave": "sine",
       "gain": 0.25,
       "notes": "G4 C5 E5 G5 E5 G5 C6 -"
+    },
+    "tube": {
+      "step": 0.04,
+      "wave": "square",
+      "gain": 0.12,
+      "notes": "G5 E5 C5 G4 _ C6"
     }
   }
 }
