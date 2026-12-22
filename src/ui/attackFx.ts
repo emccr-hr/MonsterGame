@@ -49,7 +49,7 @@ function fly(scene: Phaser.Scene, o: Phaser.GameObjects.Image | Phaser.GameObjec
 
 const HOME = 'fxHome';
 const RUNNING = 'fxRunning';
-type Running = { stop(): unknown };
+type Running = { stop(): unknown; isPlaying(): boolean };
 
 /** Remembers where a battle monster stands. */
 export function setHome(sprite: Sprite, at: Spot): void {
@@ -58,7 +58,11 @@ export function setHome(sprite: Sprite, at: Spot): void {
 
 /** Stops any attack motion and puts the monster back on its spot, upright and full size. */
 export function settle(sprite: Sprite): void {
-  for (const t of (sprite.getData(RUNNING) as Running[] | undefined) ?? []) t.stop();
+  for (const t of (sprite.getData(RUNNING) as Running[] | undefined) ?? []) {
+    // Cut off while sneaking or underground: it must not stay invisible.
+    if (t.isPlaying()) sprite.setAlpha(1);
+    t.stop();
+  }
   sprite.setData(RUNNING, []);
   const home = sprite.getData(HOME) as Spot | undefined;
   if (home) sprite.setPosition(home.x, home.y);
@@ -67,7 +71,7 @@ export function settle(sprite: Sprite): void {
 
 /** A small push (knocked back, hopping aside). If an attack is already moving the body, that motion wins. */
 export function nudge(scene: Phaser.Scene, sprite: Sprite, steps: Step[]): void {
-  const busy = ((sprite.getData(RUNNING) as { isPlaying?: () => boolean }[] | undefined) ?? []).some((t) => t.isPlaying?.());
+  const busy = ((sprite.getData(RUNNING) as Running[] | undefined) ?? []).some((t) => t.isPlaying());
   if (!busy) perform(scene, sprite, steps);
 }
 

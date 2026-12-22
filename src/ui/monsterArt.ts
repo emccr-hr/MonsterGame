@@ -161,11 +161,12 @@ const SEAM = 0x3a424c;
  * monster. Both follow the picture's own shape, so nothing floats off the body.
  */
 function cyborgParts(scene: Phaser.Scene, key: string, box: { width: number; height: number }, flip: boolean): Phaser.GameObjects.GameObject[] {
-  const copy = () => scene.add.image(0, 0, key).setDisplaySize(box.width, box.height).setFlipX(flip);
+  // Mirrored with a negative width: Phaser's setCrop picks the wrong half of a setFlipX picture (Round 105).
+  const copy = () => scene.add.image(0, 0, key).setDisplaySize(flip ? -box.width : box.width, box.height);
   const metal = copy();
   const { width: fw, height: fh } = metal.frame;
-  // The half away from the face (sprites face left; a flipped one faces right).
-  metal.setCrop(flip ? 0 : fw / 2, 0, fw / 2, fh).setTint(STEEL).setTintMode(Phaser.TintModes.FILL).setAlpha(0.72);
+  // The half away from the face (sprites face left, and mirroring keeps it the back half).
+  metal.setCrop(fw / 2, 0, fw / 2, fh).setTint(STEEL).setTintMode(Phaser.TintModes.FILL).setAlpha(0.72);
   const seam = copy();
   const sw = Math.max(2, fw * 0.035);
   seam.setCrop(fw / 2 - sw / 2, 0, sw, fh).setTint(SEAM).setTintMode(Phaser.TintModes.FILL).setAlpha(0.9);

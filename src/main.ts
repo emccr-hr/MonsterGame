@@ -33,6 +33,9 @@ const game = new Phaser.Game({
   backgroundColor: COLORS.background,
   antialias: true,
   roundPixels: true,
+  // One picture per batch. With more, Phaser 4.2.1 compares a blended texture number with ==, so on
+  // some graphics cards tilted pictures lose chunks when many different pictures are on screen (Round 105).
+  maxTextures: 1,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   scene: [BootScene, TitleScene, PickBiomeScene, ...MAPS.map((m) => new MapScene(m)), BattleScene, EvolveScene, MenuScene, TeamScene, BagScene, BookScene, ShopScene, PenScene, PapaiScene, TeleportScene, TrapScene, EndingScene],
 });
