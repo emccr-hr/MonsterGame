@@ -1,4 +1,6 @@
 import * as Phaser from 'phaser';
+import { mapCheer } from '../ui/attackFx';
+import { addSprite } from '../ui/sprites';
 import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH, STEP_MS, TILE_SIZE } from '../config';
 import { content } from '../data';
 import { ANSONVILLE, mapById, paletteAt, type GameMap } from '../data/maps';
@@ -119,6 +121,7 @@ export class MapScene extends Phaser.Scene {
   private messageBox!: Phaser.GameObjects.Container;
   private messageText!: Phaser.GameObjects.Text;
   private wallet!: Phaser.GameObjects.Text;
+  private gemIcon?: Phaser.GameObjects.Image;
   private messageTimer?: Phaser.Time.TimerEvent;
   private cursors?: Phaser.Types.Input.Keyboard.CursorKeys;
   private wasd?: Record<'W' | 'A' | 'S' | 'D', Phaser.Input.Keyboard.Key>;
@@ -515,6 +518,7 @@ export class MapScene extends Phaser.Scene {
         setGame(useReviver(content, getGame(), this.map.id));
         saveGame();
         playSfx('reviver');
+        mapCheer(this, 'plus', this.player.x, this.player.y);
         const anyone = getGame().team.length > 0;
         this.showMessage(anyone ? 'Reviver: your monsters are all better!' : 'Reviver: it heals your monsters for free. Catch one first!');
         return;
@@ -583,6 +587,7 @@ export class MapScene extends Phaser.Scene {
     setGame(result.state);
     saveGame();
     playSfx('catch');
+    mapCheer(this, 'sparkle', this.player.x, this.player.y);
     this.drawMyTraps();
     const name = content.monsters.find((m) => m.id === result.monster)?.name ?? 'monster';
     const where = result.state.team.length > before ? 'It joined your team!' : 'It went to your backpack.';
@@ -758,6 +763,7 @@ export class MapScene extends Phaser.Scene {
     setGame(r.state);
     saveGame();
     playSfx('evolve');
+    for (const [i, id] of ['star', 'crown', 'sparkle'].entries()) this.time.delayedCall(i * 260, () => mapCheer(this, id, this.player.x, this.player.y));
     this.messageTimer?.remove();
     this.hideMessage();
     this.showMessage(`You are now the ${this.map.name} Master! Your ${this.map.name} monsters hit ${Math.round(content.rules.school.masterBoost * 100)}% harder.`, 6000);
@@ -903,10 +909,12 @@ export class MapScene extends Phaser.Scene {
       .on('pointerdown', () => this.openMenu());
     // Top right, left of the menu button: Magic Gems and cages (UI-and-HUD.md).
     this.wallet = this.add
-      .text(GAME_WIDTH - 120, 10, '', { fontFamily: FONT, fontSize: '18px', color: COLORS.title, backgroundColor: '#000000aa', padding: { x: 8, y: 4 } })
+      .text(GAME_WIDTH - 120, 10, '', { fontFamily: FONT, fontSize: '18px', color: COLORS.title, backgroundColor: '#000000aa', padding: { left: 36, right: 8, top: 4, bottom: 4 } })
       .setOrigin(1, 0)
       .setScrollFactor(0)
       .setDepth(20);
+
+    this.gemIcon = addSprite(this, 'item', 'gem', 0, 25, 24)?.setScrollFactor(0).setDepth(21);
 
     const boxW = GAME_WIDTH - 40;
     const bg = this.add.rectangle(0, 0, boxW, 70, 0x14112b, 0.92).setStrokeStyle(3, 0xffd166).setOrigin(0);
@@ -955,6 +963,8 @@ export class MapScene extends Phaser.Scene {
     const arena = g ? gateProgress(content, g) : undefined;
     const arenaText = !arena ? '' : arena.open ? '   Arena open!' : `   Arena: ${arena.caught}/${arena.needed}`;
     this.wallet?.setText(g ? `${g.gems} gems   ${g.bag.cage ?? 0} cages${arenaText}` : '');
+    // A Magic Gem sits at the start of the wallet (Round 105).
+    if (this.wallet) this.gemIcon?.setVisible(!!g).setX(this.wallet.x - this.wallet.width + 19);
     reportState({
       scene: this.scene.key,
       area: this.map.id,

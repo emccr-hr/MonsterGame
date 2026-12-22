@@ -200,7 +200,7 @@ No code change needed (ADR 0003). Schemas: `src/data/schema.ts`; cross-checks: `
 - Biome maps are 38x17 (Round 65); the Beach has its own rows (`BEACH_ROWS`) for its two big palms.
 
 ## Battle effects, water and the arena (2026-11-23)
-- `src/ui/battleFx.ts`: `moveShot`, `hitEffect` (by element), `statusEffect`, `healEffect`, `cageTrail`, `caughtBurst`, `breakFreePuff`. BattleScene calls them from `showFor` and `throwCage`; the hit burst uses the element of the attacker's last move.
+- `src/ui/battleFx.ts`: `hitEffect` (by element), `statusEffect`, `healEffect`, `cageTrail`, `caughtBurst`, `breakFreePuff`. BattleScene calls them from `showFor` and `throwCage`; the hit burst uses the element of the attacker's last move.
 - Water: `drawWater` in `src/ui/mapArt.ts` draws over `~` tiles (waves; lava in the Volcano, quicksand in the Desert).
 - Arena: `drawMapArt` puts `arena-sealed` or `arena-open` over all `a`/`A` tiles; MapScene passes whether the Avatar gate is open.
 
@@ -208,7 +208,7 @@ No code change needed (ADR 0003). Schemas: `src/data/schema.ts`; cross-checks: `
 - The world is still laid out in 960x640 (`GAME_WIDTH`, `GAME_HEIGHT`). The canvas is `RENDER_SCALE` (1 or 2) times bigger and every scene's camera zooms by it from the top-left (`src/ui/display.ts`, hooked on each scene's CREATE). Text gets `setResolution(RENDER_SCALE)` automatically.
 - Don't use `camera.startFollow`/`setBounds`: Phaser's follow assumes a middle-origin camera. MapScene scrolls with `cameraScrollFor` (`src/ui/displayMath.ts`).
 - `?test` keeps `RENDER_SCALE` 1 (headless WebGL is slow at 2x).
-- More in `battleFx.ts` (2026-11-23): `floatingNumber`, `windUpLunge`, `knockBack`, `dodge` (with a blocked mode), `faintPuff`, `victory`, `defeat`, `runAway`. BattleScene plays the ending one at the start of `finish()`.
+- More in `battleFx.ts` (2026-11-23): `floatingNumber`, `knockBack`, `dodge` (with a blocked mode), `faintPuff`, `victory`, `defeat`, `runAway`. BattleScene plays the ending one at the start of `finish()`.
 - **Scenery (2026-12-11):** `src/ui/sceneryStyle.ts` (plain data: `sceneryFor(biomeId)` gives sky colors, skyline, weather; `weatherLook`, `mixColor`) and `src/ui/scenery.ts` (`drawBattleBackdrop`, `startWeather` (an update loop that wraps particles; `fixed` for the map camera), `idleBob`, `footPuff`, `TITLE_PARADE`). BattleScene draws the backdrop in `drawBackground` and bobs both monsters; MapScene starts the weather (depth 10, under the HUD at 20) and puffs on each step. New sounds in `audio.json`: `hit`, `whoosh`, `miss`, `faint`, `heal`, `buy`, `reviver`.
 - Big decor that blocks (Rounds 72–75): list it in a map's `decor` and pass the rows through `withBigDecor(rows, decor)`, which puts blocker tiles under it and checks the spot is plain ground.
 - Decor options (Round 79): `scale` (size per block), `flip`, `flat` (drawn under monsters, like a pond) and `alt` (another picture it switches to now and then: the watering-hole animals lifting their heads). Coconut-style decor that shouldn't block goes in the decor list but not through `withBigDecor`.
@@ -225,3 +225,9 @@ No code change needed (ADR 0003). Schemas: `src/data/schema.ts`; cross-checks: `
 - `extra: true` keeps a monster out of the Avatar gate: `countsForGate` (`src/data/schema.ts`) is the one rule both `gateMonsters` and `gateProgress` use (it also skips cyborgs).
 - Very rare first forms (spawn weight under `BALANCE.MIXED_RARE_WEIGHT`, 2.5) get weight ÷ 2.5 in Ansonville's mixed pool instead of 1, so eggs stay rare there too.
 - Eggs can't attack: a battle against a wild egg ends by catching it or running. The "every battle ends" test leaves out monsters with no attack.
+
+## Attack animations and icons (Round 105)
+- `src/data/attackFx.json`: one recipe per move (`motion`, `travel`, `prop`, `impact`) and one wind-up per monster (`windup`, `prop`). Allowed words are in `src/data/attackFx.ts`; `prop` is a file in `src/assets/sprites/fx/`. Cyborgs use their original's wind-up.
+- **A new move or monster needs a recipe that no other one has**; `tests/unit/data/attackFx.test.ts` fails and names what is missing or the same. Until then the game plays a plain lunge.
+- `src/ui/attackFx.ts` plays them. `playAttack` returns how many ms until the hit lands, and BattleScene shows the HP drop then (`whenItLands`; skipping ahead lands it at once). Every body motion goes through `perform`, and `settle` puts the monster back on its spot, so a cut-off motion never leaves it crooked. The same file has `floatUp`, `shellDome`, `levelUpBurst`, `itemDrop`, `openCurtains` and `mapCheer`.
+- `src/ui/icons.ts`: icons for battle choices, HP bar badges and list rows (`ListMenu`'s `icon` option). Files are in `src/assets/sprites/ui/`. `src/ui/habitat.ts` draws the Monster Book's card.

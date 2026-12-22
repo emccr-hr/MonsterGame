@@ -6,6 +6,7 @@ import { useHealingItem } from '../logic/world';
 import { getGame, saveGame, setGame } from '../state/game';
 import { reportState } from '../testHook';
 import { ItemPicture } from '../ui/itemArt';
+import { itemRowIcon, monsterRowIcon } from '../ui/icons';
 import { bindMenuKeys, drawPanel, ListMenu } from '../ui/listMenu';
 import { backToMenu, type MenuData } from './MenuScene';
 
@@ -34,8 +35,8 @@ export class BagScene extends Phaser.Scene {
 
   create(): void {
     drawPanel(this, 'Bag', 'Enter: use   Esc: back', GAME_WIDTH, GAME_HEIGHT);
-    this.items = new ListMenu(this, 24, 80, { width: 420, fontSize: 22, rowHeight: 38, visibleRows: 8 });
-    this.targets = new ListMenu(this, 494, 120, { width: 440, fontSize: 19, rowHeight: 34, visibleRows: content.rules.teamSize });
+    this.items = new ListMenu(this, 24, 80, { width: 420, fontSize: 22, rowHeight: 38, visibleRows: 8, icon: itemRowIcon(this, (i) => this.itemIds[i]) });
+    this.targets = new ListMenu(this, 494, 120, { width: 440, fontSize: 19, rowHeight: 34, visibleRows: content.rules.teamSize, icon: monsterRowIcon(this, (i) => getGame().team[i]) });
     this.items.onChange = () => this.showInfo();
     this.items.onPick = (i) => this.pickItem(i);
     this.targets.onPick = (i) => this.useOn(i);

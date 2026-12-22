@@ -6,6 +6,7 @@ import { getGame } from '../state/game';
 import { markTipSeen } from '../state/world';
 import { reportState } from '../testHook';
 import { bindMenuKeys, drawPanel } from '../ui/listMenu';
+import { habitatCard } from '../ui/habitat';
 import { drawMonster } from '../ui/monsterArt';
 import { backToMenu, type MenuData } from './MenuScene';
 
@@ -27,6 +28,7 @@ export class BookScene extends Phaser.Scene {
   private cursor!: Phaser.GameObjects.Rectangle;
   private info!: Phaser.GameObjects.Text;
   private picture?: Phaser.GameObjects.Container;
+  private card?: Phaser.GameObjects.Container;
   /** The top row on screen, and the objects drawn for the rows on screen. */
   private firstRow = 0;
   private cells: Phaser.GameObjects.GameObject[] = [];
@@ -154,7 +156,9 @@ export class BookScene extends Phaser.Scene {
     const c = this.cellCenter(this.index);
     this.cursor.setPosition(c.x, c.y);
     this.picture?.destroy();
+    this.card?.destroy();
     const px = LEFT + COLS * CELL + 120;
+    this.card = habitatCard(this, e.biome, px, 134, 220, 124, e.status !== 'unseen');
     this.picture = e.status === 'unseen' ? undefined : drawMonster(this, { species: e.id }, px, 140, 90).setDepth(30);
     const biome = content.biomes.find((b) => b.id === e.biome)?.name ?? '';
     const status = e.status === 'caught' ? `Caught ✓${e.big ? '  Big ★' : ''}` : e.status === 'seen' ? 'Seen, not caught yet' : 'Not seen yet';

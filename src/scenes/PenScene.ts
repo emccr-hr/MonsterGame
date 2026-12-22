@@ -7,6 +7,7 @@ import { species, type MonsterInstance } from '../logic/monster';
 import { getGame, saveGame, setGame } from '../state/game';
 import { markTipSeen } from '../state/world';
 import { reportState } from '../testHook';
+import { monsterRowIcon } from '../ui/icons';
 import { bindMenuKeys, drawPanel, ListMenu } from '../ui/listMenu';
 
 type Side = 'mine' | 'pen';
@@ -45,8 +46,8 @@ export class PenScene extends Phaser.Scene {
     const style = { fontFamily: FONT, fontSize: '18px', color: COLORS.title };
     this.add.text(30, 64, 'Your monsters', style).setDepth(30);
     this.penHeader = this.add.text(500, 64, '', style).setDepth(30);
-    this.mine = new ListMenu(this, 24, 92, { width: 440, fontSize: 19, rowHeight: 32, visibleRows: 10 });
-    this.pen = new ListMenu(this, 494, 92, { width: 440, fontSize: 19, rowHeight: 32, visibleRows: content.rules.pen.size });
+    this.mine = new ListMenu(this, 24, 92, { width: 440, fontSize: 19, rowHeight: 32, visibleRows: 10, icon: monsterRowIcon(this, (i) => this.mineOrder[i]) });
+    this.pen = new ListMenu(this, 494, 92, { width: 440, fontSize: 19, rowHeight: 32, visibleRows: content.rules.pen.size, icon: monsterRowIcon(this, (i) => getGame().pen[i]) });
     this.mine.onChange = () => this.setFocus('mine');
     this.pen.onChange = () => this.setFocus('pen');
     this.mine.onPick = (i) => this.move('mine', i);

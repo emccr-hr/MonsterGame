@@ -93,7 +93,7 @@ export const monsterKey = (id: string, tier: number): string => `monster:${id}@$
 export const characterKey = (id: string): string => `character:${id}`;
 
 /** Sprite folders other than monsters, each loaded at one size. */
-export type SpriteGroup = 'character' | 'item' | 'tile';
+export type SpriteGroup = 'character' | 'item' | 'tile' | 'fx' | 'ui';
 export const spriteKey = (group: SpriteGroup, id: string): string => `${group}:${id}`;
 
 /** How many times its viewBox size a sprite is rasterized: tiny drawings get more, to stay sharp. */

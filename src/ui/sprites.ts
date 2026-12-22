@@ -28,7 +28,19 @@ export const tileSprites: Record<string, SpriteSource> = buildManifest(
   svgDataUrl,
 );
 
-const GROUPS: Record<SpriteGroup, Record<string, SpriteSource>> = { character: characterSprites, item: itemSprites, tile: tileSprites };
+/** Attack pictures (Round 105): the props in src/data/attackFx.json. */
+export const fxSprites: Record<string, SpriteSource> = buildManifest(
+  import.meta.glob<string>('../assets/sprites/fx/*.svg', { query: '?raw', import: 'default', eager: true }),
+  svgDataUrl,
+);
+
+/** Icons (Round 105): elements, battle choices, menu rows, conditions. */
+export const uiSprites: Record<string, SpriteSource> = buildManifest(
+  import.meta.glob<string>('../assets/sprites/ui/*.svg', { query: '?raw', import: 'default', eager: true }),
+  svgDataUrl,
+);
+
+const GROUPS: Record<SpriteGroup, Record<string, SpriteSource>> = { character: characterSprites, item: itemSprites, tile: tileSprites, fx: fxSprites, ui: uiSprites };
 
 /** The biggest a monster is ever drawn, in canvas pixels: Big in battle, or the 90 px Book and Team pictures. */
 export function maxMonsterPx(id: string): number {
@@ -51,7 +63,7 @@ export function queueSprites(scene: Phaser.Scene): void {
     for (const s of Object.values(list)) scene.load.svg(spriteKey(group, s.id), s.url, { scale: rasterScale(s) * RENDER_SCALE });
   // The game runs with pixelArt (crisp text and tiles); smooth filtering suits shrunken vector art better.
   scene.load.on(Phaser.Loader.Events.FILE_COMPLETE, (key: string) => {
-    if (/^(monster|character|item|tile):/.test(key)) scene.textures.get(key).setFilter(Phaser.Textures.FilterMode.LINEAR);
+    if (/^(monster|character|item|tile|fx|ui):/.test(key)) scene.textures.get(key).setFilter(Phaser.Textures.FilterMode.LINEAR);
   });
 }
 

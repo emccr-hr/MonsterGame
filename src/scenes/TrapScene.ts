@@ -5,6 +5,7 @@ import { baitsInBag, setTrap, timeLeftWords, trapBigChance, trapItem, trapWaitMs
 import { getGame, saveGame, setGame } from '../state/game';
 import { reportState } from '../testHook';
 import { playSfx } from '../ui/audio';
+import { itemRowIcon } from '../ui/icons';
 import { bindMenuKeys, drawPanel, ListMenu } from '../ui/listMenu';
 
 export interface TrapData {
@@ -41,7 +42,7 @@ export class TrapScene extends Phaser.Scene {
 
   create(): void {
     drawPanel(this, 'Set a Trap', '↑↓: pick bait   Enter: set trap   Esc: back', GAME_WIDTH, GAME_HEIGHT);
-    this.list = new ListMenu(this, 24, 80, { width: 520, fontSize: 22, rowHeight: 38, visibleRows: 8 });
+    this.list = new ListMenu(this, 24, 80, { width: 520, fontSize: 22, rowHeight: 38, visibleRows: 8, icon: itemRowIcon(this, (i) => this.bait[i]) });
     this.list.onPick = (i) => this.pick(i);
     this.list.onChange = () => this.describe();
     this.message = this.add

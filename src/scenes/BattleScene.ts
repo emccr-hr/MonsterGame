@@ -26,13 +26,14 @@ import {
   healEffect,
   hitEffect,
   knockBack,
-  moveShot,
   runAway,
   statusEffect,
   victory,
-  windUpLunge,
   type FxElement,
 } from '../ui/battleFx';
+import { monsterFxOf, moveFxOf } from '../data/attackFx';
+import { floatUp, itemDrop, levelUpBurst, nudge, openCurtains, playAttack, setHome, settle, shellDome } from '../ui/attackFx';
+import { badgesFor, choiceIcon } from '../ui/icons';
 import { drawBattleBackdrop, idleBob, startWeather } from '../ui/scenery';
 import { addSprite } from '../ui/sprites';
 import { besideTile, findAll, startTile } from '../world/grid';
@@ -69,7 +70,15 @@ export class BattleScene extends Phaser.Scene {
   private from!: WildEncounterEvent;
   /** Element of the last move each side used, for the hit burst. */
   private lastElement: Record<SideId, FxElement> = { player: null, enemy: null };
+  /** What the hit of the attack on screen does when it lands (HP bar, burst, number), so skipping ahead never loses it. */
+  private pendingHit?: { timer: Phaser.Time.TimerEvent; run: () => void };
+  /** When the attack on screen lands (scene clock), for the damage that goes with it. */
+  private hitTime = 0;
+  /** Dirt where a monster dug underground. */
+  private mounds: Partial<Record<SideId, Phaser.GameObjects.Image>> = {};
   private battle!: BattleState;
+  private menuIcons: Phaser.GameObjects.GameObject[] = [];
+  private badges: Phaser.GameObjects.GameObject[] = [];
   private rng!: Rng;
   private phase: Phase = 'text';
   private beats: Beat[] = [];
@@ -107,6 +116,11 @@ export class BattleScene extends Phaser.Scene {
     this.playerSprite = undefined;
     this.before = undefined;
     this.endingNext = false;
+    this.pendingHit = undefined;
+    this.hitTime = 0;
+    this.mounds = {};
+    this.menuIcons = [];
+    this.badges = [];
   }
 
   create(): void {
@@ -128,7 +142,10 @@ export class BattleScene extends Phaser.Scene {
     this.enemyBar = this.makeBar(40, 40);
     this.playerBar = this.makeBar(GAME_WIDTH - 360, 300);
     this.enemySprite = drawMonster(this, activeOf(this.battle.enemy)!.m, ENEMY_AT.x, ENEMY_AT.y);
+    setHome(this.enemySprite, ENEMY_AT);
     idleBob(this, this.enemySprite);
+    // It strides in from the side as the curtains open (Round 105).
+    nudge(this, this.enemySprite, [{ x: GAME_WIDTH + 140, duration: 1 }, { x: ENEMY_AT.x, duration: 520, delay: 160, ease: 'Back.easeOut' }]);
     this.refreshSide('enemy');
     this.refreshSide('player');
 
@@ -144,6 +161,7 @@ export class BattleScene extends Phaser.Scene {
       .text(GAME_WIDTH - 12, 8, '', { fontFamily: FONT, fontSize: '16px', color: COLORS.disabled })
       .setOrigin(1, 0);
     this.updateSpeedText();
+    openCurtains(this, GAME_WIDTH, GAME_HEIGHT);
     this.setupInput();
 
     const wild = activeOf(this.battle.enemy)!.m;
@@ -153,7 +171,8 @@ export class BattleScene extends Phaser.Scene {
     if (first) lines.push({ text: tipText('first-catch'), ms: 2600 });
     else {
       const lead = activeOf(this.battle.player);
-      if (lead) lines.push({ text: `Go, ${species(content, lead.m.species).name}!`, show: () => this.refreshSide('player') });
+      this.playerSprite?.setAlpha(0); // it pops in on "Go!"
+      if (lead) lines.push({ text: `Go, ${species(content, lead.m.species).name}!`, show: () => this.enterPlayer() });
       if (markTipSeen('battle')) lines.push({ text: tipText('battle'), ms: 2600 });
     }
     this.play(lines, () => this.openMenu());
@@ -214,6 +233,7 @@ export class BattleScene extends Phaser.Scene {
   // ---- Menus ---------------------------------------------------------------------------------
 
   private openMenu(): void {
+    this.showBadges();
     if (this.battle.mustSwitch) {
       this.showChoices('team', teamMenu(content, this.battle), 'Pick your next monster!');
       return;
@@ -247,7 +267,8 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private drawMenu(): void {
-    for (const t of this.menuTexts) t.destroy();
+    for (const t of [...this.menuTexts, ...this.menuIcons]) t.destroy();
+    this.menuIcons = [];
     const x = GAME_WIDTH * 0.62;
     const top = GAME_HEIGHT - 124;
     const many = this.choices.length > 4;
@@ -259,8 +280,10 @@ export class BattleScene extends Phaser.Scene {
       const row = long ? i % 3 : many ? i % 3 : i % 4;
       const size = long ? 19 : many ? 22 : this.choices.length > 3 ? 20 : 24;
       const at = long ? { x: 36 + col * 450, y: GAME_HEIGHT - 90 + row * 23 } : { x: x + col * 170, y: top + row * (many ? 32 : 25) };
+      const pic = choiceIcon(this, c, this.battle.player.team, at.x + 2, at.y + size * 0.62, long ? 22 : 26);
+      if (pic) this.menuIcons.push(pic);
       const t = this.add
-        .text(at.x, at.y, `${i === this.selected ? '> ' : '  '}${c.label}`, {
+        .text(at.x + 14, at.y, `${i === this.selected ? '> ' : '  '}${c.label}`, {
           fontFamily: FONT,
           fontSize: `${size}px`,
           color: i === this.selected ? COLORS.selected : COLORS.text,
@@ -280,8 +303,9 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private clearMenu(): void {
-    for (const t of this.menuTexts) t.destroy();
+    for (const t of [...this.menuTexts, ...this.menuIcons]) t.destroy();
     this.menuTexts = [];
+    this.menuIcons = [];
     this.choices = [];
   }
 
@@ -303,9 +327,9 @@ export class BattleScene extends Phaser.Scene {
   /** Turns battle events into lines of text plus the screen changes that go with them. */
   private beatsFor(events: BattleEvent[]): Beat[] {
     const beats: Beat[] = [];
-    for (const e of events) {
+    for (const [i, e] of events.entries()) {
       const text = eventText(content, this.battle, e);
-      const show = this.showFor(e);
+      const show = this.showFor(e, events.slice(i + 1));
       if (e.type === 'throw') {
         beats.push({ text: 'You throw a cage!', show: () => this.throwCage(e.throw.wobbles, e.throw.result === 'caught'), ms: 900 + 450 * e.throw.wobbles });
       }
@@ -325,18 +349,18 @@ export class BattleScene extends Phaser.Scene {
     return beats;
   }
 
-  private showFor(e: BattleEvent): (() => void) | undefined {
+  private showFor(e: BattleEvent, next: BattleEvent[] = []): (() => void) | undefined {
     switch (e.type) {
       case 'damage':
       case 'burnHurt':
         return () => {
-          this.refreshSide(e.side, e.hp);
-          this.flash(e.side);
-          // The burst lands just after the shot (owner, 2026-11-23): in the attacker's move element, or fire for a burn.
+          // The HP drops when the attack lands (Round 105), with sparks in the attacker's move element, or fire for a burn.
           const el: FxElement = e.type === 'burnHurt' ? 'fire' : this.lastElement[e.side === 'player' ? 'enemy' : 'player'];
           const at = this.spotOf(e.side);
-          this.time.delayedCall(e.type === 'burnHurt' ? 0 : 180, () => {
-            hitEffect(this, at.x, at.y, el, e.type === 'burnHurt' ? 70 : 110);
+          this.whenItLands(e.type === 'burnHurt' ? 0 : this.hitTime - this.time.now, () => {
+            this.refreshSide(e.side, e.hp);
+            this.flash(e.side);
+            hitEffect(this, at.x, at.y, el, 70);
             floatingNumber(this, at.x, at.y - 40, `-${e.amount}`, '#ff6b6b');
             playSfx('hit');
             // A big hit (a quarter of its HP or more) shakes the screen (owner, 2026-12-11).
@@ -366,6 +390,7 @@ export class BattleScene extends Phaser.Scene {
         return () => {
           const sprite = e.side === 'enemy' ? this.enemySprite : this.playerSprite;
           const at = this.spotOf(e.side);
+          if (sprite) settle(sprite);
           faintPuff(this, at.x, at.y);
           playSfx('faint');
           if (sprite) this.tweens.add({ targets: sprite, alpha: 0, y: sprite.y + 30, angle: e.side === 'enemy' ? 20 : -20, duration: 450 });
@@ -385,9 +410,12 @@ export class BattleScene extends Phaser.Scene {
           playSfx('miss');
         };
       case 'switch':
-        return () => this.refreshSide('player');
+        return () => this.enterPlayer();
       case 'dig':
         return () => {
+          this.mounds[e.side]?.destroy();
+          const at = this.spotOf(e.side);
+          this.mounds[e.side] = addSprite(this, 'fx', 'dirt', at.x, at.y + 62, 100);
           const sprite = e.side === 'enemy' ? this.enemySprite : this.playerSprite;
           sprite?.setAlpha(0.25);
         };
@@ -396,20 +424,104 @@ export class BattleScene extends Phaser.Scene {
           // Shell (Round 86): a quick squash, like pulling into its shell.
           const sprite = e.side === 'enemy' ? this.enemySprite : this.playerSprite;
           if (sprite) this.tweens.add({ targets: sprite, scaleY: sprite.scaleY * 0.8, duration: 160, yoyo: true });
+          const at = this.spotOf(e.side);
+          shellDome(this, at.x, at.y);
         };
+      // Round 105: these used to be words only.
+      case 'boost':
+        return () => floatUp(this, 'ui', 'strong', this.spotOf(e.side).x, this.spotOf(e.side).y);
+      case 'weakened':
+        return () => floatUp(this, 'ui', 'weak', this.spotOf(e.side).x, this.spotOf(e.side).y, -1);
+      case 'skip':
+        return () => {
+          const at = this.spotOf(e.side);
+          floatUp(this, 'fx', e.reason === 'sleeping' ? 'zzz' : e.reason === 'frozen' ? 'snowflake' : 'heart', at.x, at.y);
+        };
+      case 'item':
+        return () => e.index === this.battle.player.active && itemDrop(this, e.item, PLAYER_AT.x, PLAYER_AT.y);
       case 'move':
         return () => {
           const sprite = e.side === 'enemy' ? this.enemySprite : this.playerSprite;
-          sprite?.setAlpha(1);
-          if (sprite) windUpLunge(this, sprite, e.side === 'player' ? 1 : -1);
           const mv = content.moves.find((m) => m.id === e.move);
           this.lastElement[e.side] = mv?.element ?? null;
           if (mv?.power !== 'none') playSfx('whoosh');
-          moveShot(this, this.spotOf(e.side), this.spotOf(e.side === 'player' ? 'enemy' : 'player'), mv?.element ?? null, mv?.power !== 'none');
+          this.mounds[e.side]?.destroy();
+          const attacker = activeOf(this.battle[e.side]);
+          // Digging down only makes the dirt fly; the attack comes next turn.
+          if (!sprite || !attacker || next[0]?.type === 'dig') return;
+          sprite.setAlpha(1);
+          // What follows this move, up to the next one, tells whether it hits.
+          const other = e.side === 'player' ? 'enemy' : 'player';
+          const end = next.findIndex((n) => n.type === 'move');
+          const lands = !next.slice(0, end < 0 ? undefined : end).some((n) => n.type === 'miss' && n.side === other);
+          const sp = species(content, attacker.m.species);
+          const hitIn = playAttack(this, {
+            sprite,
+            target: other === 'enemy' ? this.enemySprite : this.playerSprite,
+            from: this.spotOf(e.side),
+            to: this.spotOf(other),
+            move: moveFxOf(e.move),
+            monster: monsterFxOf(sp),
+            colors: [Phaser.Display.Color.HexStringToColor(sp.art.body).color, Phaser.Display.Color.HexStringToColor(sp.art.accent).color],
+            cyborg: !!sp.cyborgOf,
+            lands,
+            pace: this.fast ? 0.5 : 1,
+          });
+          this.hitTime = this.time.now + hitIn;
         };
       default:
         return undefined;
     }
+  }
+
+  /** Condition badges by each HP bar: burned, frozen, asleep, stronger, weaker, shell, underground. */
+  private showBadges(): void {
+    for (const b of this.badges) b.destroy();
+    this.badges = [];
+    for (const side of ['enemy', 'player'] as const) {
+      const c = activeOf(this.battle[side]);
+      const { box } = side === 'enemy' ? this.enemyBar : this.playerBar;
+      if (!c) continue;
+      badgesFor(c).forEach((id, i) => {
+        const icon = addSprite(this, 'ui', id, box.x + 24 + i * 32, box.y + 90, 28);
+        if (!icon) return;
+        this.badges.push(icon);
+        const s = icon.scale;
+        this.tweens.add({ targets: icon, scale: { from: 0, to: s }, duration: 220, ease: 'Back.easeOut' });
+      });
+    }
+  }
+
+  /** Runs a hit when it lands; skipping to the next line lands it right away. */
+  private whenItLands(ms: number, run: () => void): void {
+    this.landNow();
+    if (ms <= 0) return run();
+    this.pendingHit = {
+      run,
+      timer: this.time.delayedCall(ms, () => {
+        this.pendingHit = undefined;
+        run();
+      }),
+    };
+  }
+
+  private landNow(): void {
+    const hit = this.pendingHit;
+    this.pendingHit = undefined;
+    if (!hit) return;
+    hit.timer.remove();
+    hit.run();
+  }
+
+  /** Your monster pops in with a sparkle. */
+  private enterPlayer(): void {
+    this.refreshSide('player');
+    const s = this.playerSprite;
+    if (!s) return;
+    settle(s);
+    s.setAlpha(1).setScale(0.2);
+    nudge(this, s, [{ scaleX: 0.2, scaleY: 0.2, duration: 1 }, { scaleX: 1, scaleY: 1, duration: 320, ease: 'Back.easeOut' }]);
+    floatUp(this, 'fx', 'sparkle', PLAYER_AT.x, PLAYER_AT.y);
   }
 
   // ---- Ending --------------------------------------------------------------------------------
@@ -442,7 +554,10 @@ export class BattleScene extends Phaser.Scene {
       lines.push({ text: rewards.xp > 0 ? `Your team got ${rewards.xp} XP and ${rewards.gems} Magic Gems!` : `You got ${rewards.gems} Magic Gems!` });
       for (const [uid, levels] of Object.entries(rewards.levelUps)) {
         const m = state.team.find((x) => x.uid === Number(uid));
-        if (m) lines.push({ text: `${species(content, m.species).name} grew to level ${m.level}!${levels > 1 ? ` (+${levels})` : ''}`, show: () => playSfx('level-up') });
+        if (m) lines.push({ text: `${species(content, m.species).name} grew to level ${m.level}!${levels > 1 ? ` (+${levels})` : ''}`, show: () => {
+          playSfx('level-up');
+          if (m.uid === this.playerSprite?.getData('uid')) levelUpBurst(this, PLAYER_AT.x, PLAYER_AT.y, m.level);
+        } });
       }
     }
     if (ended.outcome === 'lost') {
@@ -489,6 +604,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private nextBeat(): void {
+    this.landNow();
     this.beatTimer?.remove();
     this.beatTimer = undefined;
     const beat = this.beats.shift();
@@ -532,14 +648,42 @@ export class BattleScene extends Phaser.Scene {
 
   /** Avatar's arena: a dark stone ring with the five elements' colors glowing around the edge. */
   private drawArena(): void {
-    this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x2a2140).setOrigin(0);
-    const colors = [0xff6a1a, 0x3b9be0, 0xb08a5a, 0xbfe9ff, 0x3fae4a];
-    colors.forEach((c, i) => {
-      const band = this.add.rectangle((GAME_WIDTH / colors.length) * i, 0, GAME_WIDTH / colors.length, GAME_HEIGHT * 0.32, c).setOrigin(0).setAlpha(0.35);
-      this.tweens.add({ targets: band, alpha: 0.55, duration: 900 + i * 120, yoyo: true, repeat: -1 });
+    const g = this.add.graphics();
+    g.fillGradientStyle(0x140f2b, 0x140f2b, 0x4b3478, 0x4b3478, 1).fillRect(0, 0, GAME_WIDTH, 250);
+    g.fillGradientStyle(0x3a2d5c, 0x3a2d5c, 0x1f1838, 0x1f1838, 1).fillRect(0, 250, GAME_WIDTH, GAME_HEIGHT - 250);
+    for (let i = 0; i < 40; i++) {
+      const star = this.add.circle((i * 197) % GAME_WIDTH, (i * 83) % 210, 1 + (i % 3) * 0.6, 0xffffff, 0.8);
+      this.tweens.add({ targets: star, alpha: 0.15, duration: 700 + (i % 7) * 180, yoyo: true, repeat: -1 });
+    }
+    // Five stone pillars, one for each of Avatar's elements (Round 105).
+    const pillars: [string, number][] = [['flame', 0xff6a1a], ['drop', 0x3b9be0], ['rock', 0xc89a62], ['snowflake', 0xbfe9ff], ['leaf', 0x4fca5a]];
+    pillars.forEach(([prop, color], i) => {
+      const x = 412 + i * 124; // right of Avatar's HP bar
+      const glow = this.add.circle(x, 96, 44, color, 0.28);
+      this.add.rectangle(x, 128, 46, 150, 0x6a5a8c).setOrigin(0.5, 0).setStrokeStyle(3, 0x1a1430);
+      this.add.rectangle(x, 122, 64, 16, 0x8878ac).setStrokeStyle(3, 0x1a1430);
+      this.add.rectangle(x, 158, 10, 96, color, 0.7).setOrigin(0.5, 0);
+      const icon = addSprite(this, 'fx', prop, x, 92, 46);
+      this.tweens.add({ targets: glow, scale: 1.35, alpha: 0.12, duration: 900 + i * 120, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      if (icon) this.tweens.add({ targets: icon, y: 82, duration: 1000 + i * 110, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     });
-    this.add.ellipse(ENEMY_AT.x, ENEMY_AT.y + 100, 380, 70, 0x1a1430);
-    this.add.ellipse(PLAYER_AT.x, PLAYER_AT.y + 70, 300, 60, 0x1a1430);
+    this.add.ellipse(ENEMY_AT.x, ENEMY_AT.y + 100, 380, 70, 0x1a1430).setStrokeStyle(4, 0xffd166, 0.7);
+    this.add.ellipse(PLAYER_AT.x, PLAYER_AT.y + 70, 300, 60, 0x1a1430).setStrokeStyle(4, 0x9b6bff, 0.7);
+    // Its elements circle Avatar, in front of it and behind it.
+    const pieces = pillars.map(([prop]) => addSprite(this, 'fx', prop, ENEMY_AT.x, ENEMY_AT.y, 34));
+    const turn = { a: 0 };
+    this.tweens.add({
+      targets: turn,
+      a: Math.PI * 2,
+      duration: 5200,
+      repeat: -1,
+      onUpdate: () => {
+        pieces.forEach((p, i) => {
+          const a = turn.a + (i / pieces.length) * Math.PI * 2;
+          p?.setPosition(ENEMY_AT.x + Math.cos(a) * 170, ENEMY_AT.y + 20 + Math.sin(a) * 42).setDepth(Math.sin(a) > 0 ? 5 : 0);
+        });
+      },
+    });
   }
 
   private makeBar(x: number, y: number): HpBar {
@@ -566,6 +710,7 @@ export class BattleScene extends Phaser.Scene {
       if (shown !== c.m.uid) {
         this.playerSprite?.destroy();
         this.playerSprite = drawMonster(this, c.m, PLAYER_AT.x, PLAYER_AT.y, undefined, { flip: true }).setData('uid', c.m.uid);
+        setHome(this.playerSprite, PLAYER_AT);
         idleBob(this, this.playerSprite, 450);
       }
     }

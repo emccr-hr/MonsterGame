@@ -6,6 +6,8 @@ import { getGame, saveGame, setGame } from '../state/game';
 import { markTipSeen } from '../state/world';
 import { reportState } from '../testHook';
 import { ItemPicture } from '../ui/itemArt';
+import { itemRowIcon } from '../ui/icons';
+import { addSprite } from '../ui/sprites';
 import { bindMenuKeys, drawPanel, ListMenu } from '../ui/listMenu';
 import { playSfx } from '../ui/audio';
 
@@ -52,7 +54,8 @@ export class ShopScene extends Phaser.Scene {
       .text(GAME_WIDTH - 24, 24, '', { fontFamily: FONT, fontSize: '22px', color: COLORS.title })
       .setOrigin(1, 0)
       .setDepth(30);
-    this.list = new ListMenu(this, 24, 80, { width: 470, fontSize: 21, rowHeight: 38, visibleRows: 9 });
+    addSprite(this, 'item', 'gem', GAME_WIDTH - 210, 38, 30)?.setDepth(30);
+    this.list = new ListMenu(this, 24, 80, { width: 470, fontSize: 21, rowHeight: 38, visibleRows: 9, icon: itemRowIcon(this, (i) => (this.rows[i]?.kind === 'mapPart' ? 'map-part' : this.rows[i]?.id)) });
     this.list.onChange = () => {
       this.qty = 1;
       this.confirming = false;
