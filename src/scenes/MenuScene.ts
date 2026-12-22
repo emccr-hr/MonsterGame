@@ -4,6 +4,8 @@ import { getGame, saveGame } from '../state/game';
 import { downloadSave } from '../state/saveFile';
 import { reportState } from '../testHook';
 import { cycleVolume, soundLabel } from '../ui/audio';
+import { uiRowIcon } from '../ui/icons';
+import { addSprite } from '../ui/sprites';
 import { bindMenuKeys, ListMenu, onKey } from '../ui/listMenu';
 
 /** Every menu screen gets the paused map's scene key, so it can go back to it. */
@@ -15,6 +17,8 @@ export interface MenuData {
 
 interface Entry {
   label: string;
+  /** Picture: sprites/ui/<icon>.svg. */
+  icon: string;
   /** Scene to open, or an action. */
   open?: string;
   run?: () => string;
@@ -47,19 +51,21 @@ export class MenuScene extends Phaser.Scene {
     this.add
       .text(x + 20, 32, `Menu`, { fontFamily: FONT, fontSize: '26px', color: COLORS.title })
       .setDepth(30);
-    this.add
+    const gems = this.add
       .text(x + w - 16, 38, `${g.gems} Magic Gems`, { fontFamily: FONT, fontSize: '16px', color: COLORS.text })
       .setOrigin(1, 0)
       .setDepth(30);
+    addSprite(this, 'item', 'gem', gems.x - gems.width - 16, 47, 22)?.setDepth(30);
 
     this.entries = [
-      { label: `Team (${g.team.length}) and Backpack (${g.backpack.length})`, open: 'Team' },
-      { label: 'Bag', open: 'Bag' },
-      { label: 'Monster Book', open: 'Book' },
-      { label: 'Teleport', open: 'Teleport' },
-      { label: 'Ask Papai', open: 'Papai' },
+      { label: `Team (${g.team.length}) and Backpack (${g.backpack.length})`, icon: 'team', open: 'Team' },
+      { label: 'Bag', icon: 'bag', open: 'Bag' },
+      { label: 'Monster Book', icon: 'book', open: 'Book' },
+      { label: 'Teleport', icon: 'teleport', open: 'Teleport' },
+      { label: 'Ask Papai', icon: 'papai', open: 'Papai' },
       {
         label: 'Save',
+        icon: 'save',
         run: () => {
           saveGame();
           return 'Game saved!';
@@ -67,6 +73,7 @@ export class MenuScene extends Phaser.Scene {
       },
       {
         label: 'Save to file',
+        icon: 'file',
         run: () => {
           saveGame();
           downloadSave();
@@ -76,6 +83,7 @@ export class MenuScene extends Phaser.Scene {
       {
         // M8: Off, Low, Medium, High. Enter changes it; the label shows the new setting.
         label: soundLabel(),
+        icon: 'sound',
         run: () => {
           const label = cycleVolume();
           this.entries[this.list.index]!.label = label;
@@ -83,9 +91,9 @@ export class MenuScene extends Phaser.Scene {
           return label === 'Sound: Off' ? 'Music and sounds are off.' : `${label.slice(7)} sound.`;
         },
       },
-      { label: 'Close (Esc)' },
+      { label: 'Close (Esc)', icon: 'close' },
     ];
-    this.list = new ListMenu(this, x + 16, 80, { width: w - 32, fontSize: 20, rowHeight: 37, visibleRows: 10 });
+    this.list = new ListMenu(this, x + 16, 80, { width: w - 20, fontSize: 18, rowHeight: 37, visibleRows: 10, icon: uiRowIcon(this, (i) => this.entries[i]?.icon) });
     this.list.onPick = (i) => this.choose(i);
     this.list.onChange = () => this.report();
     const start = this.args.select ? this.entries.findIndex((e) => e.open === this.args.select) : 0;

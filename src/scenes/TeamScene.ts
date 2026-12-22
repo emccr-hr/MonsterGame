@@ -11,6 +11,7 @@ import { kindAt } from '../world/grid';
 import { getGame, saveGame, setGame } from '../state/game';
 import { markTipSeen } from '../state/world';
 import { reportState } from '../testHook';
+import { monsterRowIcon } from '../ui/icons';
 import { bindMenuKeys, drawPanel, ListMenu, onKey } from '../ui/listMenu';
 import { drawMonster } from '../ui/monsterArt';
 import { backToMenu, type MenuData } from './MenuScene';
@@ -53,8 +54,8 @@ export class TeamScene extends Phaser.Scene {
     this.teamHeader = this.add.text(30, 64, '', style).setDepth(30);
     this.packHeader = this.add.text(500, 64, '', style).setDepth(30).setInteractive({ useHandCursor: true });
     this.packHeader.on('pointerdown', () => this.nextSort());
-    this.team = new ListMenu(this, 24, 92, { width: 440, fontSize: 19, rowHeight: 32, visibleRows: content.rules.teamSize });
-    this.pack = new ListMenu(this, 494, 92, { width: 440, fontSize: 19, rowHeight: 32, visibleRows: 7 });
+    this.team = new ListMenu(this, 24, 92, { width: 440, fontSize: 19, rowHeight: 32, visibleRows: content.rules.teamSize, icon: monsterRowIcon(this, (i) => getGame().team[i]) });
+    this.pack = new ListMenu(this, 494, 92, { width: 440, fontSize: 19, rowHeight: 32, visibleRows: 7, icon: monsterRowIcon(this, (i) => this.packOrder[i - this.packOffset()]) });
     this.team.onChange = () => this.setFocus('team');
     this.pack.onChange = () => this.setFocus('backpack');
     this.team.onPick = (i) => this.choose('team', i);

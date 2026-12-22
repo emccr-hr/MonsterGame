@@ -2,6 +2,7 @@
 // clicks. It scrolls when there are more rows than fit. No game rules here.
 import type * as Phaser from 'phaser';
 import { COLORS, FONT } from '../config';
+import type { RowIcon } from './icons';
 
 export interface ListOptions {
   width: number;
@@ -9,11 +10,14 @@ export interface ListOptions {
   fontSize?: number;
   /** Rows shown at once; the list scrolls past this. */
   visibleRows?: number;
+  /** A picture at the start of each row (Round 105). */
+  icon?: RowIcon;
 }
 
 export class ListMenu {
   private labels: string[] = [];
   private texts: Phaser.GameObjects.Text[] = [];
+  private icons: { destroy(): void }[] = [];
   private more?: Phaser.GameObjects.Text;
   private top = 0;
   /** -1 when the list is empty. */
@@ -72,6 +76,8 @@ export class ListMenu {
   destroy(): void {
     for (const t of this.texts) t.destroy();
     this.more?.destroy();
+    for (const o of this.icons) o.destroy();
+    this.icons = [];
     this.texts = [];
   }
 
@@ -83,16 +89,20 @@ export class ListMenu {
     }
     this.top = Math.max(0, Math.min(this.top, Math.max(0, this.labels.length - this.rows)));
     const shown = this.labels.slice(this.top, this.top + this.rows);
+    const iconSize = this.opts.icon ? this.rowH - 5 : 0;
+    const indent = this.opts.icon ? iconSize + 4 : 0;
     this.texts = shown.map((label, k) => {
       const i = this.top + k;
       const isSel = i === this.index && this.focused;
       const color = this.held === i ? COLORS.title : isSel ? COLORS.selected : this.focused ? COLORS.text : COLORS.disabled;
+      const pic = this.opts.icon?.(i, this.x + iconSize / 2, this.y + k * this.rowH + this.size * 0.62, iconSize);
+      if (pic) this.icons.push(pic.setDepth(30).setAlpha(this.focused ? 1 : 0.6));
       const t = this.scene.add
-        .text(this.x, this.y + k * this.rowH, `${isSel ? '> ' : '  '}${label}`, {
+        .text(this.x + indent, this.y + k * this.rowH, `${isSel ? '> ' : '  '}${label}`, {
           fontFamily: FONT,
           fontSize: `${this.size}px`,
           color,
-          fixedWidth: this.opts.width,
+          fixedWidth: this.opts.width - indent,
         })
         .setDepth(30)
         .setInteractive({ useHandCursor: true });

@@ -600,3 +600,9 @@ His answers to two follow-up questions:
 > I want to make it so that every single magic monster has a dodge thing, so it can dodge the attack next. If it's a big monster, then it has a 50-50% chance of it dodging. Some monsters will have a 100% hit rate. So you cannot dodge a 100% hit rate object. Attack. Choose random attacks to give the 100% hit rate to.
 
 *(note: built as a Dodge choice in the battle menu: it uses your turn and dodges the next attack; a normal monster always dodges, a Big one half the time. Wild monsters sometimes dodge too (ours: 15% of turns when you attack). "100% hit rate" read as attacks that never miss; 12 attacks were picked at random: Scratch, Triple Flame, Freeze, Flicker Flash, Wax Drip, Ice Slap, Icicle Claw, Fire Breath, Pinch, Ash Cloud, Bubble Blast, Volcano Burst. Hit and Stalk already never missed.)*
+
+## 2026-12-22 — Round 105 (visuals, from the owner)
+
+> Review all of the visuals and enhance them. Add unique attack animations for each character/attack (if possible) and review the game for missing visuals that we can add.
+
+*(note: built. Every one of the 126 attacks has its own animation, and every monster has its own way of getting ready. Pictures were added where there were only words: see the Decisions Log.)*

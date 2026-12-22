@@ -36,5 +36,10 @@ Hand-drawn: the designer's own monster drawings, scanned or photographed.
 - **Small touches:** footstep puffs in the ground's color, a screen shake on big hits (a quarter of the HP or more), and a title screen with twinkling stars, sparkles and a monster parade.
 - Shapes and tweens only, no image files (`src/ui/scenery.ts`, styles in `src/ui/sceneryStyle.ts`).
 
+## Attack animations and icons (owner, 2026-12-22)
+- Attack pictures (`src/assets/sprites/fx/`) and icons (`src/assets/sprites/ui/`) are 32x32 with a dark outline and flat colors, like the items.
+- Every attack looks different, and every monster gets ready in its own way, with a trail in its own colors. See `src/data/attackFx.json`.
+- No blood: hits are stars, claw marks, splashes, puffs and flames.
+
 ## Reference images (links / files in this folder)
 - `Art-Mockups.html`: placeholder art and proposals (all 15 base monsters, size lineup, Avatar, player character, guide Papai, Peggy vector vs. pixel, Ansonville, gates, arena, shop, Reviver and items, exploring and battle screens). **Approved by the owner (2026-11-21):** the palette, vector style, Papai's look, and the section 6 looks (Ansonville, gates, arena, shop, Reviver, items). Anything still tagged "mockup guess" or "proposed" needs an OK.

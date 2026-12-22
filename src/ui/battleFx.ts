@@ -1,9 +1,9 @@
-// Battle and capture action graphics (owner, 2026-11-23): an element-colored shot flies from the
-// attacker, the target gets a burst for the move's element (flames, splashes, snowflakes, rocks,
+// Battle and capture action graphics (owner, 2026-11-23): the target gets a burst for the move's element (flames, splashes, snowflakes, rocks,
 // leaves, or a star for moves with no element), plus burned, frozen, heal and cage effects.
-// Shapes and tweens only (no image files), so every move and monster gets an effect from its data.
+// Shapes and tweens only (no image files), so every hit gets an effect from its data. Attacks themselves are in attackFx.ts.
 import * as Phaser from 'phaser';
 import type { Element } from '../data/schema';
+import { nudge } from './attackFx';
 
 export type FxElement = Element | null;
 
@@ -78,45 +78,14 @@ export function hitEffect(scene: Phaser.Scene, x: number, y: number, el: FxEleme
       case 'nature':
         piece(scene, scene.add.ellipse(x, y, 20, 10, i % 2 ? main : light).setStrokeStyle(2, 0x1f5a24), dx, dy, 760, { spin: 300, fall: r * 0.3 });
         break;
+      case 'metal':
+        piece(scene, scene.add.rectangle(x, y, 14, 5, i % 2 ? main : 0xffe066), dx, dy, 460, { spin: 260 });
+        break;
       default:
         piece(scene, scene.add.star(x, y, 4, 5, 14, i % 2 ? main : 0xff9f43), dx, dy, 520, { spin: 90 });
     }
   }
   scene.cameras.main.shake(90, 0.004);
-}
-
-/** An element-colored shot from the attacker to the target. Moves with no power (status moves) glow on the user instead. */
-export function moveShot(scene: Phaser.Scene, from: { x: number; y: number }, to: { x: number; y: number }, el: FxElement, isAttack: boolean): void {
-  const { main, light } = colorsOf(el);
-  if (!isAttack) {
-    // A swirl of sparkles around the monster using a status move (Screech, Sleep, Gem Glare...).
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2;
-      const s = scene.add.star(from.x + Math.cos(a) * 50, from.y + Math.sin(a) * 50, 4, 4, 11, i % 2 ? main : light).setStrokeStyle(2, INK).setDepth(DEPTH);
-      scene.tweens.add({ targets: s, x: from.x, y: from.y - 10, alpha: 0, angle: 180, duration: 500, onComplete: () => s.destroy() });
-    }
-    return;
-  }
-  const orb = scene.add.circle(from.x, from.y, 13, main).setStrokeStyle(3, INK).setDepth(DEPTH);
-  const trail = scene.time.addEvent({
-    delay: 30,
-    repeat: 6,
-    callback: () => {
-      const t = scene.add.circle(orb.x, orb.y, 9, light, 0.9).setStrokeStyle(2, main).setDepth(DEPTH - 1);
-      scene.tweens.add({ targets: t, scale: 0.2, alpha: 0, duration: 220, onComplete: () => t.destroy() });
-    },
-  });
-  scene.tweens.add({
-    targets: orb,
-    x: to.x,
-    y: to.y,
-    duration: 200,
-    ease: 'Quad.easeIn',
-    onComplete: () => {
-      trail.remove();
-      orb.destroy();
-    },
-  });
 }
 
 /** Burned: little flames dance up the monster. Frozen: ice shards close in and it flashes blue. */
@@ -192,30 +161,15 @@ export function floatingNumber(scene: Phaser.Scene, x: number, y: number, text: 
   scene.tweens.add({ targets: t, y: y - 80, alpha: 0, duration: 900, delay: 250, ease: 'Cubic.easeOut', onComplete: () => t.destroy() });
 }
 
-/** The attacker pulls back, then lunges forward and returns. `dir` is +1 for the player (left), -1 for the wild one. */
-export function windUpLunge(scene: Phaser.Scene, sprite: Phaser.GameObjects.Container, dir: number): void {
-  const x0 = sprite.x;
-  scene.tweens.chain({
-    targets: sprite,
-    tweens: [
-      { x: x0 - 14 * dir, scaleY: 0.92, duration: 90, ease: 'Quad.easeOut' },
-      { x: x0 + 34 * dir, scaleY: 1.05, duration: 90, ease: 'Quad.easeIn' },
-      { x: x0, scaleY: 1, duration: 140, ease: 'Quad.easeOut' },
-    ],
-  });
-}
-
 /** The monster that got hit is knocked back a little. */
 export function knockBack(scene: Phaser.Scene, sprite: Phaser.GameObjects.Container, dir: number): void {
-  const x0 = sprite.x;
-  scene.tweens.add({ targets: sprite, x: x0 + 16 * dir, angle: 6 * dir, duration: 70, yoyo: true, ease: 'Quad.easeOut', onComplete: () => sprite.setAngle(0).setX(x0) });
+  nudge(scene, sprite, [{ x: `+=${16 * dir}`, angle: 6 * dir, duration: 70, ease: 'Quad.easeOut' }, { x: `-=${16 * dir}`, angle: 0, duration: 90 }]);
 }
 
 /** A miss: the target hops aside (a dodge) or just shimmers (a block), with "MISS!" or "BLOCKED!". */
 export function dodge(scene: Phaser.Scene, sprite: Phaser.GameObjects.Container | undefined, x: number, y: number, blocked = false): void {
   if (sprite && !blocked) {
-    const y0 = sprite.y;
-    scene.tweens.add({ targets: sprite, y: y0 - 26, x: sprite.x + 18, duration: 140, yoyo: true, ease: 'Quad.easeOut', onComplete: () => sprite.setY(y0) });
+    nudge(scene, sprite, [{ y: '-=34', x: '+=26', duration: 140, ease: 'Quad.easeOut' }, { y: '+=34', x: '-=26', duration: 150, ease: 'Quad.easeIn' }]);
   }
   const shield = scene.add.circle(x, y, 60, 0x9fd8ff, 0.25).setStrokeStyle(4, 0xffffff, 0.9).setDepth(DEPTH);
   scene.tweens.add({ targets: shield, scale: 1.25, alpha: 0, duration: 450, onComplete: () => shield.destroy() });

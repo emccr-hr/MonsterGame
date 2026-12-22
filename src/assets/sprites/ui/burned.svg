@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <g stroke="#2a2030" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><circle cx="16" cy="16" r="14" fill="#7a2200"/><g transform="translate(6 6) scale(.625)"><path d="M16 2 Q19 9 24 13 Q28 24 16 30 Q4 24 8 14 Q11 15 12 11 Q12 6 16 2 Z" fill="#ff6a1a"/><path d="M16 14 Q22 21 16 27 Q10 22 13 18 Z" fill="#ffd166" stroke="none"/></g></g>
+</svg>

@@ -131,7 +131,7 @@ describe('item and map sprites', () => {
   });
 
   it('item and map SVGs are safe to rasterize', () => {
-    for (const [path, svg] of Object.entries({ ...readDir('items'), ...readDir('tiles') })) expect(svgProblems(svg), path).toEqual([]);
+    for (const [path, svg] of Object.entries({ ...readDir('items'), ...readDir('tiles'), ...readDir('fx'), ...readDir('ui') })) expect(svgProblems(svg), path).toEqual([]);
   });
 
   it('tiny drawings are rasterized at more times their size', () => {
