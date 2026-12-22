@@ -5,6 +5,13 @@ One line per session: date, what shipped, what's next. Newest at the top.
 
 | Date | What happened | Next |
 |---|---|---|
+| 2026-12-22 | **Unique attack animations and missing visuals** (PR #78, owner Round 105): all 126 attacks and 89 original monsters have their own animation; condition badges, level-up and item effects, monster entrances, a new Avatar arena, icons in the menus, home scenes in the Monster Book. Fixed: tilted pictures losing chunks, and cyborg steel on the wrong half. No rules changed. | Play-test; ask the designer which attacks should look different. |
+| 2026-12-14 | **Nerf gun villager** (PR #77, owner Round 104): a villager carries a bright orange-and-blue toy foam-dart blaster. | |
+| 2026-12-14 | **Trading post, traps, bait and villagers** (PR #76, designer Round 102): a Trading Post in every village sells a Trap (10 gems) and four baits (1 to 50 gems; better bait is quicker and finds more Big monsters); T on grass sets a trap; villagers carry logs, posts and water. | Play-test the prices and waiting times. |
+| 2026-12-14 | **Dodge in battle** (PR #75, designer Round 103): a Dodge choice uses your turn and dodges the next attack (always, or half the time for a Big monster); 14 attacks never miss; wild monsters and Avatar dodge sometimes. | Play-test. |
+| 2026-12-14 | **Outbreaks** (PR #74, designer Round 101): 3 in 10 visits to a biome (not the Factory) have lots of one monster coming out of a hideout made for that biome. | |
+| 2026-12-14 | **Cyborg tubes** (PR #73, designer Round 100): cyborgs no longer appear on their own; tubes from the Factory drop them on every grass patch in Ansonville, and every Factory patch has a tube. | |
+| 2026-12-11 | **Scenery, weather and more sounds** (PR #72, owner): painted battle backdrops, weather, breathing monsters, footstep puffs, a livelier title screen and new sounds. | |
 | 2026-12-05 | **Tombstone and the Grim Reaper** (PR #69, designer Round 99): new Desert monster, evolves at 30; Grave Power (+10% damage per knocked-out teammate); cyborg versions. The gate needs 35. Move effects, sizes and level are ours, picked without asking. | Play-test; ask the designer if the moves feel right. |
 | 2026-12-05 | **Schools and biome masters** (PR #68, designer Round 98): a School in every town but Gear Town; 100 gems makes you that biome's Master (+20% damage for its monsters). Save version 3. | |
 | 2026-12-05 | **Riding dragons** (PR #67, designer Round 97): grown dragons can be ridden without being Big; you sit on every ridden monster; Dragon Heal heals 20%. | |
