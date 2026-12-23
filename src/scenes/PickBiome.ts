@@ -3,6 +3,7 @@ import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { content } from '../data';
 import { ANSONVILLE } from '../data/maps';
 import { startingBiomes } from '../logic/game';
+import { getGame, openGame } from '../state/game';
 import { startNewGame } from '../state/world';
 import { reportState } from '../testHook';
 
@@ -12,8 +13,15 @@ export class PickBiomeScene extends Phaser.Scene {
   private rows: Phaser.GameObjects.Text[] = [];
   private look?: Phaser.GameObjects.Text;
 
+  /** The slot the new game goes in (Round 108). */
+  private slot = 1;
+
   constructor() {
     super('PickBiome');
+  }
+
+  init(data: { slot: number }): void {
+    this.slot = data.slot;
   }
 
   create(): void {
@@ -78,6 +86,7 @@ export class PickBiomeScene extends Phaser.Scene {
     const biome = startingBiomes(content)[this.selected];
     if (!biome) return;
     startNewGame(biome.id);
+    openGame(getGame(), this.slot);
     this.scene.start(ANSONVILLE.name);
   }
 

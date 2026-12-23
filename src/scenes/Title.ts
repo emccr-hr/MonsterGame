@@ -1,11 +1,14 @@
 import * as Phaser from 'phaser';
 import { COLORS, GAME_HEIGHT, GAME_WIDTH } from '../config';
-import { mapById } from '../data/maps';
-import { getGame, hasSave, loadGame, savedGameSummary } from '../state/game';
-import { importSave, pickSaveFile } from '../state/saveFile';
+import { deserialize } from '../logic/save';
+import { loadGame } from '../state/game';
+import { pickSaveFile } from '../state/saveFile';
+import { copyToFolder, folderGames, type FolderGame } from '../state/saveFolder';
+import { savedGames } from '../state/slots';
 import { markReady, reportState } from '../testHook';
 import { drawMonster } from '../ui/monsterArt';
 import { TITLE_PARADE } from '../ui/scenery';
+import { begin, enterGame, type GamesData } from './GamesScene';
 
 interface MenuItem {
   label: string;
@@ -15,11 +18,13 @@ interface MenuItem {
 }
 
 /** Title screen: the game's name, then New Game / Continue / Load save file. With a saved game,
- * Continue is highlighted and New Game asks before replacing it (Round 107). Arrow keys or W/S, Enter or Space, or the mouse. */
+ * Continue is highlighted (Round 107). A new or loaded game goes in an empty slot (Round 108). Arrow keys or W/S, Enter or Space, or the mouse. */
 export class TitleScene extends Phaser.Scene {
   private items: MenuItem[] = [];
   private selected = 0;
   private message?: Phaser.GameObjects.Text;
+  /** Games in the saves folder that this browser doesn't have. */
+  private missing: FolderGame[] = [];
 
   constructor() {
     super('Title');
@@ -54,41 +59,37 @@ export class TitleScene extends Phaser.Scene {
     keys?.on('keydown-W', () => this.move(-1));
     keys?.on('keydown-DOWN', () => this.move(1));
     keys?.on('keydown-S', () => this.move(1));
-    // Ignore auto-repeat, so holding Enter can't answer the "start over?" question.
+    // Ignore auto-repeat, so holding Enter can't answer the next screen too.
     keys?.on('keydown-ENTER', (e: KeyboardEvent) => !e.repeat && this.choose());
     keys?.on('keydown-SPACE', (e: KeyboardEvent) => !e.repeat && this.choose());
-    keys?.on('keydown-ESC', () => this.mainMenu());
-    keys?.on('keydown-BACKSPACE', () => this.mainMenu());
 
+    this.missing = [];
     this.mainMenu();
     markReady();
+    void this.checkFolder();
   }
 
-  private mainMenu(): void {
-    const saved = hasSave();
-    this.message?.setText('');
-    this.showMenu(
-      [
-        { label: 'New Game', enabled: true, pick: () => (hasSave() ? this.askStartOver() : this.scene.start('PickBiome')) },
-        { label: 'Continue', enabled: saved, pick: () => this.continueGame() },
-        { label: 'Load save file', enabled: true, pick: () => void this.loadFile() },
-      ],
-      saved ? 1 : 0,
-    );
+  private mainMenu(selected?: number): void {
+    const saved = savedGames().length;
+    const items: MenuItem[] = [
+      { label: 'New Game', enabled: true, pick: () => begin(this, { kind: 'new' }) },
+      { label: 'Continue', enabled: saved > 0, pick: () => this.continueGame() },
+      { label: 'Load save file', enabled: true, pick: () => void this.loadFile() },
+    ];
+    if (this.missing.length) {
+      items.push({ label: 'Bring back a game', enabled: true, pick: () => void this.scene.start('Games', { mode: 'bring-back', games: this.missing } satisfies GamesData) });
+    }
+    this.showMenu(items, selected ?? (saved ? 1 : 0));
   }
 
-  /** New Game replaces the saved game, so check first. The safe answer is highlighted. */
-  private askStartOver(): void {
-    const s = savedGameSummary();
-    const what = s ? ` (${s.monsters} monster${s.monsters === 1 ? '' : 's'}, ${s.gems} gems)` : '';
-    this.message?.setText(`Starting over erases your saved game${what}.`);
-    this.showMenu(
-      [
-        { label: 'Keep my game', enabled: true, pick: () => this.mainMenu() },
-        { label: 'Start over', enabled: true, pick: () => this.scene.start('PickBiome') },
-      ],
-      0,
-    );
+  /** Looks in the saves folder: offers games this browser lost, and copies any that aren't there yet. */
+  private async checkFolder(): Promise<void> {
+    const copies = await folderGames();
+    if (!copies || !this.scene.isActive()) return;
+    const mine = savedGames();
+    for (const g of mine) if (g.summary && !copies.some((c) => c.id === g.id)) copyToFolder(g);
+    this.missing = copies.filter((c) => !mine.some((g) => g.id === c.id));
+    if (this.missing.length) this.mainMenu(this.selected);
   }
 
   private showMenu(items: MenuItem[], selected: number): void {
@@ -97,7 +98,7 @@ export class TitleScene extends Phaser.Scene {
     this.selected = selected;
     items.forEach((item, i) => {
       const text = this.add
-        .text(GAME_WIDTH / 2, GAME_HEIGHT * 0.58 + i * 56, item.label, {
+        .text(GAME_WIDTH / 2, GAME_HEIGHT * 0.55 + i * 50, item.label, {
           fontFamily: 'Trebuchet MS, Arial, sans-serif',
           fontSize: '36px',
           color: COLORS.text,
@@ -139,32 +140,32 @@ export class TitleScene extends Phaser.Scene {
     if (item?.enabled) item.pick();
   }
 
+  /** Straight into the only game, or a list to pick from. */
   private continueGame(): void {
-    const problem = loadGame();
+    const games = savedGames();
+    if (games.length > 1) {
+      this.scene.start('Games', { mode: 'continue' } satisfies GamesData);
+      return;
+    }
+    const problem = loadGame(games[0]?.slot);
     if (problem) {
       this.message?.setText(problem);
       this.refresh();
       return;
     }
-    this.startSavedGame();
+    enterGame(this);
   }
 
   /** A save file from "Save to file" (M menu): a backup, or a game from another browser. */
   private async loadFile(): Promise<void> {
     const text = await pickSaveFile();
     if (text === null) return;
-    const problem = importSave(text);
-    if (problem) {
-      this.message?.setText(problem);
+    const result = deserialize(text);
+    if (result.ok) begin(this, { kind: 'load', state: result.state });
+    else {
+      this.message?.setText(result.reason);
       this.refresh();
-      return;
     }
-    this.startSavedGame();
-  }
-
-  private startSavedGame(): void {
-    const g = getGame();
-    this.scene.start(mapById(g.area).name, g.tile ? { at: g.tile } : {});
   }
 
   private refresh(): void {

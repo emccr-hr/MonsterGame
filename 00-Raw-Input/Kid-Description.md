@@ -620,3 +620,12 @@ His answers to two follow-up questions:
 > Protect saves
 
 *(note: the owner's answer to "Protect saved games from an accidental New Game?" Built: see the Decisions Log.)*
+
+## 2026-12-23 — Round 108 (more than one game, from the owner)
+
+> Can we save the games to a location that can be referenced? So they can have multiple games going at once?
+> Or do they already save to a local directory?
+
+> Build both
+
+*(note: "both" is three save slots, and automatic copies in a folder. Built: see the Decisions Log.)*
