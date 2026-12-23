@@ -80,8 +80,8 @@ export class TitleScene extends Phaser.Scene {
   /** New Game replaces the saved game, so check first. The safe answer is highlighted. */
   private askStartOver(): void {
     const s = savedGameSummary();
-    const what = s ? ` with ${s.monsters} monster${s.monsters === 1 ? '' : 's'} and ${s.gems} gems` : '';
-    this.message?.setText(`A new game replaces your saved game${what}.`);
+    const what = s ? ` (${s.monsters} monster${s.monsters === 1 ? '' : 's'}, ${s.gems} gems)` : '';
+    this.message?.setText(`Starting over erases your saved game${what}.`);
     this.showMenu(
       [
         { label: 'Keep my game', enabled: true, pick: () => this.mainMenu() },

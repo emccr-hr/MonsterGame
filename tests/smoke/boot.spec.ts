@@ -88,7 +88,7 @@ test('New Game asks before replacing a saved game', async ({ page }) => {
       .toBe(label);
   await press('ArrowUp', 'New Game');
   await press('Enter', 'Keep my game');
-  expect((await state(page)).message).toBe('A new game replaces your saved game with 0 monsters and 77 gems.');
+  expect((await state(page)).message).toBe('Starting over erases your saved game (0 monsters, 77 gems).');
   await press('Enter', 'Continue'); // Keeping it goes back to the title menu.
 
   await press('ArrowUp', 'New Game');
