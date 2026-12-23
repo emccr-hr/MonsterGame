@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { mapCheer } from '../ui/attackFx';
-import { addSprite } from '../ui/sprites';
+import { drawGround } from '../ui/groundArt';
 import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH, STEP_MS, TILE_SIZE } from '../config';
 import { content } from '../data';
 import { ANSONVILLE, mapById, paletteAt, type GameMap } from '../data/maps';
@@ -15,7 +15,8 @@ import { reportState } from '../testHook';
 import { playMusic, playSfx } from '../ui/audio';
 import { drawMapArt, drawPin, teleportSparkle } from '../ui/mapArt';
 import { cameraScrollFor } from '../ui/displayMath';
-import { addCharacter } from '../ui/sprites';
+import { spriteKey } from '../ui/spriteManifest';
+import { addCharacter, addSprite } from '../ui/sprites';
 import { drawMonster } from '../ui/monsterArt';
 import { canCrossWater, ridingMonster, stepMs } from '../logic/riding';
 import { WildWalkers } from '../ui/wildWalkers';
@@ -118,6 +119,8 @@ export class MapScene extends Phaser.Scene {
   /** The saddle and the rider's leg (Round 97). */
   private seat?: Phaser.GameObjects.Container;
   private walkStep = 0;
+  /** Puts both feet down when the player stops. */
+  private standTimer?: Phaser.Time.TimerEvent;
   private messageBox!: Phaser.GameObjects.Container;
   private messageText!: Phaser.GameObjects.Text;
   private wallet!: Phaser.GameObjects.Text;
@@ -154,6 +157,7 @@ export class MapScene extends Phaser.Scene {
     // The player's vector sprite (M8), or the old red dot if the file is missing.
     this.look = addCharacter(this, 'player-map', 0, T / 2 + 2, T * 1.25) ?? this.add.circle(0, 0, T * 0.38, 0xff5d73).setStrokeStyle(3, 0x1b1b1b);
     this.lookY = this.baseLookY = this.look.y;
+    this.standTimer = undefined;
     this.walkStep = 0;
     this.player = this.add.container(this.tile.x * T + T / 2, this.tile.y * T + T / 2, [this.look]).setDepth(5);
     this.drawRider();
@@ -362,7 +366,10 @@ export class MapScene extends Phaser.Scene {
 
   /** One step `dir`; `carried` is the conveyor belt moving you (no walking hop, and you keep facing your way). */
   private tryStep(dir: Dir, carried = false): void {
-    if (!carried) this.facing = dir;
+    if (!carried) {
+      this.facing = dir;
+      this.faceLook(dir, 0);
+    }
     const next = add(this.tile, dir);
     const kind = kindAt(this.map, next);
     // Walking into a visible wild monster battles exactly that one (Round 62).
@@ -399,7 +406,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   /**
-   * One step of walking: a little hop with a lean to one side, then the other side on the next
+   * One step of walking: a little hop with one foot forward, then the other foot on the next
    * step, so the player looks like he's stepping left foot, right foot. He faces the way he walks.
    */
   /**
@@ -419,6 +426,7 @@ export class MapScene extends Phaser.Scene {
     if (!m) {
       this.lookY = this.baseLookY;
       this.look.setY(this.lookY).setAngle(0);
+      this.faceLook(this.facing, 0);
       return;
     }
     // Bigger monsters look bigger to ride (a 4x dragon is about two and a half tiles long).
@@ -440,7 +448,9 @@ export class MapScene extends Phaser.Scene {
       this.lookY = seatY + 4 + image.displayHeight * (1 - SEAT_SHOW);
     } else this.lookY = seatY;
     this.look.setY(this.lookY).setAngle(0);
-    this.faceRider(image?.flipX ? 'left' : 'right');
+    const side = image?.flipX ? 'left' : 'right';
+    this.faceLook(side, 0);
+    this.faceRider(side);
   }
 
   /** The ridden monster and the saddle face the way the player rides (monster pictures face left). */
@@ -471,11 +481,13 @@ export class MapScene extends Phaser.Scene {
   }
 
   private walkAnimation(dir: Dir): void {
-    if (this.look instanceof Phaser.GameObjects.Image) {
-      if (dir === 'left') this.look.setFlipX(true);
-      else if (dir === 'right') this.look.setFlipX(false);
-    }
     this.walkStep++;
+    this.standTimer?.remove();
+    if (!this.rider) {
+      // One foot forward, then both down before the next step.
+      this.faceLook(dir, ((this.walkStep % 2) + 1) as 1 | 2);
+      this.standTimer = this.time.delayedCall(STEP_MS * 0.6, () => this.faceLook(dir, 0));
+    }
     this.tweens.killTweensOf(this.look);
     this.look.setY(this.lookY).setAngle(0);
     if (this.rider) {
@@ -489,12 +501,22 @@ export class MapScene extends Phaser.Scene {
     }
     this.tweens.add({
       targets: this.look,
-      y: this.lookY - 3,
-      angle: this.walkStep % 2 ? 7 : -7,
+      y: this.lookY - 2,
       duration: STEP_MS / 2,
       yoyo: true,
       ease: 'Sine.easeOut',
     });
+  }
+
+  /** Shows the player from the front, back or side (Round 106), standing (0) or with one foot forward (1, 2). */
+  private faceLook(dir: Dir, step: 0 | 1 | 2): void {
+    if (!(this.look instanceof Phaser.GameObjects.Image)) return;
+    // On a monster he sits sideways, like the monster's picture, and keeps his side when riding up or down.
+    if (this.rider && (dir === 'up' || dir === 'down')) return;
+    const key = spriteKey('character', `player-map${dir === 'up' ? '-up' : dir === 'down' ? '' : '-side'}${step ? `-walk${step}` : ''}`);
+    if (this.textures.exists(key) && this.look.texture.key !== key) this.look.setTexture(key);
+    this.look.setFlipX(dir === 'left');
+    if (this.rider) this.look.setCrop(0, 0, this.look.frame.width, this.look.frame.height * SEAT_SHOW);
   }
 
   /** Walking into (or pressing Space at) something solid. */
@@ -777,8 +799,7 @@ export class MapScene extends Phaser.Scene {
   // ---- Drawing ---------------------------------------------------------------------------------
 
   private drawMap(): void {
-    const p = this.map.palette;
-    const g = this.add.graphics();
+    drawGround(this, this.map, T);
     // M8 sprites (and the arena, open or sealed); old shapes below where a file is missing.
     const art = drawMapArt(this, this.map, T, isBiomeOpen, this.map.id === ANSONVILLE.id && gateProgress(content, getGame()).open);
     const label = (t: Tile, text: string, size = 12) =>
@@ -793,50 +814,6 @@ export class MapScene extends Phaser.Scene {
         })
         .setOrigin(0.5)
         .setDepth(4);
-    const darker = (c: number) => Phaser.Display.Color.IntegerToColor(c).darken(18).color;
-
-    const colors: Partial<Record<TileKind, number>> = {
-      wall: p.wall,
-      ground: p.ground,
-      path: p.path,
-      encounter: p.encounter,
-      blocker: p.blocker,
-      water: p.water,
-      shop: 0x3d7ad6,
-      reviver: 0xe05a7a,
-      school: 0xc0392b,
-      trading: 0x8a5a32,
-      guide: p.ground,
-      arena: 0x6b5b95,
-      arenaGate: 0x3c2f66,
-      exit: p.path,
-      belt: 0x3c4148,
-    };
-
-    this.map.rows.forEach((row, y) => {
-      for (let x = 0; x < row.length; x++) {
-        const kind = kindOf(row[x] ?? '#') ?? 'wall';
-        // Under M8 tree and building sprites the ground shows, not the old placeholder color.
-        const onSprite = (kind === 'blocker' && art.trees) || ((kind === 'shop' || kind === 'reviver' || kind === 'school' || kind === 'trading') && art.buildings);
-        // Ansonville's five biome areas (Round 80): ground, grass, walls and trees take the nearest gate's colors.
-        const zp = this.map.zoned ? paletteAt(this.map, x, y) : p;
-        const tileColors = zp === p ? colors : { ...colors, wall: zp.wall, ground: zp.ground, encounter: zp.encounter, blocker: zp.blocker, guide: zp.ground };
-        let color = onSprite ? zp.ground : (tileColors[kind] ?? zp.ground);
-        if (kind === 'gate') {
-          const biome = gateBiome(this.map, row[x] ?? '');
-          color = biome && isBiomeOpen(biome) ? 0xffd166 : 0x6c6a80;
-        }
-        g.fillStyle(color).fillRect(x * T, y * T, T, T);
-        if (kind === 'encounter') {
-          // Little tufts, so encounter ground doesn't rely on color alone.
-          g.fillStyle(darker(color));
-          g.fillRect(x * T + 6, y * T + 10, 3, 9).fillRect(x * T + 14, y * T + 6, 3, 9).fillRect(x * T + 22, y * T + 12, 3, 9);
-        } else if (kind === 'blocker' && !art.trees) {
-          g.fillStyle(darker(color)).fillCircle(x * T + T / 2, y * T + T / 2, T * 0.36);
-        }
-      }
-    });
-
     const under = (t: Tile, text: string) => (art.buildings ? label(t, text, 11).setY(t.y * T + T + 6) : label(t, text));
     for (const t of findAll(this.map, '$')) under(t, 'Shop');
     for (const t of findAll(this.map, 'R')) under(t, 'Heal');
@@ -847,13 +824,12 @@ export class MapScene extends Phaser.Scene {
     const shop = findAll(this.map, '$')[0];
     if (this.map.town && shop) label({ x: shop.x, y: shop.y - 2 }, this.map.town.name, 20).setX((shop.x + 1) * T);
     for (const t of findAll(this.map, 'G')) {
-      // Papai stands on his spot (M8 sprite) with a "?" above him; the old yellow dot if the file is missing.
+      // Papai stands on his spot (M8 sprite) with a "?" above him.
       const papai = addCharacter(this, 'papai-map', t.x * T + T / 2, t.y * T + T + 2, T * 1.25);
       if (papai) {
         papai.setDepth(4);
         label(add(t, 'up'), '?', 18).setY(t.y * T - 8);
       } else {
-        g.fillStyle(0xf2b134).fillCircle(t.x * T + T / 2, t.y * T + T / 2, T * 0.4);
         label(t, '?', 18);
       }
     }

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 48" width="40" height="48">
+  <!-- Small plant or prop on blocked tiles (Round 106) -->
+  <ellipse cx="20" cy="45" rx="15" ry="2.6" fill="#000" opacity=".22"/>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <g fill="#d9b45a" stroke="#8a6a2a" stroke-width="1.1"><path d="M12 44 Q9 32 3 26 Q12 30 16 44Z"/><path d="M15 44 Q12 26 9 16 Q18 28 19.5 44Z"/><path d="M19 44 Q20 26 24 12 Q26 28 23.5 44Z"/><path d="M23 44 Q26 32 34 21 Q32 34 27.5 44Z"/></g><path d="M8 45 q12 -6 24 0z" fill="#e9d4a0" stroke="#b89c62" stroke-width="1.2"/><path d="M27 42 a4 4 0 0 1 8 0 l-4 3z" fill="#ffb8a8" stroke="#a8604a" stroke-width="1"/><path d="M31 45 v-6 M31 45 l-2.6 -5 M31 45 l2.6 -5" stroke="#a8604a" stroke-width=".8"/>
+  </g>
+</svg>
