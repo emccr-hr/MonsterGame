@@ -11,7 +11,7 @@ and `09-Production/Development-Plan.md`. Whoever orchestrates keeps this file cu
 - Repo: https://github.com/emccr-hr/MonsterGame (public, `main`). It may later move to another account the owner controls.
 
 ## State (2026-12-23)
-- **Round 107 (PR #82):** with a save, Title highlights Continue and New Game asks "Keep my game / Start over". Tests that start a New Game over a save need the extra step.
+- **Rounds 107-108 (PRs #82, #84):** three save slots (`src/state/slots.ts`, `GamesScene`). The designer's folder has `SAVE_FOLDER=../MonsterGame-saves` in `.env.local`, so the dev server on 5173 copies his games there (`tools/saveFolder.ts`). Never set it for a test server. Details: developer guide "Save files".
 - **Round 106 map graphics (PR #80):** `src/ui/groundArt.ts` paints each map's ground into one picture when the map opens; what each place looks like is in `LOOKS`, and `src/ui/blobs.ts` finds the edges. The player's views are `player-map*`, swapped by `faceLook` in MapScene. Small plants are `tree-<area>`, `-2`, `-3`; the old ones are in `06-Art-and-Audio/Archive/map-trees-v1/`.
 - **Round 105 visuals (PR #78):** `src/data/attackFx.json` has one recipe per move and one wind-up per monster, played by `src/ui/attackFx.ts`. **A new move or monster needs its own recipe** or a unit test fails. Icons are in `src/ui/icons.ts`. `maxTextures: 1` in `src/main.ts` stops tilted pictures losing chunks: keep it. How-to: developer guide "Attack animations and icons".
 - **Rounds 100-104 (PRs #73-#77):** cyborg tubes, outbreaks, Dodge, trading post with traps and bait, villagers. Details in `09-Production/Decisions-Log.md`. Saves are version 4. **Scenery, weather and sounds (PR #72):** `src/ui/scenery.ts`.

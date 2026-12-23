@@ -5,6 +5,7 @@ One line per session: date, what shipped, what's next. Newest at the top.
 
 | Date | What happened | Next |
 |---|---|---|
+| 2026-12-23 | **Three saved games and a saves folder** (PR #84, owner Round 108): three named games side by side, Switch game in the menu, and copies of every game in a folder on this computer. | |
 | 2026-12-23 | **Protect saved games** (PR #82, owner Round 107): the title screen highlights Continue when there is a save, and New Game asks before replacing it. | |
 | 2026-12-23 | **Map graphics to match the battle art** (PR #80, owner Round 106): painted ground with soft edges and small details, the player seen from the front, back and side with real steps, and three detailed small plants or props per place. No rules changed. | Rest of the owner's ranked list, if asked: Shop and Reviver buildings, title screen, menu screens, wild monsters on the map, ponds and gates, dragons (ask the designer), Evolving scene, Pick your first place, ending. |
 | 2026-12-22 | **Unique attack animations and missing visuals** (PR #78, owner Round 105): all 126 attacks and 89 original monsters have their own animation; condition badges, level-up and item effects, monster entrances, a new Avatar arena, icons in the menus, home scenes in the Monster Book. Fixed: tilted pictures losing chunks, and cyborg steel on the wrong half. No rules changed. | Play-test; ask the designer which attacks should look different. |
