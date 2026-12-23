@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { COLORS, GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { mapById } from '../data/maps';
-import { getGame, hasSave, loadGame } from '../state/game';
+import { getGame, hasSave, loadGame, savedGameSummary } from '../state/game';
 import { importSave, pickSaveFile } from '../state/saveFile';
 import { markReady, reportState } from '../testHook';
 import { drawMonster } from '../ui/monsterArt';
@@ -10,10 +10,12 @@ import { TITLE_PARADE } from '../ui/scenery';
 interface MenuItem {
   label: string;
   enabled: boolean;
+  pick: () => void;
   text?: Phaser.GameObjects.Text;
 }
 
-/** Title screen: the game's name, then New Game / Continue / Load save file. Arrow keys or W/S, Enter or Space, or the mouse. */
+/** Title screen: the game's name, then New Game / Continue / Load save file. With a saved game,
+ * Continue is highlighted and New Game asks before replacing it (Round 107). Arrow keys or W/S, Enter or Space, or the mouse. */
 export class TitleScene extends Phaser.Scene {
   private items: MenuItem[] = [];
   private selected = 0;
@@ -25,6 +27,7 @@ export class TitleScene extends Phaser.Scene {
 
   create(): void {
     const cx = GAME_WIDTH / 2;
+    this.items = []; // the last visit's texts are gone
     this.decorate();
 
     const title = this.add
@@ -37,32 +40,6 @@ export class TitleScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
     this.tweens.add({ targets: title, y: title.y - 8, scale: 1.03, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-
-    this.items = [
-      { label: 'New Game', enabled: true },
-      { label: 'Continue', enabled: hasSave() },
-      { label: 'Load save file', enabled: true },
-    ];
-    this.selected = 0;
-
-    this.items.forEach((item, i) => {
-      const text = this.add
-        .text(cx, GAME_HEIGHT * 0.58 + i * 56, item.label, {
-          fontFamily: 'Trebuchet MS, Arial, sans-serif',
-          fontSize: '36px',
-          color: COLORS.text,
-        })
-        .setOrigin(0.5);
-      if (item.enabled) {
-        text.setInteractive({ useHandCursor: true });
-        text.on('pointerover', () => this.select(i));
-        text.on('pointerdown', () => {
-          this.select(i);
-          this.choose();
-        });
-      }
-      item.text = text;
-    });
 
     this.message = this.add
       .text(cx, GAME_HEIGHT * 0.88, '', {
@@ -77,11 +54,67 @@ export class TitleScene extends Phaser.Scene {
     keys?.on('keydown-W', () => this.move(-1));
     keys?.on('keydown-DOWN', () => this.move(1));
     keys?.on('keydown-S', () => this.move(1));
-    keys?.on('keydown-ENTER', () => this.choose());
-    keys?.on('keydown-SPACE', () => this.choose());
+    // Ignore auto-repeat, so holding Enter can't answer the "start over?" question.
+    keys?.on('keydown-ENTER', (e: KeyboardEvent) => !e.repeat && this.choose());
+    keys?.on('keydown-SPACE', (e: KeyboardEvent) => !e.repeat && this.choose());
+    keys?.on('keydown-ESC', () => this.mainMenu());
+    keys?.on('keydown-BACKSPACE', () => this.mainMenu());
 
-    this.refresh();
+    this.mainMenu();
     markReady();
+  }
+
+  private mainMenu(): void {
+    const saved = hasSave();
+    this.message?.setText('');
+    this.showMenu(
+      [
+        { label: 'New Game', enabled: true, pick: () => (hasSave() ? this.askStartOver() : this.scene.start('PickBiome')) },
+        { label: 'Continue', enabled: saved, pick: () => this.continueGame() },
+        { label: 'Load save file', enabled: true, pick: () => void this.loadFile() },
+      ],
+      saved ? 1 : 0,
+    );
+  }
+
+  /** New Game replaces the saved game, so check first. The safe answer is highlighted. */
+  private askStartOver(): void {
+    const s = savedGameSummary();
+    const what = s ? ` with ${s.monsters} monster${s.monsters === 1 ? '' : 's'} and ${s.gems} gems` : '';
+    this.message?.setText(`A new game replaces your saved game${what}.`);
+    this.showMenu(
+      [
+        { label: 'Keep my game', enabled: true, pick: () => this.mainMenu() },
+        { label: 'Start over', enabled: true, pick: () => this.scene.start('PickBiome') },
+      ],
+      0,
+    );
+  }
+
+  private showMenu(items: MenuItem[], selected: number): void {
+    this.items.forEach((item) => item.text?.destroy());
+    this.items = items;
+    this.selected = selected;
+    items.forEach((item, i) => {
+      const text = this.add
+        .text(GAME_WIDTH / 2, GAME_HEIGHT * 0.58 + i * 56, item.label, {
+          fontFamily: 'Trebuchet MS, Arial, sans-serif',
+          fontSize: '36px',
+          color: COLORS.text,
+        })
+        .setOrigin(0.5);
+      if (item.enabled) {
+        text.setInteractive({ useHandCursor: true });
+        // Only a mouse that moves changes the highlight, not one resting where the menu appears.
+        text.on('pointermove', () => this.selected !== i && this.select(i));
+        text.on('pointerdown', () => {
+          this.select(i);
+          this.choose();
+        });
+      }
+      item.text = text;
+    });
+    this.refresh();
   }
 
   /** Moves the highlight up or down, skipping items that are turned off. */
@@ -103,15 +136,10 @@ export class TitleScene extends Phaser.Scene {
 
   private choose(): void {
     const item = this.items[this.selected];
-    if (!item?.enabled) return;
-    if (item.label === 'New Game') {
-      this.scene.start('PickBiome');
-      return;
-    }
-    if (item.label === 'Load save file') {
-      void this.loadFile();
-      return;
-    }
+    if (item?.enabled) item.pick();
+  }
+
+  private continueGame(): void {
     const problem = loadGame();
     if (problem) {
       this.message?.setText(problem);
