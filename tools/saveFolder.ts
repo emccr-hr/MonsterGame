@@ -54,11 +54,14 @@ export function writeCopy(dir: string, { id, name, text }: Copy, now = new Date(
       for (const f of older.slice(0, Math.max(0, older.length + 1 - OLDER_KEPT))) rmSync(join(olderDir, f));
     }
   }
-  // Write beside it, then swap in, so a crash can't leave half a file.
   const file = `${name} (${id}).json`;
+  // Renamed in the game: the old file takes the new name first. That also works when only capitals change,
+  // which Windows sees as the same file and Linux as two.
+  if (last && !before.includes(file)) renameSync(join(dir, before.shift()!), join(dir, file));
+  for (const f of before) if (f !== file) rmSync(join(dir, f));
+  // Write beside it, then swap in, so a crash can't leave half a file.
   writeFileSync(join(dir, `${id}.tmp`), text);
   renameSync(join(dir, `${id}.tmp`), join(dir, file));
-  for (const f of before) if (f.toLowerCase() !== file.toLowerCase()) rmSync(join(dir, f)); // it was renamed
 }
 
 export function readCopies(dir: string): (Copy & { played: number })[] {

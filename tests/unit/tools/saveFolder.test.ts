@@ -30,7 +30,7 @@ describe('copies in the saves folder (Round 108)', () => {
     writeCopy(dir, { id, name: 'Dragon', text: save(1) });
     expect(files()).toEqual(['Dragon (abcd1234).json']);
     writeCopy(dir, { id, name: 'dragon', text: save(1) });
-    expect(readCopies(dir)).toHaveLength(1);
+    expect(files()).toEqual(['dragon (abcd1234).json']);
   });
 
   it('keeps an older copy at most once an hour, and the last 10', () => {
