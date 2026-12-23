@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH } from '../config';
-import { getGame, saveGame } from '../state/game';
+import { getGame, saveGame, setGame } from '../state/game';
 import { downloadSave } from '../state/saveFile';
 import { reportState } from '../testHook';
 import { cycleVolume, soundLabel } from '../ui/audio';
@@ -91,6 +91,7 @@ export class MenuScene extends Phaser.Scene {
           return label === 'Sound: Off' ? 'Music and sounds are off.' : `${label.slice(7)} sound.`;
         },
       },
+      { label: 'Switch game', icon: 'switch', run: () => this.switchGame() },
       { label: 'Close (Esc)', icon: 'close' },
     ];
     this.list = new ListMenu(this, x + 16, 80, { width: w - 20, fontSize: 18, rowHeight: 37, visibleRows: 10, icon: uiRowIcon(this, (i) => this.entries[i]?.icon) });
@@ -126,6 +127,15 @@ export class MenuScene extends Phaser.Scene {
       return;
     }
     this.close();
+  }
+
+  /** Saves, then back to the title screen to pick another game (Round 108). */
+  private switchGame(): string {
+    saveGame();
+    setGame(null);
+    this.scene.stop(this.args.map);
+    this.scene.start('Title');
+    return '';
   }
 
   private close(): void {

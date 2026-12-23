@@ -1,10 +1,11 @@
-// The one game in play (M4): the M2 GameState held for the scenes, plus saving it to localStorage.
+// The one game in play (M4): the M2 GameState held for the scenes, plus saving it to its slot (slots.ts).
 // Rules live in src/logic; this file only keeps the current state and reads and writes the save.
-import { SAVE_KEY } from '../config';
 import { content } from '../data';
 import { newGame, type GameState } from '../logic/game';
 import { createRng, type Rng } from '../logic/rng';
 import { deserialize, serialize } from '../logic/save';
+import { copyToFolder } from './saveFolder';
+import { activeSlot, claimSlot, savedGames, slotText, useSlot, writeActive } from './slots';
 
 let current: GameState | null = null;
 
@@ -46,50 +47,31 @@ export function gameRng(): Rng {
   return createRng(getGame().rngState);
 }
 
-function storage(): Storage | null {
-  try {
-    return typeof window === 'undefined' ? null : window.localStorage;
-  } catch {
-    return null; // Private mode or storage blocked.
-  }
-}
-
-/** Writes the game to localStorage. Quietly does nothing if storage is blocked. */
+/** Saves the game to its slot, and to the saves folder if there is one. */
 export function saveGame(): void {
   if (!current) return;
-  try {
-    storage()?.setItem(SAVE_KEY, serialize(current));
-  } catch {
-    // Storage full or blocked: the game keeps going without a save.
-  }
+  const text = serialize(current);
+  copyToFolder({ ...writeActive(text), text });
 }
 
 export function hasSave(): boolean {
-  try {
-    return (storage()?.getItem(SAVE_KEY) ?? null) !== null;
-  } catch {
-    return false;
-  }
+  return savedGames().length > 0;
 }
 
-/** What is in the saved game, without loading it. Null when there is none or it can't be read. */
-export function savedGameSummary(): { monsters: number; gems: number } | null {
-  try {
-    const result = deserialize(storage()?.getItem(SAVE_KEY) ?? '');
-    if (!result.ok) return null;
-    const { team, backpack, pen, gems } = result.state;
-    return { monsters: team.length + backpack.length + pen.length, gems };
-  } catch {
-    return null;
-  }
-}
-
-/** Loads the saved game into play. Returns why it failed, or null when it worked. */
-export function loadGame(): string | null {
-  const text = storage()?.getItem(SAVE_KEY) ?? null;
+/** Loads a slot's game into play. Returns why it failed, or null when it worked. */
+export function loadGame(slot = activeSlot()): string | null {
+  const text = slotText(slot);
   if (text === null) return 'There is no saved game.';
   const result = deserialize(text);
   if (!result.ok) return result.reason;
+  useSlot(slot);
   current = result.state;
   return null;
+}
+
+/** Puts a game into play in a slot, replacing whatever was there, and saves it. */
+export function openGame(state: GameState, slot: number, from: { id?: string; name?: string } = {}): void {
+  claimSlot(slot, from);
+  current = state;
+  saveGame();
 }

@@ -346,8 +346,10 @@
     {
       "id": "saving",
       "question": "Does the game save?",
-      "answer": "Yes! It saves by itself when you go to a new place, heal, or finish a battle. Pick Continue on the title screen. For a backup, press M and pick Save to file, then Load save file on the title screen.",
+      "answer": "Yes! It saves by itself when you go to a new place, heal, or finish a battle. Pick Continue on the title screen. You can have 3 games: press M and pick Switch game to change, and press N in the list to rename one. For a backup, press M and pick Save to file.",
       "covers": [
+        "scene:Games",
+        "key:N",
         "rule:saving"
       ]
     },

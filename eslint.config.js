@@ -15,7 +15,7 @@ export default tseslint.config(
   },
   {
     // Node scripts and config files.
-    files: ['scripts/**/*.mjs', '*.config.{js,ts}', 'tests/smoke/**/*.ts'],
+    files: ['scripts/**/*.mjs', 'tools/**/*.ts', '*.config.{js,ts}', 'tests/smoke/**/*.ts'],
     languageOptions: { globals: { ...globals.node } },
   },
   {

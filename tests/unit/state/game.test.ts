@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SAVE_KEY } from '../../../src/config';
-import { currentGame, hasSave, loadGame, savedGameSummary, saveGame, setGame, startGame, testSeed } from '../../../src/state/game';
+import { currentGame, hasSave, loadGame, saveGame, setGame, startGame, testSeed } from '../../../src/state/game';
 
 describe('game store and save', () => {
   let store: Record<string, string>;
@@ -31,18 +31,6 @@ describe('game store and save', () => {
     setGame(null);
     expect(loadGame()).toBeNull();
     expect(currentGame()).toMatchObject({ openBiomes: ['forest'], area: 'forest', tile: { x: 3, y: 4 } });
-  });
-
-  it('sums up the saved game without loading it (Round 107)', () => {
-    expect(savedGameSummary()).toBeNull();
-    startGame('forest');
-    setGame({ ...currentGame()!, gems: 77 });
-    saveGame();
-    setGame(null);
-    expect(savedGameSummary()).toEqual({ monsters: 0, gems: 77 });
-    expect(currentGame()).toBeNull();
-    store[SAVE_KEY] = '{oops';
-    expect(savedGameSummary()).toBeNull();
   });
 
   it('explains a missing or damaged save', () => {

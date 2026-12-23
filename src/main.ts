@@ -6,6 +6,7 @@ import { BattleScene } from './scenes/BattleScene';
 import { BookScene } from './scenes/BookScene';
 import { BootScene } from './scenes/Boot';
 import { installEncounterFlow } from './scenes/encounterFlow';
+import { GamesScene } from './scenes/GamesScene';
 import { EvolveScene } from './scenes/EvolveScene';
 import { MapScene } from './scenes/MapScene';
 import { MenuScene } from './scenes/MenuScene';
@@ -37,7 +38,7 @@ const game = new Phaser.Game({
   // some graphics cards tilted pictures lose chunks when many different pictures are on screen (Round 105).
   maxTextures: 1,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-  scene: [BootScene, TitleScene, PickBiomeScene, ...MAPS.map((m) => new MapScene(m)), BattleScene, EvolveScene, MenuScene, TeamScene, BagScene, BookScene, ShopScene, PenScene, PapaiScene, TeleportScene, TrapScene, EndingScene],
+  scene: [BootScene, TitleScene, GamesScene, PickBiomeScene, ...MAPS.map((m) => new MapScene(m)), BattleScene, EvolveScene, MenuScene, TeamScene, BagScene, BookScene, ShopScene, PenScene, PapaiScene, TeleportScene, TrapScene, EndingScene],
 });
 
 installSharpRendering(game);

@@ -60,7 +60,7 @@ keyboard and mouse, never through the hook. Smoke tests run one at a time, becau
 WebGL pages at once stalled on the dev laptop.
 
 ## The world (M3)
-- Scenes: `Title` → `PickBiome` (New Game; with a saved game, Title asks "Keep my game / Start over" first) → `Ansonville`; biome scenes are named after the biome
+- Scenes: `Title` → `PickBiome` (New Game; `Games` first if all three slots are used) → `Ansonville`; biome scenes are named after the biome
   (`Forest`, `Beach`, `Desert`, `Snowy`, `Volcano`). One `MapScene` class draws every map.
 - Maps are grids of characters in `src/data/maps/index.ts`, 32 px per tile. Edit a row, and
   `tests/unit/world/maps.test.ts` checks it's still a rectangle with reachable gates, shop and Reviver.
@@ -151,10 +151,12 @@ No code change needed (ADR 0003). Schemas: `src/data/schema.ts`; cross-checks: `
   `guide.json`. The `gameplay-expert` skill keeps the answers true when features change.
 
 ## Save files
+- **Three slots (Round 108):** `src/state/slots.ts`. Slot 1 is the old key `magic-and-monsters.save`, slots 2 and 3 add `.2` and `.3`; `<key>.info` holds each game's name, lasting id and last-played time. `GamesScene` picks, renames, replaces and brings back games. `begin()` puts any new or loaded game in an empty slot, or asks which to replace.
+- **Saves folder (Round 108):** put `SAVE_FOLDER=../MonsterGame-saves` in `.env.local` and restart `npm run dev`. The dev server (`tools/saveFolder.ts`) then writes the newest copy of each game as `<name> (<id>).json`, which Load save file can open, and up to 10 older copies per game, at most one an hour, in `older/`. Games in the folder but not in the browser show up under **Bring back a game** on the title screen. It is off in builds, with `?test`, and in worktrees without `.env.local`. Keep it off for test servers, so they never write to the designer's folder.
 - The game autosaves to localStorage (`src/state/game.ts`). That save is **per browser and per address**:
   `npm run dev` (localhost:5173) and `npm run preview` (localhost:4173) keep separate saves.
 - Backup: M menu → **Save to file** downloads the save as JSON; Title → **Load save file** loads one
-  (`src/state/saveFile.ts`, using `serialize`/`deserialize` from `src/logic/save.ts`).
+  (`src/state/saveFile.ts` and `Title.ts`, using `serialize`/`deserialize` from `src/logic/save.ts`).
 
 ## Vector sprites (M8)
 - **One SVG per monster**, named by its id: `src/assets/sprites/monsters/<id>.svg`. Dropping a file in
