@@ -60,7 +60,7 @@ keyboard and mouse, never through the hook. Smoke tests run one at a time, becau
 WebGL pages at once stalled on the dev laptop.
 
 ## The world (M3)
-- Scenes: `Title` → `PickBiome` (New Game) → `Ansonville`; biome scenes are named after the biome
+- Scenes: `Title` → `PickBiome` (New Game; with a saved game, Title asks "Keep my game / Start over" first) → `Ansonville`; biome scenes are named after the biome
   (`Forest`, `Beach`, `Desert`, `Snowy`, `Volcano`). One `MapScene` class draws every map.
 - Maps are grids of characters in `src/data/maps/index.ts`, 32 px per tile. Edit a row, and
   `tests/unit/world/maps.test.ts` checks it's still a rectangle with reachable gates, shop and Reviver.

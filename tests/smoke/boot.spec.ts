@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
+import { SAVE_KEY } from '../../src/config';
+import { serialize } from '../../src/logic/save';
 
 // The built game hides the test hook unless the address has `?test`.
 async function openGame(page: Page) {
@@ -59,4 +61,39 @@ test('the test hook is hidden from players', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('canvas')).toBeVisible();
   expect(await page.evaluate(() => typeof window.__TEST__)).toBe('undefined');
+});
+
+// Round 107: a New Game once replaced the designer's saved game without asking.
+test('New Game asks before replacing a saved game', async ({ page }) => {
+  const save = serialize({
+    gems: 77, bag: { cage: 5 }, team: [], backpack: [], pen: [], seen: [], caught: [], caughtBig: [], openBiomes: ['forest'],
+    lastReviver: 'ansonville', pins: [], avatarBeaten: false, nextUid: 1, rngState: 1, area: 'ansonville', tile: null, seenTips: [],
+    riding: null, masters: [], traps: [],
+  });
+  await openGame(page);
+  await page.evaluate(([k, v]) => window.localStorage.setItem(k!, v!), [SAVE_KEY, save]);
+  await page.reload();
+  await page.waitForFunction(() => window.__TEST__?.ready === true, undefined, { timeout: 15_000 });
+  expect((await state(page)).selected).toBe('Continue');
+  await page.locator('canvas').click({ position: { x: 5, y: 5 } }); // Focus the game, away from the menu.
+
+  // Presses `key` until `label` is highlighted (or the scene changes): CI sometimes misses a key.
+  const press = (key: string, label: string) =>
+    expect
+      .poll(async () => {
+        const now = async () => (await state(page)).selected;
+        if ((await now()) !== label) await page.keyboard.press(key);
+        return now();
+      }, { intervals: [300] })
+      .toBe(label);
+  await press('ArrowUp', 'New Game');
+  await press('Enter', 'Keep my game');
+  expect((await state(page)).message).toBe('Starting over erases your saved game (0 monsters, 77 gems).');
+  await press('Enter', 'Continue'); // Keeping it goes back to the title menu.
+
+  await press('ArrowUp', 'New Game');
+  await press('Enter', 'Keep my game');
+  await press('ArrowDown', 'Start over');
+  await press('Enter', 'forest'); // Pick your first place.
+  expect(await page.evaluate((k) => window.localStorage.getItem(k), SAVE_KEY)).toBe(save);
 });

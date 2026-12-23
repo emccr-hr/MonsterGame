@@ -72,6 +72,18 @@ export function hasSave(): boolean {
   }
 }
 
+/** What is in the saved game, without loading it. Null when there is none or it can't be read. */
+export function savedGameSummary(): { monsters: number; gems: number } | null {
+  try {
+    const result = deserialize(storage()?.getItem(SAVE_KEY) ?? '');
+    if (!result.ok) return null;
+    const { team, backpack, pen, gems } = result.state;
+    return { monsters: team.length + backpack.length + pen.length, gems };
+  } catch {
+    return null;
+  }
+}
+
 /** Loads the saved game into play. Returns why it failed, or null when it worked. */
 export function loadGame(): string | null {
   const text = storage()?.getItem(SAVE_KEY) ?? null;

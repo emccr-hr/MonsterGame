@@ -614,3 +614,9 @@ His answers to two follow-up questions:
 > Start the top three
 
 *(note: the top three were the map ground, the player's walking picture, and the small trees and plants. Built: see the Decisions Log.)*
+
+## 2026-12-23 — Round 107 (saved games, from the owner)
+
+> Protect saves
+
+*(note: the owner's answer to "Protect saved games from an accidental New Game?" Built: see the Decisions Log.)*
