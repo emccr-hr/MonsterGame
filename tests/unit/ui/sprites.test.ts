@@ -112,7 +112,7 @@ describe('the sprite files', () => {
   });
 
   it('the player and Papai have full-size and map sprites', () => {
-    for (const id of ['player', 'player-map', 'papai', 'papai-map', 'villager-logs', 'villager-posts', 'villager-water', 'villager-nerf']) expect(characters[id], id).toBeDefined();
+    for (const id of ['player', 'player-map', ...['-walk1', '-walk2', '-up', '-up-walk1', '-up-walk2', '-side', '-side-walk1', '-side-walk2'].map((v) => `player-map${v}`), 'papai', 'papai-map', 'villager-logs', 'villager-posts', 'villager-water', 'villager-nerf']) expect(characters[id], id).toBeDefined();
   });
 });
 
@@ -125,8 +125,8 @@ describe('item and map sprites', () => {
   });
 
   it('the map has a shop, a Reviver, both gate looks for every biome, and a tree for every area', () => {
-    const need = ['shop', 'reviver', 'tree-ansonville'];
-    for (const b of content.biomes) need.push(`gate-${b.id}-open`, `gate-${b.id}-locked`, `tree-${b.id}`);
+    const need = ['shop', 'reviver', 'tree-ansonville', 'tree-ansonville-2', 'tree-ansonville-3'];
+    for (const b of content.biomes) need.push(`gate-${b.id}-open`, `gate-${b.id}-locked`, `tree-${b.id}`, `tree-${b.id}-2`, `tree-${b.id}-3`);
     for (const id of need) expect(tiles[id], `src/assets/sprites/tiles/${id}.svg`).toBeDefined();
   });
 

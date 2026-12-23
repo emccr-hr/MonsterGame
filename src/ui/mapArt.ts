@@ -1,9 +1,10 @@
 // Map art (M8): buildings, gates and trees drawn from the sprites in src/assets/sprites/tiles/,
-// on top of the flat tile colors MapScene paints. Kept out of MapScene so the scene only asks
+// on top of the painted ground (groundArt.ts). Kept out of MapScene so the scene only asks
 // "what did you draw?" and skips its old placeholder shapes for those.
 import * as Phaser from 'phaser';
 import { zoneAt, type GameMap } from '../data/maps';
 import { beltAt, findAll } from '../world/grid';
+import { spotRandom } from './blobs';
 import { spriteKey } from './spriteManifest';
 import { addSprite } from './sprites';
 
@@ -94,9 +95,15 @@ export function drawMapArt(
   for (const t of findAll(map, 'T')) {
     if (underDecor(t.x, t.y)) continue;
     // In Ansonville's biome areas (Round 80), each tree matches its area: palm, cactus, pine, rock.
-    const tree = `tree-${zoneAt(map, t.x, t.y) ?? map.biome ?? 'ansonville'}`;
-    const { cx, cy } = at(t.x, t.y);
-    drawn.trees = !!addSprite(scene, 'tile', tree, cx, cy, T)?.setDepth(1) || drawn.trees;
+    // Three kinds in every place, some mirrored (Round 106); the same spot always gets the same one.
+    const kind = Math.floor(spotRandom(t.x, t.y, 200) * 3);
+    const tree = `tree-${zoneAt(map, t.x, t.y) ?? map.biome ?? 'ansonville'}${kind ? `-${kind + 1}` : ''}`;
+    const { cx } = at(t.x, t.y);
+    // A little taller than its tile, standing on the tile's bottom edge.
+    const img = addSprite(scene, 'tile', tree, cx, (t.y + 1) * T + 1, T * 1.4);
+    if (!img) continue;
+    img.setOrigin(0.5, 1).setDepth(1 + t.y * 0.001).setFlipX(spotRandom(t.x, t.y, 201) < 0.5);
+    drawn.trees = true;
   }
   for (const [ch, id] of [
     ['$', 'shop'],
@@ -162,24 +169,13 @@ function animateAlt(scene: Phaser.Scene, img: Phaser.GameObjects.Image, main: st
 function drawWater(scene: Phaser.Scene, map: GameMap, T: number): void {
   const tiles = findAll(map, '~');
   if (!tiles.length) return;
-  const isWater = (x: number, y: number) => map.rows[y]?.[x] === '~';
   // The Factory's pools are oil (Round 92): dark, with a rainbow shine.
   const kind = map.biome === 'volcano' ? 'lava' : map.biome === 'desert' ? 'sand' : map.biome === 'factory' ? 'oil' : 'water';
   const base = Phaser.Display.Color.IntegerToColor(map.palette.water);
   const light = base.clone().lighten(kind === 'lava' ? 25 : 18).color;
-  const edge = kind === 'lava' ? 0xffd166 : kind === 'sand' ? 0xf3dca0 : kind === 'oil' ? 0x14121a : 0xffffff;
 
-  // Shore: a soft line on every side that touches land.
+  // The pond's shape, shore and foam are painted with the ground (groundArt.ts).
   const shore = scene.add.graphics().setDepth(0.5);
-  shore.lineStyle(3, edge, kind === 'water' ? 0.75 : 0.6);
-  for (const t of tiles) {
-    const [x, y] = [t.x * T, t.y * T];
-    if (!isWater(t.x, t.y - 1)) shore.lineBetween(x, y + 1.5, x + T, y + 1.5);
-    if (!isWater(t.x, t.y + 1)) shore.lineBetween(x, y + T - 1.5, x + T, y + T - 1.5);
-    if (!isWater(t.x - 1, t.y)) shore.lineBetween(x + 1.5, y, x + 1.5, y + T);
-    if (!isWater(t.x + 1, t.y)) shore.lineBetween(x + T - 1.5, y, x + T - 1.5, y + T);
-  }
-
   // Waves (water), bubbles (lava) or swirls (quicksand), drifting gently.
   const fx = scene.add.graphics().setDepth(0.6);
   fx.lineStyle(2.5, light, 0.95);

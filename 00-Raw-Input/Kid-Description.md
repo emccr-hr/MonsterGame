@@ -606,3 +606,11 @@ His answers to two follow-up questions:
 > Review all of the visuals and enhance them. Add unique attack animations for each character/attack (if possible) and review the game for missing visuals that we can add.
 
 *(note: built. Every one of the 126 attacks has its own animation, and every monster has its own way of getting ready. Pictures were added where there were only words: see the Decisions Log.)*
+
+## 2026-12-23 — Round 106 (map graphics, from the owner)
+
+> What other graphics or imagery needs to be brought in line with the updated items? Can you compile a list and rank them from most visible to least?
+
+> Start the top three
+
+*(note: the top three were the map ground, the player's walking picture, and the small trees and plants. Built: see the Decisions Log.)*

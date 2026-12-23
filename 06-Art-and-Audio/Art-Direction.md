@@ -43,3 +43,10 @@ Hand-drawn: the designer's own monster drawings, scanned or photographed.
 
 ## Reference images (links / files in this folder)
 - `Art-Mockups.html`: placeholder art and proposals (all 15 base monsters, size lineup, Avatar, player character, guide Papai, Peggy vector vs. pixel, Ansonville, gates, arena, shop, Reviver and items, exploring and battle screens). **Approved by the owner (2026-11-21):** the palette, vector style, Papai's look, and the section 6 looks (Ansonville, gates, arena, shop, Reviver, items). Anything still tagged "mockup guess" or "proposed" needs an OK.
+
+## Map ground, player and small plants (Round 106)
+
+- Ground, paths and ponds have soft, wobbly edges. The Factory is the exception: straight steel plates.
+- Small ground details stay small and flat, so nobody mistakes them for an item or a monster.
+- Each place has three small plants or props (for example saguaro, barrel cactus and rock stack in the Desert) with a dark outline, highlights and a shadow, like the big trees.
+- The player is drawn from the front, back and side. Keep his look the same in all of them: blonde hair, blue shirt, red backpack, gray trousers, brown shoes.

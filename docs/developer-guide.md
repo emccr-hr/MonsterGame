@@ -161,7 +161,7 @@ No code change needed (ADR 0003). Schemas: `src/data/schema.ts`; cross-checks: `
   adds the sprite; no code change (ADR 0003). A monster without a file is drawn from its `art` look
   data (`drawPlaceholder` in `src/ui/monsterArt.ts`), so nothing is ever missing.
 - **Characters:** `src/assets/sprites/characters/`: `player` and `papai` (full size, Ask Papai),
-  `player-map` and `papai-map` (32x40, one map tile wide).
+  `player-map` and `papai-map` (32x40, one map tile wide). The player also has `player-map-up` and `player-map-side` (facing right; mirrored for left), each with `-walk1` and `-walk2` (`faceLook` in MapScene).
 - **Drawing rules:** a `viewBox` (monsters `0 0 100 100`; the monster fills the square box that
   "N x Dumble" scales), `xmlns`, no scripts, images or links to other files (filters like
   `url(#glow)` must be defined in the same file). Monsters **face left** (or the front); the
@@ -177,7 +177,7 @@ No code change needed (ADR 0003). Schemas: `src/data/schema.ts`; cross-checks: `
 
 ## Items, map art and audio (M8)
 - **Items:** `src/assets/sprites/items/<item id>.svg` (plus `gem.svg`). `ItemPicture` (`src/ui/itemArt.ts`) shows the highlighted item in the Shop and Bag; the battle cage throw uses `cage.svg`.
-- **Map art:** `src/assets/sprites/tiles/`: `shop`, `reviver`, `gate-<biome>-open`, `gate-<biome>-locked`, `tree-<area>` (`ansonville` or a biome id). `drawMapArt` (`src/ui/mapArt.ts`) places them; MapScene keeps its old shapes for anything without a file. All sprite groups load in Boot (`queueSprites`) and are drawn with `addSprite(scene, group, id, x, y, size)`.
+- **Map art:** `src/assets/sprites/tiles/`: `shop`, `reviver`, `gate-<biome>-open`, `gate-<biome>-locked`, `tree-<area>`, `tree-<area>-2` and `tree-<area>-3` (`ansonville` or a biome id; 40x48, standing on the bottom edge). `drawMapArt` (`src/ui/mapArt.ts`) places them; MapScene keeps its old shapes for anything without a file. All sprite groups load in Boot (`queueSprites`) and are drawn with `addSprite(scene, group, id, x, y, size)`.
 - **Audio:** songs and sound effects are notes in `src/data/audio.json` (schema `audioFile` in `schema.ts`; note rules in `src/logic/music.ts`). `src/ui/audio.ts` plays them: `playMusic(areaId)` (MapScene and BattleScene; the same song keeps playing), `playSfx(id)`, and the Sound setting (`cycleVolume`, saved under `magic-and-monsters.sound`). Sound starts after the first key press or click (browser rule). `playMusic('avatar')` is ready for the Avatar battle.
 - **Licenses:** `06-Art-and-Audio/Audio-Credits.md`. Everything today is original.
 - **The designer's drawings:** `06-Art-and-Audio/Designer-Drawings-How-To.md`.
@@ -225,6 +225,15 @@ No code change needed (ADR 0003). Schemas: `src/data/schema.ts`; cross-checks: `
 - `extra: true` keeps a monster out of the Avatar gate: `countsForGate` (`src/data/schema.ts`) is the one rule both `gateMonsters` and `gateProgress` use (it also skips cyborgs).
 - Very rare first forms (spawn weight under `BALANCE.MIXED_RARE_WEIGHT`, 2.5) get weight ÷ 2.5 in Ansonville's mixed pool instead of 1, so eggs stay rare there too.
 - Eggs can't attack: a battle against a wild egg ends by catching it or running. The "every battle ends" test leaves out monsters with no attack.
+
+## Map ground (Round 106)
+
+`drawGround` (`src/ui/groundArt.ts`) paints a map's whole ground once into one picture when the map opens.
+
+- Colors come from the map's palette; the small details, tufts and wall style of each place are in `LOOKS`.
+- `outlines` (`src/ui/blobs.ts`, unit-tested) finds the edge around each group of tiles; the painter then wobbles and rounds it. The Factory keeps straight edges.
+- `spotRandom` picks everything that looks random from the tile's position, so a map always looks the same.
+- It is only a picture. Which tiles you can walk on still comes from the map file.
 
 ## Attack animations and icons (Round 105)
 - `src/data/attackFx.json`: one recipe per move (`motion`, `travel`, `prop`, `impact`) and one wind-up per monster (`windup`, `prop`). Allowed words are in `src/data/attackFx.ts`; `prop` is a file in `src/assets/sprites/fx/`. Cyborgs use their original's wind-up.

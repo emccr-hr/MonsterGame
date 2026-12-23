@@ -1,4 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
-  <!-- desert blocker: tree, cactus, pine or rock (approved Ansonville mockup) -->
-  <path d="M16 30 V8 M16 18 H8 V12 M16 14 H24 V8" stroke="#2f8a3a" stroke-width="5" fill="none" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 48" width="40" height="48">
+  <!-- Small plant or prop on blocked tiles (Round 106) -->
+  <ellipse cx="20" cy="45" rx="9" ry="2.6" fill="#000" opacity=".22"/>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path d="M11 25 V30 Q11 33 20 33 M29 18 V24 Q29 28 20 28" fill="none" stroke="#1c5a2a" stroke-width="8"/><path d="M11 25 V30 Q11 33 20 33 M29 18 V24 Q29 28 20 28" fill="none" stroke="#3f9e4a" stroke-width="5"/><path d="M20 44 V12" fill="none" stroke="#1c5a2a" stroke-width="11.4"/><path d="M20 44 V12" fill="none" stroke="#3f9e4a" stroke-width="8.4"/><path d="M18 12 V43 M21.6 12 V43" stroke="#2c7a38" stroke-width="1.1"/><path d="M15 20 l-2 -1 M25 15 l2 -1 M15 38 l-2 1 M25 36 l2 1" stroke="#f0f0d0" stroke-width="1"/><path d="M20 7.6 l-3 -3 M20 7.6 l3 -3 M20 7.6 V3" stroke="#ff7ab0" stroke-width="2.6"/><circle cx="20" cy="7.4" r="1.5" fill="#ffd84a"/>
+  </g>
 </svg>
