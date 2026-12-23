@@ -10,7 +10,8 @@ and `09-Production/Development-Plan.md`. Whoever orchestrates keeps this file cu
 - His exact words: `00-Raw-Input/Kid-Description.md` (61 rounds; voice-typing slips are noted under each round).
 - Repo: https://github.com/emccr-hr/MonsterGame (public, `main`). It may later move to another account the owner controls.
 
-## State (2026-12-22)
+## State (2026-12-23)
+- **Round 106 map graphics (PR #80):** `src/ui/groundArt.ts` paints each map's ground into one picture when the map opens; what each place looks like is in `LOOKS`, and `src/ui/blobs.ts` finds the edges. The player's views are `player-map*`, swapped by `faceLook` in MapScene. Small plants are `tree-<area>`, `-2`, `-3`; the old ones are in `06-Art-and-Audio/Archive/map-trees-v1/`.
 - **Round 105 visuals (PR #78):** `src/data/attackFx.json` has one recipe per move and one wind-up per monster, played by `src/ui/attackFx.ts`. **A new move or monster needs its own recipe** or a unit test fails. Icons are in `src/ui/icons.ts`. `maxTextures: 1` in `src/main.ts` stops tilted pictures losing chunks: keep it. How-to: developer guide "Attack animations and icons".
 - **Rounds 100-104 (PRs #73-#77):** cyborg tubes, outbreaks, Dodge, trading post with traps and bait, villagers. Details in `09-Production/Decisions-Log.md`. Saves are version 4. **Scenery, weather and sounds (PR #72):** `src/ui/scenery.ts`.
 - **The Browser pane's save was wiped again** when the app quit (found 2026-12-22) and restored from a December 14 backup in `Documents/MonsterGame-saves`. Back up before updating the game, and remind the family to use M → Save to file.
